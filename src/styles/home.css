@@ -362,6 +362,12 @@ html.entering .bar { animation: bar-in 0.5s steps(5, end) 0.75s forwards; }
 .plate--product { background: radial-gradient(ellipse at 22% 50%, rgba(var(--accent-rgb), 0.12), transparent 55%), #0a0c0b; border-color: rgba(var(--accent-rgb), 0.25); transition: background 0.25s; }
 .plate--product img { width: min(100%, 380px); filter: drop-shadow(0 0 0 rgba(var(--accent-rgb), 0)); transition: filter 0.25s; }
 .card__toggle:hover .plate--product img, .card.is-open .plate--product img { filter: drop-shadow(0 0 10px rgba(var(--accent-rgb), 0.45)); }
+/* brand-coloured plate behind a transparent logo (Meta Analyze Papers: cream wordmark on forest green),
+   a faint cream sheen on hover instead of a glow */
+.plate--own { background: radial-gradient(ellipse at 50% 45%, rgba(239, 231, 211, 0.06), transparent 70%), var(--plate); border-color: rgba(var(--accent-rgb), 0.55); }
+.plate--own img { width: min(100%, 340px); filter: none; }
+.card__toggle:hover .plate--own img, .card.is-open .plate--own img { filter: drop-shadow(0 0 8px rgba(239, 231, 211, 0.18)); }
+.card__toggle:hover .plate--own, .card.is-open .plate--own { border-color: rgba(239, 231, 211, 0.35); }
 /* key-art plate (HeartCORE): cover crop at the art's own ratio, steel frame, faint crimson grade + scanlines */
 .plate--art { position: relative; display: block; padding: 0; min-height: 0; overflow: hidden; aspect-ratio: 1168 / 784; border-color: rgba(154, 167, 179, 0.35); background: #07090a; }
 .plate--art picture, .plate--art img { display: block; width: 100%; height: 100%; }
@@ -393,8 +399,8 @@ html.entering .bar { animation: bar-in 0.5s steps(5, end) 0.75s forwards; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .tag { font: 400 15px/1 var(--f-vt); color: var(--text); padding: 5px 8px 4px; border: 1px solid var(--line-2); background: rgba(0, 255, 156, 0.04); letter-spacing: 0.03em; }
 .card__links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.btn--accent { --c: var(--accent); color: #fff; background: var(--accent); border-color: var(--accent); font-size: 19px; box-shadow: 0 0 22px rgba(var(--accent-rgb), 0.35); }
-.btn--accent:hover { background: var(--accent-2); color: #fff; box-shadow: 0 0 30px rgba(var(--accent-rgb), 0.6); }
+.btn--accent { --c: var(--accent); color: var(--on-accent, #fff); background: var(--accent); border-color: var(--accent); font-size: 19px; box-shadow: 0 0 22px rgba(var(--accent-rgb), 0.35); }
+.btn--accent:hover { background: var(--accent-2); color: var(--on-accent-2, #fff); box-shadow: 0 0 30px rgba(var(--accent-rgb), 0.6); }
 .btn--ghost { --c: var(--text); border-color: var(--line-2); background: transparent; }
 .btn--ghost:hover { background: var(--text); color: #001a0e; box-shadow: none; }
 .btn__note { font-size: 14px; opacity: 0.75; }

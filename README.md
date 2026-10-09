@@ -36,7 +36,7 @@ clean URLs, trailing slashes (`/es/`; Vercel adds the slash first, which is why 
 | Background music | `public/audio/bgm.ogg` (Opus 96 kbps) + `bgm.m4a` (AAC 112 kbps fallback), loudness-normalized to -16 LUFS |
 | Fonts (self-hosted woff2) | `public/fonts/`, declared in `src/styles/fonts.css`, preloaded in `src/components/Head.astro` |
 | Styles | `src/styles/tokens.css` (colors/fonts), `home.css` (home; the 404 page has its own small inline styles) |
-| Processed images | `public/img/` (photo `rafael-mateo-*` AVIF/WebP/JPG, 2× EDSR upscale with a subtle phosphor duotone; Mateo & Co. wordmark; DoctoresRD logo; HeartCORE key art `heartcore-*` AVIF/WebP 560+1168, JPG 800) |
+| Processed images | `public/img/` (photo `rafael-mateo-*` AVIF/WebP/JPG, 2× EDSR upscale with a subtle phosphor duotone; Mateo & Co. wordmark; DoctoresRD logo; Meta Analyze Papers transparent wordmark `meta-analyze-papers-logo` AVIF/WebP/PNG; HeartCORE key art `heartcore-*` AVIF/WebP 560+1168, JPG 800) |
 | OG image / favicons / manifest | `public/og-image.png`, `public/favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-192.png`, `icon-512*.png`, `site.webmanifest` |
 
 ## Contact
@@ -98,7 +98,15 @@ Optional fields:
 - When there is no `liveUrl`, the panel shows a disabled `[ coming soon ]` / `[ próximamente ]` instead of links.
   Leave `tech: []` and omit `githubUrl` when there's no public repo (HeartCORE does this).
 
-Current order: Mateo & Co., DoctoresRD, HeartCORE (a game in development; crimson `#c1121f` with steel).
+- `logo.avif` (optional) is served before the WebP; `logo.plate` (optional) is a CSS background for the plate
+  behind a transparent logo (brand colour).
+- `onAccent` / `onAccent2` set the text colour on the accent button and on its hover (default white), for light
+  `accent2` tones.
+- `githubUrl` is optional: leave it out until a repo exists and no GitHub link is shown.
+
+Current order: Mateo & Co., DoctoresRD, Meta Analyze Papers (forest green `#2f6b4f` + cream; the cream wordmark was
+lifted off its green background into a transparent logo and sits on a CSS forest-green plate), HeartCORE (a game in
+development; crimson `#c1121f` with steel). Live products come before the in-development game.
 
 Put a transparent logo (WebP + PNG fallback) or the key-art set in `public/img/`. Projects show in a horizontal carousel
 (scroll-snap, swipe, ◀/▶ buttons, ←/→ when the track is focused, dots plus a `[n/total]` indicator). When every
@@ -131,7 +139,7 @@ Goal: searching "Rafael Mateo" should surface this site. What's in place:
 - Canonical + `hreflang` en / es / x-default on both pages; same alternates in the sitemap.
 - JSON-LD `@graph` in `HomePage.astro`: `WebSite`, `ProfilePage` → `Person` (jobTitle, worksFor,
   knowsAbout, sameAs X + GitHub, photo), `Organization` (Mateo & Co., S.R.L.), `SoftwareApplication`
-  (DoctoresRD) and `VideoGame` (HeartCORE, `creativeWorkStatus: 'In development'`, no url). Education is only mentioned in the description (no `alumniOf`). No email on purpose.
+  (DoctoresRD; Meta Analyze Papers as `ResearchApplication`) and `VideoGame` (HeartCORE, `creativeWorkStatus: 'In development'`, no url). Education is only mentioned in the description (no `alumniOf`). No email on purpose.
 - Open Graph `profile` + Twitter card (`@rafaelmateo`), absolute 1200×630 image.
 - Photo files and alt text carry the name (`rafael-mateo-*`).
 - **IndexNow:** key file `public/ec14ddd109a7c4f31cf8dc7ac4cc2de6.txt`. After a production deploy run
@@ -164,10 +172,11 @@ Hovering things plays short synthesized blips (Web Audio API, no audio files), a
 | Buttons (hero CTAs, WhatsApp, project links, carousel arrows/dots, EN/ES, music toggle, contact links) | `chirp`: two-tone digital chirp |
 | Panels / windows (`.win`: hero, about, experience, education, interests, skills, contact) | `scan`: low filtered-noise sweep + tiny click |
 | Project card: Mateo & Co. / DoctoresRD | `glitchCalm` (low triangle arpeggio) / `glitchBright` (fast square steps + crushed noise) |
+| Project card: Meta Analyze Papers | `glitchPaper` (soft paper shuffle, clean ascending sine arpeggio, small chime) |
 | Project card: HeartCORE | `glitchHeavy` (low sine drop, dark noise hit, metallic partials, stepped low square) |
 | Skill items, interest tiles, timeline items, tech tags | `tick`: keyboard tick with random pitch |
 | Footer rabbit tapped / hovered (dashes off) | `hop` (two quick rising chirps) |
-| DoctoresRD / HeartCORE card open / close | `open` (ascending) / `close` (descending) |
+| Product card open / close | `open` (ascending) / `close` (descending) |
 | Click/tap on buttons and links | `press` |
 | Gate button press / click | `hum` (power-up) / `startup` (layered with the music fade-in) |
 | Scrolling (wheel, trackpad, keys, scrollbar) | `scrollTick`: soft detent click, ~8 dB under the hover sounds |

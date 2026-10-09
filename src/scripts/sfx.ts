@@ -157,6 +157,20 @@ export const SOUNDS = {
     notes.forEach((f, i) => n.frequency.setValueAtTime(f, t + 0.03 + i * step));
     return 0.03 + len;
   },
+  /** Project card, Meta Analyze Papers: soft paper shuffle, a clean ascending data arpeggio and a small chime. */
+  glitchPaper(o) {
+    const t = o.t;
+    [0, 0.026, 0.048].forEach((d, i) => {
+      const s = t + d;
+      noiseBurst(o, s, 0.03, filter(o, 'bandpass', 1700 + i * 650, 1.1, env(o, s, 0.006, 0.03 - i * 0.006, 0.032)));
+    });
+    const step = 0.024, notes = [880, 1108.73, 1318.51, 1760];
+    notes.forEach((f, i) => { const s = t + 0.036 + i * step; osc(o, 'sine', f, s, 0.08, env(o, s, 0.002, 0.03, 0.08)); });
+    const c = t + 0.036 + notes.length * step;
+    osc(o, 'sine', 2637, c, 0.2, env(o, c, 0.002, 0.016, 0.2));
+    osc(o, 'sine', 3951, c, 0.14, env(o, c, 0.002, 0.006, 0.14));
+    return c - t + 0.2;
+  },
   /** Skill tags / interest tiles / timeline items: tiny keyboard tick, random pitch. */
   tick(o) {
     const t = o.t, k = 0.85 + o.r() * 0.3;
@@ -290,7 +304,7 @@ export const RULES: [string, SoundName | ((el: Element) => SoundName)][] = [
   ['.btn, .carousel__btn, .carousel__dot, .lang__btn, .music, .card__close, .contact__list a, .gate__alt', 'chirp'],
   ['.tag, .pkg__list li, .interest, .timeline > li', 'tick'],
   ['.card--company', 'glitchCalm'],
-  ['.card--product', (el) => ({ doctoresrd: 'glitchBright', heartcore: 'glitchHeavy' } as Record<string, SoundName>)[(el as HTMLElement).dataset.project ?? ''] ?? 'glitchCalm'],
+  ['.card--product', (el) => ({ doctoresrd: 'glitchBright', heartcore: 'glitchHeavy', 'meta-analyze-papers': 'glitchPaper' } as Record<string, SoundName>)[(el as HTMLElement).dataset.project ?? ''] ?? 'glitchCalm'],
   ['.win', 'scan'],
 ];
 export const CLICK_RULES = '.ws, .hint, .bar__brand, .foot__links a, .btn, .carousel__btn, .carousel__dot, .lang__btn, .music, .contact__list a';

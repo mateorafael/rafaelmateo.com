@@ -20,7 +20,17 @@ export type Project = {
   kind: 'company' | 'product';
   name: string;
   /** Logo in /public (prefer a transparent WebP + PNG fallback with the same base name). */
-  logo?: { webp: string; png: string; width: number; height: number; alt: L10n };
+  logo?: {
+    webp: string;
+    png: string;
+    /** Optional AVIF (served first). */
+    avif?: string;
+    width: number;
+    height: number;
+    /** Optional CSS background for the plate (a brand colour behind a transparent logo). */
+    plate?: string;
+    alt: L10n;
+  };
   /** Key art instead of a logo: AVIF + WebP srcsets (widths in px) and a JPG fallback. */
   image?: {
     avif: [string, number][];
@@ -45,6 +55,9 @@ export type Project = {
   /** Accent color for glows / borders, and a lighter variant for small text on dark. */
   accent: string;
   accent2?: string;
+  /** Text colour on the accent button (default white) and on its accent2 hover (default white). */
+  onAccent?: string;
+  onAccent2?: string;
 };
 
 export const projects: Project[] = [
@@ -109,6 +122,41 @@ export const projects: Project[] = [
     liveUrl: 'https://doctoresrd.com/',
     accent: '#ff4d00',
     accent2: '#ff7a3d',
+  },
+  {
+    id: 'meta-analyze-papers',
+    kind: 'product',
+    name: 'Meta Analyze Papers',
+    logo: {
+      avif: '/img/meta-analyze-papers-logo.avif',
+      webp: '/img/meta-analyze-papers-logo.webp',
+      png: '/img/meta-analyze-papers-logo.png',
+      width: 719,
+      height: 79,
+      // the cream wordmark was lifted off its forest-green background; the plate recreates that green
+      plate: 'linear-gradient(120deg, #30443a 0%, #263a30 45%, #20332a 100%)',
+      alt: {
+        en: 'Meta Analyze Papers logo: cream serif wordmark with a small forest-plot glyph on deep forest green',
+        es: 'Logo de Meta Analyze Papers: nombre en serif color crema con un pequeño símbolo de forest plot sobre verde bosque',
+      },
+    },
+    summary: {
+      en: 'Upload papers. Get a publish-ready meta-analysis.',
+      es: 'Sube tus papers. Recibe un metaanálisis listo para publicar.',
+    },
+    description: {
+      en: 'Meta Analyze Papers is an AI-first research synthesizer. Upload your papers and it reads each one, understands it, and checks whether it qualifies for a meta-analysis. Then it evaluates which of 15 statistical methods fit your data, you choose the approach, and a publish-ready meta-analysis paper comes out the other side. From a stack of papers to a finished manuscript, in one flow.',
+      es: 'Meta Analyze Papers es un sintetizador de investigación nativo de IA. Subes tus papers y los lee uno por uno, los entiende y verifica si califican para un metaanálisis. Luego evalúa cuáles de 15 métodos estadísticos se ajustan a tus datos, tú eliges el enfoque y del otro lado sale un metaanálisis listo para publicar. De una pila de papers a un manuscrito terminado, en un solo flujo.',
+    },
+    // Verified from metaanalyzepapers.com itself (no repo under mateorafael on GitHub):
+    // React + TanStack Router (bundle, $_TSR hydration), Vite (__vite__mapDeps, /assets/ chunks),
+    // Tailwind CSS (v4 banner in the stylesheet), Vercel (server: Vercel header).
+    tech: ['React', 'TanStack Router', 'Vite', 'Tailwind CSS', 'Vercel'],
+    liveUrl: 'https://metaanalyzepapers.com/',
+    accent: '#2f6b4f',
+    accent2: '#efe7d3',
+    onAccent: '#f5f1e7',
+    onAccent2: '#1f3a2d',
   },
   {
     id: 'heartcore',
