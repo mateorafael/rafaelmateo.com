@@ -143,26 +143,35 @@ Hovering things plays short synthesized blips (Web Audio API, no audio files), a
 | DoctoresRD card open / close | `open` (ascending) / `close` (descending) |
 | Click/tap on buttons and links | `press` |
 | Gate button press / click | `hum` (power-up) / `startup` (layered with the music fade-in) |
-| Scrolling (wheel, trackpad, keys, touch, scrollbar) | `scrollTick`: soft detent click, ~8 dB under the hover sounds |
+| Scrolling (wheel, trackpad, keys, scrollbar) | `scrollTick`: soft detent click, ~8 dB under the hover sounds |
+| Scrolling on touch screens | `scrollTickTouch`: brighter detent (2-5 kHz, for phone speakers), ~6 dB louder than `scrollTick` |
 | A new section (about / skills / projects / contact) reaches mid-screen | `lock`: tiny double blip |
 
-**Scroll ticks** follow the distance scrolled: one tick per `SCROLL_STEP_PX` (75 px; 120 px on touch),
-capped at `SCROLL_MAX_PER_SEC` (14/s; 8/s on touch), with slight random pitch and a pitch that rises up to
+**Scroll ticks** follow the distance scrolled: one tick per `SCROLL_STEP_PX` (75 px; 100 px on touch),
+capped at `SCROLL_MAX_PER_SEC` (14/s; 10/s on touch), with slight random pitch and a pitch that rises up to
 +25% with scroll speed. The smooth scroll from the 1-4 keys and in-page nav/anchor links is silent
 except for the section blip. Hovers caused by content sliding under a still pointer while scrolling
 stay silent.
 
 To tweak: edit a function in `SOUNDS` (each returns its length in seconds; per-sound gains are around
 0.02-0.08 before `MASTER`), change which selector maps to which sound in `RULES` / `CLICK_RULES`, or scale
-everything with `MASTER` (1.8). Everything goes through one SFX bus (`makeBus`) ending in a static
-soft-knee peak limiter: linear below -6 dBFS, never above about -3 dBFS (`LIMIT_DB`), so raising
+everything with `MASTER` (3.6). Everything goes through one SFX bus (`makeBus`) ending in a static
+soft-knee peak limiter: linear below -4 dBFS, never above -1 dBFS (`LIMIT_DB`), so raising
 `MASTER` can't clip. Throttling lives in `PER_ELEMENT_MS`, `MIN_GAP_MS` and `MAX_PER_SEC`; scroll settings in `SCROLL_*` and `SECTIONS`.
 
 Rules: effects only play while the music is on (entering without sound or turning music off silences
 them); the AudioContext is created only after the gate is entered; hover sounds are for fine pointers
 only (touch gets the `press` sound on buttons); the innermost item under the pointer wins and moving
 back out into its panel is silent; the music ducks ~10% while an effect plays. A pre-click hover on the
-gate button can't make sound (browsers block audio before the first gesture), so the hum plays on press.
+gate button can't make sound (browsers block audio before the first gesture), so the hum plays on press
+(mouse only; on touch the tap plays `startup`).
+
+**Mobile:** the AudioContext is created and resumed inside the gate tap, and every later gesture (tap,
+touchend, pointerup, key) resumes it again if the browser suspended or interrupted it (iOS does this
+after tab switches, screen lock and calls), with a 1-sample silent buffer as the iOS unlock. On iOS 17+
+`navigator.audioSession.type = 'playback'` keeps the effects audible with the ringer switch on silent;
+on older iOS the playing music `<audio>` element does the same job. During touch drags and momentum, a
+rAF loop reads `scrollY` in addition to `scroll` events (some mobile browsers fire them sparsely).
 
 ## Keyboard & accessibility
 

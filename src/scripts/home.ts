@@ -655,7 +655,7 @@ function initGate(music: Music, sfx: Sfx, onEnter: () => void) {
     if (entered) return;
     entered = true;
     if (withSound) music.start(); // inside the click handler → counts as a user gesture
-    sfx.arm(); // AudioContext for the sound effects is created here (only if sound is on)
+    sfx.arm(withSound); // AudioContext created + resumed here, inside the click (only if sound is on)
     if (withSound) sfx.play('startup', { force: true });
     removeEventListener('resize', onResize);
     behind.forEach((el) => (el.inert = false));
@@ -677,7 +677,9 @@ function initGate(music: Music, sfx: Sfx, onEnter: () => void) {
   enterBtn.addEventListener('click', () => enter(music.wanted()));
   // Pressing the button (a user gesture, so audio may start) gives a deep power-up hum, when
   // entering with sound. A pre-click hover can't make sound: browsers block audio until then.
-  enterBtn.addEventListener('pointerdown', () => { if (!entered && music.wanted()) { sfx.arm(); sfx.play('hum', { force: true }); } });
+  // (Mouse/pen only: on touch, pointerdown isn't a user gesture for audio, so a context made there
+  // would start suspended; touch gets the startup sound on the tap itself.)
+  enterBtn.addEventListener('pointerdown', (e) => { if (!entered && e.pointerType !== 'touch' && music.wanted()) { sfx.arm(true); sfx.play('hum', { force: true }); } });
   altBtn?.addEventListener('click', () => {
     const sound = !music.wanted();
     music.remember(sound ? 'on' : 'off');

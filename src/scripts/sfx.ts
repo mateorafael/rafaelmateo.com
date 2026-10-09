@@ -19,15 +19,15 @@
 export type Ctx = { ctx: BaseAudioContext; out: AudioNode; t: number; r: () => number; /** pitch multiplier (scroll speed) */ k?: number };
 type Sound = (o: Ctx) => number;
 
-export const MASTER = 1.8; // overall SFX level (feeds a limiter at LIMIT_DB, see makeBus)
-const LIMIT_DB = -4; // safety limiter on the SFX bus: linear below -6 dBFS, peaks never past about -3 dBFS
+export const MASTER = 3.6; // overall SFX level (feeds a limiter at LIMIT_DB, see makeBus)
+const LIMIT_DB = -2; // safety limiter on the SFX bus: linear below -4 dBFS, peaks never past about -1 dBFS
 const PER_ELEMENT_MS = 110; // same element can't retrigger faster than this
 const MIN_GAP_MS = 45; // any two hover sounds
 const MAX_PER_SEC = 10; // global cap
 const SCROLL_STEP_PX = 75; // one detent tick per this many px scrolled (mouse/trackpad/keys)
-const SCROLL_STEP_TOUCH_PX = 120; // touch scrolling: fewer ticks
+const SCROLL_STEP_TOUCH_PX = 100; // touch scrolling: fewer ticks (and the brighter scrollTickTouch sound)
 const SCROLL_MAX_PER_SEC = 14; // touch: SCROLL_MAX_PER_SEC_TOUCH
-const SCROLL_MAX_PER_SEC_TOUCH = 8;
+const SCROLL_MAX_PER_SEC_TOUCH = 10;
 const SECTIONS = ['about', 'skills', 'projects', 'contact']; // "section lock" blip when one becomes active
 const QUIET_AFTER_ARM_MS = 2000; // let the gate's startup sound finish before hovers play
 
@@ -203,6 +203,14 @@ export const SOUNDS = {
     thunk.frequency.exponentialRampToValueAtTime(380 * k, t + 0.016);
     return 0.02;
   },
+  /** Touch scrolling: brighter detent for phone speakers (energy at 2-5 kHz), ~+5 dB vs scrollTick. */
+  scrollTickTouch(o) {
+    const t = o.t, k = (o.k ?? 1) * (0.94 + o.r() * 0.12);
+    noiseBurst(o, t, 0.01, filter(o, 'bandpass', 4200 * k, 1.8, env(o, t, 0.0005, 0.07, 0.01)));
+    const ping = osc(o, 'square', 2900 * k, t, 0.014, filter(o, 'bandpass', 3200 * k, 1.2, env(o, t, 0.001, 0.035, 0.016)));
+    ping.frequency.exponentialRampToValueAtTime(2200 * k, t + 0.014);
+    return 0.022;
+  },
   /** A new section locks into view: tiny double blip. */
   lock(o) {
     const t = o.t;
@@ -252,7 +260,7 @@ export function makeBus(ctx: BaseAudioContext, dest: AudioNode = ctx.destination
   const pre = ctx.createGain(); pre.gain.value = 0.5; // map ±2 into the shaper's ±1 input range
   const lim = ctx.createWaveShaper();
   lim.curve = limiterCurve() as Float32Array<ArrayBuffer>;
-  lim.oversample = '2x';
+  lim.oversample = 'none'; // exact ceiling (oversampling filters overshoot it); it only bends on rare peaks
   g.connect(pre).connect(lim).connect(dest);
   return g;
 }
@@ -262,7 +270,7 @@ export function render(ctx: BaseAudioContext, bus: AudioNode, name: SoundName, t
 }
 
 /* ------------------------------------------------------------------------- controller -- */
-export type Sfx = { arm: () => void; play: (name: SoundName, opts?: { force?: boolean; k?: number; noDuck?: boolean }) => void; quietScroll: () => void };
+export type Sfx = { arm: (force?: boolean) => void; play: (name: SoundName, opts?: { force?: boolean; k?: number; noDuck?: boolean }) => void; quietScroll: () => void };
 export function initSfx(opts: { enabled: () => boolean; duck?: (ms: number) => void }): Sfx {
   let ctx: AudioContext | null = null;
   let bus: AudioNode | null = null;
@@ -279,23 +287,41 @@ export function initSfx(opts: { enabled: () => boolean; duck?: (ms: number) => v
     const AC = window.AudioContext || (window as any).webkitAudioContext;
     if (AC) { ctx = new AC(); bus = makeBus(ctx); }
   };
+  // Mobile browsers only start/resume audio inside a real user gesture (click, touchend,
+  // pointerup, keydown; NOT touchstart/pointerdown on touch), and iOS can drop the context to
+  // 'suspended' or 'interrupted' (tab switch, screen lock, calls). So on every gesture: make sure
+  // the context exists, resume it, and play a 1-sample silent buffer (the classic iOS unlock).
+  // iOS 17+: the 'playback' audio session keeps Web Audio audible with the ringer switch on silent
+  // (older iOS: the playing music <audio> element already puts the page in a playback session).
+  const gestureUnlock = (force = false) => {
+    if (!armed || (!force && !opts.enabled())) return;
+    unlock();
+    if (!ctx) return;
+    try { const s = (navigator as any).audioSession; if (s && s.type !== 'playback') s.type = 'playback'; } catch {}
+    if (ctx.state !== 'running') {
+      ctx.resume().catch(() => {});
+      try {
+        const src = ctx.createBufferSource();
+        src.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
+        src.connect(ctx.destination); src.start(0);
+      } catch {}
+    }
+  };
   const play: Sfx['play'] = (name, o = {}) => {
     if (!o.force && !opts.enabled()) return;
     unlock();
     if (!ctx || !bus) return;
-    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    if (ctx.state !== 'running') ctx.resume().catch(() => {}); // suspended / interrupted
     const len = render(ctx, bus, name, ctx.currentTime, Math.random, o.k ?? 1);
     if (!o.noDuck) opts.duck?.(len * 1000 + 60);
     document.dispatchEvent(new CustomEvent('sfx', { detail: name }));
   };
-  // Called once the gate is entered (from inside its click handler).
-  const arm = () => { if (!armed) quietUntil = performance.now() + QUIET_AFTER_ARM_MS; armed = true; if (opts.enabled()) unlock(); };
+  // Called from inside the gate's click handler (a user gesture): creates + resumes the context.
+  const arm = (force = false) => { if (!armed) quietUntil = performance.now() + QUIET_AFTER_ARM_MS; armed = true; gestureUnlock(force); };
 
-  // Any later gesture (e.g. turning music on after entering silently) may create the context.
-  // Bubble phase, so the music toggle has already updated its state.
-  const onGesture = () => { if (armed && opts.enabled()) unlock(); };
-  addEventListener('pointerup', onGesture);
-  addEventListener('keydown', onGesture);
+  // Every later gesture re-unlocks if needed (e.g. music turned on after a silent entry, or iOS
+  // suspended the context). Bubble phase on window, so the music toggle has updated its state.
+  for (const ev of ['click', 'touchend', 'pointerup', 'keydown']) addEventListener(ev, () => gestureUnlock(), { passive: true });
 
   // Hover: fine pointers only, innermost item, no retrigger inside the same item, throttled.
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
@@ -334,16 +360,18 @@ export function initSfx(opts: { enabled: () => boolean; duck?: (ms: number) => v
      scrolls (1-4 keys, nav/anchor clicks) are silent apart from the section blip. */
   let lastY = scrollY, acc = 0, lastTick = 0, lastT = performance.now(), speed = 0;
   let scrollQuietUntil = 0;
-  let touchMode = false;
+  let touchMode = false, touching = false, lastMoveAt = 0, raf = 0;
   addEventListener('pointerdown', (e) => { touchMode = e.pointerType === 'touch'; }, { passive: true });
   addEventListener('wheel', () => { touchMode = false; scrollQuietUntil = 0; }, { passive: true });
   addEventListener('keydown', (e) => { if (/^(Arrow|Page|Home|End| )/.test(e.key)) { touchMode = false; scrollQuietUntil = 0; } });
-  addEventListener('touchstart', () => { touchMode = true; scrollQuietUntil = 0; }, { passive: true });
   function quietScroll() { scrollQuietUntil = performance.now() + 1500; acc = 0; }
   addEventListener('scrollend', () => { if (scrollQuietUntil) { scrollQuietUntil = 0; acc = 0; lastY = scrollY; } });
-  addEventListener('scroll', () => {
+  // Reads scrollY and emits ticks. Called from 'scroll' events and, during touch drags and
+  // momentum (where some mobile browsers fire scroll events sparsely), from a rAF loop.
+  const sample = () => {
     const now = performance.now(), y = scrollY, dy = Math.abs(y - lastY);
-    lastScrollAt = now;
+    if (dy === 0) return;
+    lastScrollAt = lastMoveAt = now;
     const dt = Math.max(1, now - lastT);
     lastY = y; lastT = now;
     speed = speed * 0.6 + (dy / dt) * 1000 * 0.4; // px/s, smoothed
@@ -353,9 +381,22 @@ export function initSfx(opts: { enabled: () => boolean; duck?: (ms: number) => v
     acc = Math.min(acc + dy, step * 2); // no backlog when capped
     if (acc >= step && now - lastTick >= gap) {
       acc -= step; lastTick = now;
-      play('scrollTick', { k: 1 + Math.min(0.25, speed / 12000), noDuck: true });
+      play(touchMode ? 'scrollTickTouch' : 'scrollTick', { k: 1 + Math.min(0.25, speed / 12000), noDuck: true });
     }
+  };
+  addEventListener('scroll', sample, { passive: true });
+  const loop = () => {
+    sample();
+    // keep polling while the finger is down and until momentum has been still for 300 ms
+    if (touching || performance.now() - lastMoveAt < 300) raf = requestAnimationFrame(loop); else raf = 0;
+  };
+  addEventListener('touchstart', () => {
+    touchMode = true; touching = true; scrollQuietUntil = 0; lastMoveAt = performance.now();
+    if (!raf) raf = requestAnimationFrame(loop);
   }, { passive: true });
+  const touchUp = () => { touching = false; lastMoveAt = performance.now(); };
+  addEventListener('touchend', touchUp, { passive: true });
+  addEventListener('touchcancel', touchUp, { passive: true });
 
   // Section lock: blip when a new section becomes the one in the middle of the screen.
   let activeSection = '';
