@@ -9,7 +9,23 @@ const k = (id: string, f: string) => `projects.items.${id}.${f}`;
   <SectionHead n={3} id="projects" titleKey="projects.title" jp={jp.projects} />
   <p class="prompt section__cmd"><span class="ps1">rafael@mateo:~$</span> <span data-i18n="projects.cmd">{en('projects.cmd')}</span></p>
 
-  <div class="projects">
+  <!-- Horizontal carousel: scroll-snap track + terminal-style controls (src/scripts/home.ts → initCarousel).
+       Controls hide automatically when every card fits in view. -->
+  <div class="carousel" data-carousel>
+  <div class="carousel__head">
+    <p class="carousel__pos" aria-live="polite"><span class="dim" aria-hidden="true">[</span><span data-pos>1/{projects.length}</span><span class="dim" aria-hidden="true">]</span></p>
+    <div class="carousel__dots" role="group" data-i18n-attr="aria-label:projects.carousel" aria-label={en('projects.carousel')}>
+      {projects.map((p, i) => (
+        <button type="button" class="carousel__dot" data-dot={i} aria-label={`${en('projects.goTo')} ${i + 1}: ${p.name}`}></button>
+      ))}
+    </div>
+    <span class="carousel__hint dim" data-i18n="projects.swipe">{en('projects.swipe')}</span>
+    <div class="carousel__nav">
+      <button type="button" class="carousel__btn" data-prev data-i18n-attr="aria-label:projects.prevLabel" aria-label={en('projects.prevLabel')}><span aria-hidden="true">[ ◀ </span><span class="carousel__word" data-i18n="projects.prev">{en('projects.prev')}</span><span aria-hidden="true"> ]</span></button>
+      <button type="button" class="carousel__btn" data-next data-i18n-attr="aria-label:projects.nextLabel" aria-label={en('projects.nextLabel')}><span aria-hidden="true">[ </span><span class="carousel__word" data-i18n="projects.next">{en('projects.next')}</span><span aria-hidden="true"> ▶ ]</span></button>
+    </div>
+  </div>
+  <div class="projects" data-track tabindex="0" role="region" aria-roledescription="carousel" data-i18n-attr="aria-label:projects.carousel" aria-label={en('projects.carousel')}>
     {projects.map((p) =>
       p.kind === 'company' ? (
         /* Company card: purely informational. No link, no handler, no button semantics. */
@@ -81,6 +97,7 @@ const k = (id: string, f: string) => `projects.items.${id}.${f}`;
         </article>
       ),
     )}
+  </div>
   </div>
   <p class="projects__more"><span class="dim" aria-hidden="true">#</span> <span data-i18n="projects.more">{en('projects.more')}</span></p>
 </section>

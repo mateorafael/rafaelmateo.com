@@ -30,30 +30,38 @@ import { jp } from '../../i18n/dict';
       </div>
     </div>
 
-    <figure class="portrait" id="portrait">
-      <div class="portrait__frame" aria-hidden="true">
-        <span class="portrait__label">~/rafael.webp</span>
-        <span class="portrait__jp jp">人工知能 · 数学</span>
-        <span class="portrait__corner tl"></span><span class="portrait__corner tr"></span>
-        <span class="portrait__corner bl"></span><span class="portrait__corner br"></span>
+    <!-- Photo shown as-is (small B&W original, 2x upscaled with EDSR, subtle phosphor duotone baked in)
+         inside a terminal window, with scanlines + a pixel/glitch reveal on load. -->
+    <figure class="win win--green portrait" id="portrait">
+      <div class="win__bar" aria-hidden="true">
+        <span class="win__title"><span class="win__dot"></span>~/rafael.jpg</span>
+        <span class="win__jp jp">人工知能 · 数学</span>
+        <span class="win__ctrl"><i></i><i></i><i></i></span>
       </div>
-      <picture>
-        <source type="image/avif" srcset="/img/rafael-560.avif 560w, /img/rafael-960.avif 960w" sizes="(max-width: 900px) 78vw, 460px" />
-        <source type="image/webp" srcset="/img/rafael-560.webp 560w, /img/rafael-960.webp 960w" sizes="(max-width: 900px) 78vw, 460px" />
-        <img
-          class="portrait__img"
-          src="/img/rafael-640.png"
-          width="960"
-          height="1364"
-          alt={en('a11y.headshotAlt')}
-          data-i18n-attr="alt:a11y.headshotAlt"
-          fetchpriority="high"
-          decoding="async"
-          onerror="this.closest('.portrait').classList.add('portrait--fallback')"
-        />
-      </picture>
-      <div class="portrait__fallback" aria-hidden="true"><span>R<br />M</span></div>
-      <div class="portrait__scan" aria-hidden="true"></div>
+      <div class="portrait__screen">
+        <picture>
+          <source type="image/avif" srcset="/img/rafael-400.avif 400w, /img/rafael-722.avif 722w" sizes="(max-width: 900px) 80vw, 361px" />
+          <source type="image/webp" srcset="/img/rafael-400.webp 400w, /img/rafael-722.webp 722w" sizes="(max-width: 900px) 80vw, 361px" />
+          <img
+            class="portrait__img"
+            src="/img/rafael-722.jpg"
+            width="722"
+            height="722"
+            alt={en('a11y.headshotAlt')}
+            data-i18n-attr="alt:a11y.headshotAlt"
+            fetchpriority="high"
+            decoding="async"
+            onerror="this.closest('.portrait').classList.add('portrait--fallback')"
+          />
+        </picture>
+        <div class="portrait__pix" aria-hidden="true"></div>
+        <div class="portrait__fallback" aria-hidden="true"><span>R<br />M</span></div>
+        <div class="portrait__scan" aria-hidden="true"></div>
+        <span class="portrait__reticle tl" aria-hidden="true"></span><span class="portrait__reticle tr" aria-hidden="true"></span>
+        <span class="portrait__reticle bl" aria-hidden="true"></span><span class="portrait__reticle br" aria-hidden="true"></span>
+        <span class="portrait__rec" aria-hidden="true">● REC</span>
+      </div>
+      <figcaption class="portrait__cap" aria-hidden="true"><span class="ps1">$</span> cat rafael.jpg <span class="dim">| phosphor --scanlines</span></figcaption>
     </figure>
   </div>
 </section>

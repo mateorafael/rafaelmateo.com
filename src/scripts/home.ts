@@ -8,7 +8,7 @@
  *  - Reveal-on-scroll for panels
  */
 declare global {
-  interface Window { __setLang?: (lang: string) => void }
+  interface Window { __setLang?: (lang: string) => void; __i18n?: any }
 }
 
 const root = document.documentElement;
@@ -230,6 +230,57 @@ function initCards() {
   });
 }
 
+/* ------------------------------------------------------- carousel -- */
+function initCarousel() {
+  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((root) => {
+    const track = root.querySelector<HTMLElement>('[data-track]')!;
+    const cards = [...track.children] as HTMLElement[];
+    const prev = root.querySelector<HTMLButtonElement>('[data-prev]')!;
+    const next = root.querySelector<HTMLButtonElement>('[data-next]')!;
+    const pos = root.querySelector<HTMLElement>('[data-pos]')!;
+    const dots = [...root.querySelectorAll<HTMLButtonElement>('[data-dot]')];
+    const step = () => (cards[1] ? cards[1].offsetLeft - cards[0].offsetLeft : track.clientWidth);
+    const scrollToIndex = (i: number) => {
+      const c = cards[Math.max(0, Math.min(cards.length - 1, i))];
+      track.scrollTo({ left: c.offsetLeft - cards[0].offsetLeft, behavior: reduced() ? 'auto' : 'smooth' });
+    };
+    const first = () => Math.round(track.scrollLeft / Math.max(1, step()));
+    const update = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      const fits = max <= 2;
+      const perView = Math.max(1, Math.round((track.clientWidth + 1) / Math.max(1, step())));
+      const f = fits ? 0 : Math.min(first(), cards.length - 1);
+      const l = Math.min(cards.length, f + perView);
+      root.classList.toggle('is-static', fits);
+      root.classList.toggle('can-prev', !fits && track.scrollLeft > 2);
+      root.classList.toggle('can-next', !fits && track.scrollLeft < max - 2);
+      prev.disabled = fits || track.scrollLeft <= 2;
+      next.disabled = fits || track.scrollLeft >= max - 2;
+      pos.textContent = l - f > 1 ? `${f + 1}–${l}/${cards.length}` : `${f + 1}/${cards.length}`;
+      dots.forEach((d, i) => { const on = i >= f && i < l; d.classList.toggle('is-on', on); d.setAttribute('aria-current', on ? 'true' : 'false'); });
+    };
+    prev.addEventListener('click', () => scrollToIndex(first() - 1));
+    next.addEventListener('click', () => scrollToIndex(first() + 1));
+    dots.forEach((d, i) => d.addEventListener('click', () => scrollToIndex(i)));
+    track.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      scrollToIndex(first() + (e.key === 'ArrowRight' ? 1 : -1));
+    });
+    let raf = 0;
+    track.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); }, { passive: true });
+    new ResizeObserver(update).observe(track);
+    // Dot labels follow the language switch.
+    const label = (lang: string) => dots.forEach((d, i) => {
+      const name = cards[i]?.querySelector('.card__name')?.textContent?.trim() || '';
+      d.setAttribute('aria-label', `${window.__i18n?.[lang]?.projects?.goTo ?? 'Go to project'} ${i + 1}: ${name}`);
+    });
+    document.addEventListener('langchange', (e) => label((e as CustomEvent).detail));
+    label(root.ownerDocument.documentElement.lang);
+    update();
+  });
+}
+
 /* --------------------------------------------------------- reveal -- */
 function initReveal() {
   const els = document.querySelectorAll<HTMLElement>('.reveal');
@@ -247,6 +298,7 @@ initClock();
 initKeys();
 initSpy();
 initCards();
+initCarousel();
 initReveal();
 startRain();
 boot(runHeroIntro);

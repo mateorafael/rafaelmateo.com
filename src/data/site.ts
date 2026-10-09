@@ -11,7 +11,7 @@ export const site = {
   ogImage: '/og-image.png',
   author: {
     name: 'Rafael Mateo',
-    avatar: '/img/rafael-560.webp',
+    avatar: '/img/rafael-400.webp',
     bio: 'Engineer, analyst and builder. Studied Applied Mathematics (minor in Computer Science) at CUNY Queens College.',
     twitterHandle: '@rafaelmateo_com',
   },

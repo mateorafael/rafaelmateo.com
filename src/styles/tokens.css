@@ -22,8 +22,8 @@
   --f-vt: 'VT323', 'JetBrains Mono', ui-monospace, monospace;
   --f-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --f-jp: 'DotGothic16', 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
-  --bar-h: 42px;
-  --hint-h: 34px;
+  --bar-h: 40px;
+  --hint-h: 30px;
   --radius: 2px;
   color-scheme: dark;
 }

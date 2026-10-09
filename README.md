@@ -31,7 +31,7 @@ clean URLs, legacy Hashnode redirects).
 | Home page sections | `src/components/home/*.astro` (assembled in `src/pages/index.astro`) |
 | Client behaviour (rain, decode, boot, keys, cards) | `src/scripts/home.ts` |
 | Styles | `src/styles/tokens.css` (colors/fonts), `home.css` (home), `global.css` (blog pages) |
-| Processed images | `public/img/` (cutout headshot AVIF/WebP/PNG, Mateo & Co. wordmark, DoctoresRD logo) |
+| Processed images | `public/img/` (photo `rafael-*` AVIF/WebP/JPG, 2× EDSR upscale with a subtle phosphor duotone; Mateo & Co. wordmark; DoctoresRD logo) |
 | OG image / favicons | `public/og-image.png`, `public/favicon.svg`, `favicon.ico`, `apple-touch-icon.png` |
 
 ## Edit translations
@@ -67,7 +67,9 @@ Add one object to the `projects` array in `src/data/projects.ts`:
 }
 ```
 
-Put a transparent logo (WebP + PNG fallback) in `public/img/`. The text is merged into the i18n dictionary
+Put a transparent logo (WebP + PNG fallback) in `public/img/`. Projects show in a horizontal carousel
+(scroll-snap, swipe, ◀/▶ buttons, ←/→ when the track is focused, dots plus a `[n/total]` indicator). When every
+card fits on screen, the controls hide themselves, so nothing needs configuring as the list grows. The text is merged into the i18n dictionary
 automatically, so the language switch covers it too.
 
 ## Writing (markdown posts)
