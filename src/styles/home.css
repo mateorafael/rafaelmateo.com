@@ -268,7 +268,7 @@ html.booting body { overflow: hidden; }
 .card__body { padding: 22px; }
 .card__name { display: block; font-family: var(--f-vt); font-size: 23px; line-height: 1.1; color: #eafff4; letter-spacing: 0.03em; margin: 18px 0 6px; }
 .card__label { font: 400 16px/1 var(--f-vt); color: var(--muted); letter-spacing: 0.05em; margin: 0 0 14px; }
-.card__desc { color: var(--text); font-size: 14px; margin: 0; }
+.card__desc { color: var(--text); font-size: 14px; margin: 0; white-space: pre-line; } /* \n\n in project copy = new paragraph */
 .plate picture { display: flex; justify-content: center; width: 100%; }
 .plate { display: grid; place-items: center; border: 1px solid var(--line); padding: 28px 24px; min-height: 150px; }
 .plate--company { background: radial-gradient(ellipse at 50% 50%, rgba(0, 255, 156, 0.07), transparent 70%), repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.012) 0 2px, transparent 2px 6px), #07100b; }
