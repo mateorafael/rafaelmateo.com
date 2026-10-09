@@ -128,6 +128,32 @@ text, regenerate it:
    modern browser user agent, download the `woff2` URL it returns to `public/fonts/dotgothic16-subset.woff2`.
 3. Update the `unicode-range` of the DotGothic16 `@font-face` in `fonts.css` to include the new characters.
 
+## Sound effects
+
+Hovering things plays short synthesized blips (Web Audio API, no audio files), all defined in
+`src/scripts/sfx.ts`:
+
+| Hover target | Sound |
+| --- | --- |
+| Status-bar workspaces, hint bar, brand, footer link | `blip`: short high square chirp |
+| Buttons (hero CTAs, WhatsApp, project links, carousel arrows/dots, EN/ES, music toggle, contact links) | `chirp`: two-tone digital chirp |
+| Panels / windows (`.win`: hero, about, experience, education, interests, skills, contact) | `scan`: low filtered-noise sweep + tiny click |
+| Project card: Mateo & Co. / DoctoresRD | `glitchCalm` (low triangle arpeggio) / `glitchBright` (fast square steps + crushed noise) |
+| Skill items, interest tiles, timeline items, tech tags | `tick`: keyboard tick with random pitch |
+| DoctoresRD card open / close | `open` (ascending) / `close` (descending) |
+| Click/tap on buttons and links | `press` |
+| Gate button press / click | `hum` (power-up) / `startup` (layered with the music fade-in) |
+
+To tweak: edit a function in `SOUNDS` (each returns its length in seconds; keep peak gains around
+0.03-0.08), change which selector maps to which sound in `RULES` / `CLICK_RULES`, or scale everything
+with `MASTER`. Throttling lives in `PER_ELEMENT_MS`, `MIN_GAP_MS` and `MAX_PER_SEC`.
+
+Rules: effects only play while the music is on (entering without sound or turning music off silences
+them); the AudioContext is created only after the gate is entered; hover sounds are for fine pointers
+only (touch gets the `press` sound on buttons); the innermost item under the pointer wins and moving
+back out into its panel is silent; the music ducks ~10% while an effect plays. A pre-click hover on the
+gate button can't make sound (browsers block audio before the first gesture), so the hum plays on press.
+
 ## Keyboard & accessibility
 
 `1`-`4` jump to about / skills / projects / contact. `Esc` closes an open project card. Focus rings are

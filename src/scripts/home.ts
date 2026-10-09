@@ -7,7 +7,10 @@
  *  - Language toggle, clock, keyboard shortcuts 1-4, active-workspace tracking
  *  - DoctoresRD-style expandable project cards (aria-expanded, Esc to close)
  *  - Reveal-on-scroll for panels
+ *  - Synthesized hover/click sound effects (src/scripts/sfx.ts), only while the music is on
  */
+import { initSfx, type Sfx } from './sfx';
+
 declare global {
   interface Window { __setLang?: (lang: string, push?: boolean) => void; __i18n?: any }
 }
@@ -444,6 +447,7 @@ function initCards() {
     const panel = card.querySelector<HTMLElement>('.card__panel')!;
     if ((btn.getAttribute('aria-expanded') === 'true') === open) return;
     btn.setAttribute('aria-expanded', String(open));
+    sfx.play(open ? 'open' : 'close');
     if (open) {
       panel.hidden = false;
       void panel.offsetHeight; // reflow so the transition runs
@@ -472,9 +476,9 @@ function initCards() {
 // The choice is remembered in localStorage ('music' = 'on' | 'off'): once paused, the gate
 // enters silently on later visits (its small secondary link can turn sound back on).
 // States (data-state on the toggle): off · pending (play() requested) · playing.
-type Music = { start: () => void; wanted: () => boolean; remember: (v: 'on' | 'off') => void };
+type Music = { start: () => void; wanted: () => boolean; remember: (v: 'on' | 'off') => void; on: () => boolean; duck: (ms: number) => void };
 function initMusic(): Music {
-  const noop: Music = { start() {}, wanted: () => false, remember() {} };
+  const noop: Music = { start() {}, wanted: () => false, remember() {}, on: () => false, duck() {} };
   const btn = document.getElementById('music-toggle') as HTMLButtonElement | null;
   const audio = document.getElementById('bgm') as HTMLAudioElement | null;
   if (!btn || !audio) return noop;
@@ -496,12 +500,20 @@ function initMusic(): Music {
   const remember = (v: 'on' | 'off') => { try { localStorage.setItem(KEY, v); } catch {} };
   const wanted = () => { try { return localStorage.getItem(KEY) !== 'off'; } catch { return true; } };
 
+  // base = the volume the fades work on; duckK briefly lowers it while a sound effect plays.
+  let base = 0, duckK = 1, duckTimer = 0;
+  const apply = () => { audio.volume = Math.min(1, Math.max(0, base * duckK)); };
+  const duck = (ms: number) => {
+    duckK = 0.9; apply();
+    clearTimeout(duckTimer);
+    duckTimer = window.setTimeout(() => { duckK = 1; apply(); }, ms);
+  };
   const ramp = (to: number, ms: number, done?: () => void) => {
     cancelAnimationFrame(fade);
-    const from = audio.volume, t0 = performance.now();
+    const from = base, t0 = performance.now();
     const tick = (t: number) => {
       const k = Math.min(1, (t - t0) / ms);
-      audio.volume = Math.min(1, Math.max(0, from + (to - from) * k));
+      base = from + (to - from) * k; apply();
       if (k < 1) fade = requestAnimationFrame(tick); else done?.();
     };
     fade = requestAnimationFrame(tick);
@@ -510,7 +522,7 @@ function initMusic(): Music {
   const start = () => {
     set('pending');
     cancelAnimationFrame(fade);
-    audio.volume = 0;
+    base = 0; apply();
     audio.play().then(
       () => { set('playing'); ramp(VOLUME, 1500); },
       () => set('off'),
@@ -535,7 +547,7 @@ function initMusic(): Music {
   audio.addEventListener('pause', () => { if (state === 'playing' && !document.hidden) set('off'); });
   document.addEventListener('langchange', render);
   render();
-  return { start, wanted, remember };
+  return { start, wanted, remember, on: () => state !== 'off', duck };
 }
 
 /* --------------------------------------------------------------- gate -- */
@@ -544,12 +556,12 @@ function initMusic(): Music {
 // inline script). Shown on every page load, because that click is what lets the music play.
 // Enter → music fades in, the gate's rain accelerates and falls off screen while the
 // background fades and the hero decodes in (~1.8s). Reduced motion → quick fade.
-function initGate(music: Music, onEnter: () => void) {
+function initGate(music: Music, sfx: Sfx, onEnter: () => void) {
   const gate = document.getElementById('gate');
   const canvas = document.getElementById('gate-rain') as HTMLCanvasElement | null;
   const enterBtn = document.getElementById('gate-enter') as HTMLButtonElement | null;
   const altBtn = document.getElementById('gate-alt') as HTMLButtonElement | null;
-  if (!gate || !canvas || !enterBtn || !root.classList.contains('gating')) { root.classList.remove('gating'); onEnter(); return; }
+  if (!gate || !canvas || !enterBtn || !root.classList.contains('gating')) { root.classList.remove('gating'); sfx.arm(); onEnter(); return; }
 
   // Everything behind the overlay is inert until entered (no focus, no clicks, hidden from AT).
   const behind = [...document.body.children].filter((el) => el !== gate && el.tagName !== 'SCRIPT') as HTMLElement[];
@@ -642,6 +654,8 @@ function initGate(music: Music, onEnter: () => void) {
     if (entered) return;
     entered = true;
     if (withSound) music.start(); // inside the click handler → counts as a user gesture
+    sfx.arm(); // AudioContext for the sound effects is created here (only if sound is on)
+    if (withSound) sfx.play('startup', { force: true });
     removeEventListener('resize', onResize);
     behind.forEach((el) => (el.inert = false));
     gate.classList.add('is-leaving');
@@ -660,6 +674,9 @@ function initGate(music: Music, onEnter: () => void) {
     }, reducedNow ? 260 : 1900);
   };
   enterBtn.addEventListener('click', () => enter(music.wanted()));
+  // Pressing the button (a user gesture, so audio may start) gives a deep power-up hum, when
+  // entering with sound. A pre-click hover can't make sound: browsers block audio until then.
+  enterBtn.addEventListener('pointerdown', () => { if (!entered && music.wanted()) { sfx.arm(); sfx.play('hum', { force: true }); } });
   altBtn?.addEventListener('click', () => {
     const sound = !music.wanted();
     music.remember(sound ? 'on' : 'off');
@@ -735,7 +752,8 @@ function initReveal() {
 // task blocks the main thread for long on slow phones.
 initLang();
 const music = initMusic();
-initGate(music, () => { startRain(); runHeroIntro(); });
+const sfx = initSfx({ enabled: music.on, duck: music.duck });
+initGate(music, sfx, () => { startRain(); runHeroIntro(); });
 const later = [initClock, initKeys, initSpy, initCards, initCarousel, initReveal];
 const runLater = () => { const fn = later.shift(); if (!fn) return; fn(); setTimeout(runLater, 0); };
 setTimeout(runLater, 0);
