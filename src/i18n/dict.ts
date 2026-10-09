@@ -93,17 +93,17 @@ const en = {
     jabil: {
       org: 'Jabil',
       role: 'Test Engineering',
-      desc: 'Test engineering in a manufacturing environment — making sure things work the way they should.',
+      desc: 'Worked in test engineering in a manufacturing environment, making sure things worked the way they should.',
     },
     cchmc: {
       org: "Cincinnati Children's Hospital",
       role: 'IS Analyst II',
-      desc: 'Information systems analysis in healthcare, supporting the clinical and operational systems care teams rely on.',
+      desc: 'Worked on information systems in healthcare, supporting the clinical and operational systems care teams relied on.',
     },
     ms: {
       org: 'Morgan Stanley',
       role: 'Analyst',
-      desc: 'Analyst work in financial services, where accuracy and clear thinking are part of the job.',
+      desc: 'Worked as an analyst in financial services, where accuracy and clear thinking were part of the job.',
     },
   },
   interests: {
@@ -282,17 +282,17 @@ const es: Shape<Dict> = {
     jabil: {
       org: 'Jabil',
       role: 'Ingeniería de Pruebas',
-      desc: 'Ingeniería de pruebas en un entorno de manufactura: asegurarme de que todo funcione como debe.',
+      desc: 'Trabajé en ingeniería de pruebas en un entorno de manufactura, asegurándome de que todo funcionara como debía.',
     },
     cchmc: {
       org: "Cincinnati Children's Hospital",
       role: 'Analista de Sistemas de Información II',
-      desc: 'Análisis de sistemas de información en salud, dando soporte a los sistemas clínicos y operativos de los que dependen los equipos de atención.',
+      desc: 'Trabajé en sistemas de información en salud, dando soporte a los sistemas clínicos y operativos de los que dependían los equipos de atención.',
     },
     ms: {
       org: 'Morgan Stanley',
       role: 'Analista',
-      desc: 'Trabajo de analista en servicios financieros, donde la precisión y la claridad son parte del día a día.',
+      desc: 'Trabajé como analista en servicios financieros, donde la precisión y la claridad eran parte del día a día.',
     },
   },
   interests: {
