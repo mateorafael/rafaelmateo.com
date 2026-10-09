@@ -42,7 +42,6 @@ const jsonLd =
         image: new URL(site.author.avatar, site.url).href,
         jobTitle: 'Founder',
         worksFor: { '@type': 'Organization', name: 'Mateo & Co., S.R.L.' },
-        email: `mailto:${site.email}`,
         sameAs: site.social.map((s) => s.url),
       };
 ---

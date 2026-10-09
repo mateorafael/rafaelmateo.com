@@ -321,7 +321,17 @@ html.booting body { overflow: hidden; }
 .contact__row dt { color: var(--muted); }
 .contact__row dt::after { content: ' →'; color: var(--faint); }
 .contact__row a { word-break: break-word; }
-.contact__cta { margin: 0 0 12px; }
+.contact__cta { margin: 0 0 12px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.contact__cta .btn { justify-content: center; }
+.contact__cta .pixicon { filter: none; }
+.btn--primary .pixicon .pp { fill: currentColor; }
+/* WhatsApp is the primary contact CTA; WhatsApp green on hover instead of the orange */
+.btn--wa .pixicon { width: 20px; height: 20px; }
+.btn--wa:hover { color: #001a0e; background: #25d366; border-color: #25d366; box-shadow: 0 0 18px rgba(37, 211, 102, 0.45); }
+
+@media (max-width: 420px) {
+  .contact__cta .btn { flex: 1 1 100%; }
+}
 .contact__note { font-size: 13px; margin: 0; }
 
 /* ------------------------------------------------------------- footer -- */

@@ -27,12 +27,20 @@ clean URLs, legacy Hashnode redirects).
 | --- | --- |
 | All UI copy, EN + ES | `src/i18n/dict.ts` |
 | Projects (cards in `~/projects`) | `src/data/projects.ts` |
-| Site settings, email (`rafael@rafaelmateo.com`), social links, SEO defaults | `src/data/site.ts` |
+| Site settings, social links (GitHub, X), SEO defaults | `src/data/site.ts` |
+| Contact CTA (WhatsApp `wa.me` link + prefilled greeting, EN/ES) | `contact.whatsappHref` in `src/i18n/dict.ts` |
 | Home page sections | `src/components/home/*.astro` (assembled in `src/pages/index.astro`) |
 | Client behaviour (rain, decode, boot, keys, cards) | `src/scripts/home.ts` |
 | Styles | `src/styles/tokens.css` (colors/fonts), `home.css` (home), `global.css` (blog pages) |
 | Processed images | `public/img/` (photo `rafael-*` AVIF/WebP/JPG, 2× EDSR upscale with a subtle phosphor duotone; Mateo & Co. wordmark; DoctoresRD logo) |
 | OG image / favicons | `public/og-image.png`, `public/favicon.svg`, `favicon.ico`, `apple-touch-icon.png` |
+
+## Contact
+
+There is no public email address anywhere on the site (pages, JSON-LD, RSS) on purpose. The contact
+section lists GitHub and X, and its main button opens WhatsApp in a new tab with a short prefilled
+greeting in the current language ("Hi Rafael" / "Hola Rafael"). The phone number only lives in the link,
+never as visible text.
 
 ## Edit translations
 

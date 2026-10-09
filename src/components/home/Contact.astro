@@ -1,9 +1,12 @@
 ---
 import Window from './Window.astro';
 import SectionHead from './SectionHead.astro';
+import PixelIcon from './PixelIcon.astro';
 import { site } from '../../data/site';
 import { en } from '../../i18n';
 import { jp } from '../../i18n/dict';
+// No email address on purpose. The main call to action is WhatsApp (wa.me link; the number is
+// never shown as visible text). The prefilled greeting follows the language switch.
 ---
 <section class="section" id="contact" aria-labelledby="contact-title" data-section>
   <SectionHead n={4} id="contact" titleKey="contact.title" jp={jp.contact} />
@@ -11,10 +14,6 @@ import { jp } from '../../i18n/dict';
     <p class="prompt"><span class="ps1">rafael@mateo:~$</span> contact --rafael</p>
     <p class="contact__intro" data-i18n="contact.intro">{en('contact.intro')}</p>
     <dl class="contact__list">
-      <div class="contact__row">
-        <dt data-i18n="contact.email">{en('contact.email')}</dt>
-        <dd><a href={`mailto:${site.email}`}>{site.email}</a></dd>
-      </div>
       {site.social.map((s) => (
         <div class="contact__row">
           <dt>{s.label.toLowerCase()}</dt>
@@ -23,7 +22,10 @@ import { jp } from '../../i18n/dict';
       ))}
     </dl>
     <p class="contact__cta">
-      <a class="btn btn--primary btn--lg" href={`mailto:${site.email}`}><span aria-hidden="true">✉</span> <span data-i18n="contact.hello">{en('contact.hello')}</span></a>
+      <a class="btn btn--primary btn--lg btn--wa" href={en('contact.whatsappHref')} target="_blank" rel="noopener noreferrer"
+        data-i18n-attr="href:contact.whatsappHref;aria-label:contact.whatsappLabel" aria-label={en('contact.whatsappLabel')}>
+        <PixelIcon name="whatsapp" size={18} /> <span data-i18n="contact.whatsapp">{en('contact.whatsapp')}</span>
+      </a>
     </p>
     <p class="dim contact__note" data-i18n="contact.response">{en('contact.response')}</p>
   </Window>

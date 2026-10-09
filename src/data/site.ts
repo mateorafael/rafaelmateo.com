@@ -4,24 +4,22 @@ export const site = {
   url: 'https://rafaelmateo.com',
   title: 'Rafael Mateo',
   /** Full SEO title for the home page. */
-  seoTitle: 'Rafael Mateo — Engineer · Analyst · Builder',
+  seoTitle: 'Rafael Mateo | Engineer · Analyst · Builder',
   description:
-    'Rafael Mateo — engineer, analyst and builder. Founder of Mateo & Co., S.R.L., building websites, web apps and AI integrations for clients. Creator of DoctoresRD.',
+    'Rafael Mateo is an engineer, analyst and builder. Founder of Mateo & Co., S.R.L., building websites, web apps and AI integrations for clients. Creator of DoctoresRD.',
   language: 'en',
   ogImage: '/og-image.png',
   author: {
     name: 'Rafael Mateo',
     avatar: '/img/rafael-400.webp',
     bio: 'Founder of Mateo & Co., S.R.L. Engineer, analyst and builder. Studied Applied Mathematics (minor in Computer Science) at the City University of New York (CUNY) Queens College.',
-    twitterHandle: '@rafaelmateo_com',
+    twitterHandle: '@rafaelmateo',
   },
-  /** Public contact email (contact section, Say hello mailto, JSON-LD). */
-  email: 'rafael@rafaelmateo.com',
+  // No public email on purpose. Contact is WhatsApp (link in src/i18n/dict.ts, contact.whatsappHref,
+  // with a prefilled greeting per language); the number is never rendered as visible text.
   social: [
     { id: 'github', label: 'GitHub', handle: 'github.com/mateorafael', url: 'https://github.com/mateorafael' },
-    { id: 'linkedin', label: 'LinkedIn', handle: 'in/rafael-mateo-b7bb1a39b', url: 'https://www.linkedin.com/in/rafael-mateo-b7bb1a39b/' },
-    { id: 'x', label: 'X', handle: '@rafaelmateo_com', url: 'https://x.com/rafaelmateo_com' },
-    { id: 'youtube', label: 'YouTube', handle: 'youtube.com/channel/UCzqvK…', url: 'https://www.youtube.com/channel/UCzqvKST2pIwLUTGgt4cbNIA' },
+    { id: 'x', label: 'X', handle: '@rafaelmateo', url: 'https://x.com/rafaelmateo' },
   ],
 };
 

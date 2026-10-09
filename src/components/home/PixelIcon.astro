@@ -1,11 +1,26 @@
 ---
 /**
  * Tiny pixel-art icons drawn from 12×12 ASCII grids ("#" = lit pixel, "+" = accent pixel).
- * Rendered to crisp SVG rects at build time — no image requests.
+ * Rendered to crisp SVG rects at build time, no image requests.
  */
-interface Props { name: 'math' | 'bio' | 'ai' | 'build'; size?: number }
+interface Props { name: 'math' | 'bio' | 'ai' | 'build' | 'whatsapp'; size?: number }
 const { name, size = 48 } = Astro.props;
 const icons: Record<Props['name'], string[]> = {
+  // round chat bubble with a tail + handset (WhatsApp-style)
+  whatsapp: [
+    '....####....',
+    '..##....##..',
+    '.#........#.',
+    '.#.##.....#.',
+    '#..##......#',
+    '#..#.......#',
+    '#...#......#',
+    '#....##.##.#',
+    '.#....###.#.',
+    '.#........#.',
+    '#.##....##..',
+    '##..####....',
+  ],
   // sigma + pi
   math: [
     '............',

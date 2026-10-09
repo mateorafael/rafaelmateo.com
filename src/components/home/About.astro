@@ -33,7 +33,7 @@ const interests = [
           <li class="tl">
             <span class="tl__node" aria-hidden="true">{current.has(id) ? '◆' : '◇'}</span>
             <div class="tl__body">
-              <p class="tl__head"><span class="tl__org" data-i18n={`timeline.${id}.org`}>{en(`timeline.${id}.org`)}</span> <span class="tl__sep" aria-hidden="true">—</span> <span class="tl__role" data-i18n={`timeline.${id}.role`}>{en(`timeline.${id}.role`)}</span>{current.has(id) && <span class="tl__head-tag"><span aria-hidden="true">[</span><span data-i18n="timeline.now">{en('timeline.now')}</span><span aria-hidden="true">]</span></span>}</p>
+              <p class="tl__head"><span class="tl__org" data-i18n={`timeline.${id}.org`}>{en(`timeline.${id}.org`)}</span> <span class="tl__sep" aria-hidden="true">·</span> <span class="tl__role" data-i18n={`timeline.${id}.role`}>{en(`timeline.${id}.role`)}</span>{current.has(id) && <span class="tl__head-tag"><span aria-hidden="true">[</span><span data-i18n="timeline.now">{en('timeline.now')}</span><span aria-hidden="true">]</span></span>}</p>
               <p class="tl__desc" data-i18n={`timeline.${id}.desc`}>{en(`timeline.${id}.desc`)}</p>
             </div>
           </li>

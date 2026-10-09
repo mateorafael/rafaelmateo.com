@@ -10,7 +10,7 @@
  *   merged into this dictionary under `projects.items.<id>` by `getDict()`.
  */
 
-/** Decorative Japanese text — same in both languages, never main content. */
+/** Decorative Japanese text: same in both languages, never main content. */
 export const jp = {
   create: '創造',
   math: '数学',
@@ -26,9 +26,9 @@ export const jp = {
 
 const en = {
   meta: {
-    title: 'Rafael Mateo — Engineer · Analyst · Builder',
+    title: 'Rafael Mateo | Engineer · Analyst · Builder',
     description:
-      'Rafael Mateo — engineer, analyst and builder. Founder of Mateo & Co., S.R.L., building websites, web apps and AI integrations for clients. Creator of DoctoresRD.',
+      'Rafael Mateo is an engineer, analyst and builder. Founder of Mateo & Co., S.R.L., building websites, web apps and AI integrations for clients. Creator of DoctoresRD.',
   },
   a11y: {
     skip: 'Skip to main content',
@@ -51,8 +51,8 @@ const en = {
     sub: 'I turn math, data and AI into things that work.',
     ctaProjects: 'View projects',
     ctaContact: 'Get in touch',
-    status: 'status: open to client projects',
-    location: 'based in the United States',
+    status: 'status: building · open to client projects',
+    location: 'Dominican-American',
   },
   hints: {
     keys: 'keys',
@@ -65,15 +65,15 @@ const en = {
   about: {
     title: 'about',
     cmd: 'cat about.md',
-    p1: "Hi, I'm Rafael. I live where math, data and software overlap — I like taking a messy problem, finding the structure hiding inside it, and turning that into something that actually works.",
-    p2: "Creating things genuinely makes me happy. Building something from nothing and watching it run for the first time is still my favorite feeling in the world — it never gets old.",
-    p3: 'These days I run my own company, Mateo & Co., S.R.L., and do a bit of everything for clients — websites, web apps, AI integrations — plus my own products in between.',
+    p1: "Hi, I'm Rafael. I live where math, data and software overlap. I like taking a messy problem, finding the structure hiding inside it, and turning that into something that actually works.",
+    p2: "Creating things genuinely makes me happy. Building something from nothing and watching it run for the first time is still my favorite feeling in the world, and it never gets old.",
+    p3: 'These days I run my own company, Mateo & Co., S.R.L., and do a bit of everything for clients: websites, web apps and AI integrations, plus my own products in between.',
     timelineTitle: 'experience',
     timelineCmd: 'git log --career',
     educationTitle: 'education',
     educationCmd: 'cat education.txt',
     education:
-      'Studied Applied Mathematics (minor in Computer Science) at the City University of New York (CUNY) Queens College — the foundation of how I think about problems.',
+      'Studied Applied Mathematics (minor in Computer Science) at the City University of New York (CUNY) Queens College. It\'s the foundation of how I think about problems.',
     interestsTitle: 'interests',
     interestsCmd: 'ls ~/interests',
     tickTitle: 'what makes me tick',
@@ -83,7 +83,7 @@ const en = {
     mateo: {
       org: 'Mateo & Co., S.R.L.',
       role: 'Founder',
-      desc: 'My own company. I build websites, web apps and AI integrations for clients, end to end — from the first idea to launch.',
+      desc: 'My own company. I build websites, web apps and AI integrations for clients, end to end, from the first idea to launch.',
     },
     spacexai: {
       org: 'SpaceXAI',
@@ -135,6 +135,7 @@ const en = {
           'TypeScript / JavaScript',
           'React',
           'Node.js / Express',
+          'Rust',
           'REST APIs',
           'PostgreSQL & Prisma',
           'Auth & payments integrations',
@@ -159,7 +160,7 @@ const en = {
       },
       cloud: {
         name: 'Cloud & DevOps',
-        items: ['Vercel', 'Railway', 'Git / GitHub', 'CI/CD', 'Docker basics'],
+        items: ['Vercel', 'Railway', 'Git / GitHub', 'CI/CD', 'Docker'],
       },
       systems: {
         name: 'Systems & Languages',
@@ -184,7 +185,7 @@ const en = {
     github: 'GitHub repo',
     githubPrivate: 'private repo',
     live: 'Check it out',
-    more: 'more coming soon — always building something.',
+    more: 'more coming soon. Always building something.',
     carousel: 'Projects carousel',
     prev: 'prev',
     next: 'next',
@@ -195,9 +196,10 @@ const en = {
   },
   contact: {
     title: 'contact',
-    intro: "Got an idea, a role or just want to talk math, data or AI? My inbox is open.",
-    email: 'email',
-    hello: 'Say hello',
+    intro: "Got an idea, a project or just want to talk math, data or AI? Message me on WhatsApp.",
+    whatsapp: 'WhatsApp',
+    whatsappLabel: 'Message me on WhatsApp (opens in a new tab)',
+    whatsappHref: 'https://wa.me/18495818823?text=Hi%20Rafael',
     response: '# I read everything that lands here.',
   },
   footer: {
@@ -215,9 +217,9 @@ type Shape<T> = T extends string ? string : T extends readonly (infer U)[] ? Sha
 
 const es: Shape<Dict> = {
   meta: {
-    title: 'Rafael Mateo — Ingeniero · Analista · Creador',
+    title: 'Rafael Mateo | Ingeniero · Analista · Creador',
     description:
-      'Rafael Mateo — ingeniero, analista y creador. Fundador de Mateo & Co., S.R.L., donde desarrollo sitios web, aplicaciones web e integraciones de IA para clientes. Creador de DoctoresRD.',
+      'Rafael Mateo es ingeniero, analista y creador. Fundador de Mateo & Co., S.R.L., donde desarrollo sitios web, aplicaciones web e integraciones de IA para clientes. Creador de DoctoresRD.',
   },
   a11y: {
     skip: 'Saltar al contenido',
@@ -240,8 +242,8 @@ const es: Shape<Dict> = {
     sub: 'Convierto matemáticas, datos e IA en cosas que funcionan.',
     ctaProjects: 'Ver proyectos',
     ctaContact: 'Hablemos',
-    status: 'estado: disponible para proyectos de clientes',
-    location: 'desde Estados Unidos',
+    status: 'estado: construyendo · disponible para proyectos de clientes',
+    location: 'Dominico-americano',
   },
   hints: {
     keys: 'teclas',
@@ -324,6 +326,7 @@ const es: Shape<Dict> = {
           'TypeScript / JavaScript',
           'React',
           'Node.js / Express',
+          'Rust',
           'APIs REST',
           'PostgreSQL y Prisma',
           'Integraciones de autenticación y pagos',
@@ -348,7 +351,7 @@ const es: Shape<Dict> = {
       },
       cloud: {
         name: 'Nube y DevOps',
-        items: ['Vercel', 'Railway', 'Git / GitHub', 'CI/CD', 'Fundamentos de Docker'],
+        items: ['Vercel', 'Railway', 'Git / GitHub', 'CI/CD', 'Docker'],
       },
       systems: {
         name: 'Sistemas e Idiomas',
@@ -384,9 +387,10 @@ const es: Shape<Dict> = {
   },
   contact: {
     title: 'contacto',
-    intro: '¿Tienes una idea, una oportunidad o simplemente quieres hablar de matemáticas, datos o IA? Escríbeme.',
-    email: 'correo',
-    hello: 'Escríbeme',
+    intro: '¿Tienes una idea, un proyecto o simplemente quieres hablar de matemáticas, datos o IA? Escríbeme por WhatsApp.',
+    whatsapp: 'WhatsApp',
+    whatsappLabel: 'Escríbeme por WhatsApp (se abre en una pestaña nueva)',
+    whatsappHref: 'https://wa.me/18495818823?text=Hola%20Rafael',
     response: '# Leo todo lo que llega aquí.',
   },
   footer: {
