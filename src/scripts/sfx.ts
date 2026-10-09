@@ -16,13 +16,19 @@
  * only (fine pointer); taps on buttons can still play the press sound.
  */
 
-export type Ctx = { ctx: BaseAudioContext; out: AudioNode; t: number; r: () => number };
+export type Ctx = { ctx: BaseAudioContext; out: AudioNode; t: number; r: () => number; /** pitch multiplier (scroll speed) */ k?: number };
 type Sound = (o: Ctx) => number;
 
-export const MASTER = 0.9;
+export const MASTER = 1.8; // overall SFX level (feeds a limiter at LIMIT_DB, see makeBus)
+const LIMIT_DB = -4; // safety limiter on the SFX bus: linear below -6 dBFS, peaks never past about -3 dBFS
 const PER_ELEMENT_MS = 110; // same element can't retrigger faster than this
 const MIN_GAP_MS = 45; // any two hover sounds
 const MAX_PER_SEC = 10; // global cap
+const SCROLL_STEP_PX = 75; // one detent tick per this many px scrolled (mouse/trackpad/keys)
+const SCROLL_STEP_TOUCH_PX = 120; // touch scrolling: fewer ticks
+const SCROLL_MAX_PER_SEC = 14; // touch: SCROLL_MAX_PER_SEC_TOUCH
+const SCROLL_MAX_PER_SEC_TOUCH = 8;
+const SECTIONS = ['about', 'skills', 'projects', 'contact']; // "section lock" blip when one becomes active
 const QUIET_AFTER_ARM_MS = 2000; // let the gate's startup sound finish before hovers play
 
 /* ------------------------------------------------------------------ building blocks -- */
@@ -189,6 +195,21 @@ export const SOUNDS = {
     click(o, t, 0.04, 2500);
     return 0.72;
   },
+  /** Scrolling: soft mechanical detent (data-wheel click). o.k raises the pitch with speed. */
+  scrollTick(o) {
+    const t = o.t, k = (o.k ?? 1) * (0.94 + o.r() * 0.12);
+    noiseBurst(o, t, 0.008, filter(o, 'bandpass', 2600 * k, 2.5, env(o, t, 0.0005, 0.042, 0.008)));
+    const thunk = osc(o, 'triangle', 620 * k, t, 0.016, env(o, t, 0.001, 0.018, 0.016));
+    thunk.frequency.exponentialRampToValueAtTime(380 * k, t + 0.016);
+    return 0.02;
+  },
+  /** A new section locks into view: tiny double blip. */
+  lock(o) {
+    const t = o.t;
+    osc(o, 'sine', 1760, t, 0.03, env(o, t, 0.002, 0.022, 0.035));
+    osc(o, 'square', 2349, t + 0.035, 0.03, filter(o, 'lowpass', 4500, 0.7, env(o, t + 0.035, 0.002, 0.014, 0.04)));
+    return 0.08;
+  },
 } satisfies Record<string, Sound>;
 export type SoundName = keyof typeof SOUNDS;
 
@@ -209,37 +230,62 @@ export function soundFor(el: Element): SoundName | null {
   return null;
 }
 
-/** Render one sound into any (Offline)AudioContext. Returns its length in seconds. */
-export function render(ctx: BaseAudioContext, dest: AudioNode, name: SoundName, t = ctx.currentTime, r = Math.random) {
+/** SFX bus: MASTER gain → peak limiter → dest. Create once per context.
+ *  The limiter is a static soft-knee curve: perfectly linear below LIMIT_DB - 2 dB, then it bends
+ *  smoothly so the output can never exceed LIMIT_DB + ~1 dB (≈ -3 dBFS). Unlike a
+ *  DynamicsCompressorNode it adds no make-up gain or lookahead, so normal levels are untouched. */
+let curveCache: Float32Array | null = null;
+function limiterCurve() {
+  if (curveCache) return curveCache;
+  const n = 4096, c = new Float32Array(n);
+  const knee = Math.pow(10, (LIMIT_DB - 2) / 20), ceil = Math.pow(10, (LIMIT_DB + 1) / 20);
+  for (let i = 0; i < n; i++) {
+    const x = (i / (n - 1)) * 4 - 2, a = Math.abs(x); // input range ±2 (+6 dBFS)
+    const y = a <= knee ? a : knee + (ceil - knee) * Math.tanh((a - knee) / (ceil - knee));
+    c[i] = Math.sign(x) * y;
+  }
+  return (curveCache = c);
+}
+export function makeBus(ctx: BaseAudioContext, dest: AudioNode = ctx.destination) {
   const g = ctx.createGain();
   g.gain.value = MASTER;
-  g.connect(dest);
-  return SOUNDS[name]({ ctx, out: g, t: t + 0.005, r });
+  const pre = ctx.createGain(); pre.gain.value = 0.5; // map ±2 into the shaper's ±1 input range
+  const lim = ctx.createWaveShaper();
+  lim.curve = limiterCurve() as Float32Array<ArrayBuffer>;
+  lim.oversample = '2x';
+  g.connect(pre).connect(lim).connect(dest);
+  return g;
+}
+/** Render one sound into a bus from makeBus (any (Offline)AudioContext). Returns its length in seconds. */
+export function render(ctx: BaseAudioContext, bus: AudioNode, name: SoundName, t = ctx.currentTime, r = Math.random, k = 1) {
+  return SOUNDS[name]({ ctx, out: bus, t: t + 0.005, r, k });
 }
 
 /* ------------------------------------------------------------------------- controller -- */
-export type Sfx = { arm: () => void; play: (name: SoundName, opts?: { force?: boolean }) => void };
+export type Sfx = { arm: () => void; play: (name: SoundName, opts?: { force?: boolean; k?: number; noDuck?: boolean }) => void; quietScroll: () => void };
 export function initSfx(opts: { enabled: () => boolean; duck?: (ms: number) => void }): Sfx {
   let ctx: AudioContext | null = null;
+  let bus: AudioNode | null = null;
   let armed = false;
   let quietUntil = 0;
   const recent: number[] = [];
   let lastAny = 0;
   const lastByEl = new WeakMap<Element, number>();
   let current: Element | null = null;
+  let lastScrollAt = -1e9; // hovers caused by content moving under a still pointer while scrolling stay silent
 
   const unlock = () => {
     if (ctx || !armed) return;
     const AC = window.AudioContext || (window as any).webkitAudioContext;
-    if (AC) ctx = new AC();
+    if (AC) { ctx = new AC(); bus = makeBus(ctx); }
   };
   const play: Sfx['play'] = (name, o = {}) => {
     if (!o.force && !opts.enabled()) return;
     unlock();
-    if (!ctx) return;
+    if (!ctx || !bus) return;
     if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-    const len = render(ctx, ctx.destination, name);
-    opts.duck?.(len * 1000 + 60);
+    const len = render(ctx, bus, name, ctx.currentTime, Math.random, o.k ?? 1);
+    if (!o.noDuck) opts.duck?.(len * 1000 + 60);
     document.dispatchEvent(new CustomEvent('sfx', { detail: name }));
   };
   // Called once the gate is entered (from inside its click handler).
@@ -263,7 +309,7 @@ export function initSfx(opts: { enabled: () => boolean; duck?: (ms: number) => v
     if (!item || (prev && item.contains(prev))) return;
     if (!armed || !opts.enabled() || item.closest('[inert]')) return;
     const now = performance.now();
-    if (now < quietUntil) return;
+    if (now < quietUntil || now - lastScrollAt < 200) return;
     if (now - (lastByEl.get(item) ?? -1e9) < PER_ELEMENT_MS || now - lastAny < MIN_GAP_MS) return;
     while (recent.length && now - recent[0] > 1000) recent.shift();
     if (recent.length >= MAX_PER_SEC) return;
@@ -276,10 +322,52 @@ export function initSfx(opts: { enabled: () => boolean; duck?: (ms: number) => v
 
   // Click / tap on buttons and links: short press (after the target's own handler ran).
   document.addEventListener('click', (e) => {
+    const a = (e.target as Element | null)?.closest?.('a[href^="#"]');
+    if (a) quietScroll(); // in-page jump: smooth scroll without ticks (the section blip still plays)
     if (!armed) return;
     const el = (e.target as Element | null)?.closest?.(CLICK_RULES);
     if (el) play('press');
   });
 
-  return { arm, play };
+  /* Scroll: detent ticks that follow the distance scrolled (any input: wheel, trackpad, keys,
+     touch, scrollbar), rate-capped, pitch rising slightly with speed. Programmatic smooth
+     scrolls (1-4 keys, nav/anchor clicks) are silent apart from the section blip. */
+  let lastY = scrollY, acc = 0, lastTick = 0, lastT = performance.now(), speed = 0;
+  let scrollQuietUntil = 0;
+  let touchMode = false;
+  addEventListener('pointerdown', (e) => { touchMode = e.pointerType === 'touch'; }, { passive: true });
+  addEventListener('wheel', () => { touchMode = false; scrollQuietUntil = 0; }, { passive: true });
+  addEventListener('keydown', (e) => { if (/^(Arrow|Page|Home|End| )/.test(e.key)) { touchMode = false; scrollQuietUntil = 0; } });
+  addEventListener('touchstart', () => { touchMode = true; scrollQuietUntil = 0; }, { passive: true });
+  function quietScroll() { scrollQuietUntil = performance.now() + 1500; acc = 0; }
+  addEventListener('scrollend', () => { if (scrollQuietUntil) { scrollQuietUntil = 0; acc = 0; lastY = scrollY; } });
+  addEventListener('scroll', () => {
+    const now = performance.now(), y = scrollY, dy = Math.abs(y - lastY);
+    lastScrollAt = now;
+    const dt = Math.max(1, now - lastT);
+    lastY = y; lastT = now;
+    speed = speed * 0.6 + (dy / dt) * 1000 * 0.4; // px/s, smoothed
+    if (!armed || now < quietUntil || now < scrollQuietUntil || !opts.enabled()) { acc = 0; return; }
+    const step = touchMode ? SCROLL_STEP_TOUCH_PX : SCROLL_STEP_PX;
+    const gap = 1000 / (touchMode ? SCROLL_MAX_PER_SEC_TOUCH : SCROLL_MAX_PER_SEC);
+    acc = Math.min(acc + dy, step * 2); // no backlog when capped
+    if (acc >= step && now - lastTick >= gap) {
+      acc -= step; lastTick = now;
+      play('scrollTick', { k: 1 + Math.min(0.25, speed / 12000), noDuck: true });
+    }
+  }, { passive: true });
+
+  // Section lock: blip when a new section becomes the one in the middle of the screen.
+  let activeSection = '';
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      if (!en.isIntersecting) { if (en.target.id === activeSection) activeSection = ''; return; }
+      if (en.target.id === activeSection) return;
+      activeSection = en.target.id;
+      if (armed && performance.now() >= quietUntil) play('lock', { noDuck: true });
+    });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  SECTIONS.forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el); });
+
+  return { arm, play, quietScroll };
 }

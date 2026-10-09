@@ -407,6 +407,7 @@ const sectionIds = ['about', 'skills', 'projects', 'contact'];
 function go(id: string) {
   const el = document.getElementById(id);
   if (!el) return;
+  sfx.quietScroll(); // programmatic smooth scroll: no scroll ticks (section blip still plays)
   el.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
   history.replaceState(null, '', '#' + id);
   // Move focus for keyboard/screen-reader users without scrolling twice.

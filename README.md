@@ -143,10 +143,20 @@ Hovering things plays short synthesized blips (Web Audio API, no audio files), a
 | DoctoresRD card open / close | `open` (ascending) / `close` (descending) |
 | Click/tap on buttons and links | `press` |
 | Gate button press / click | `hum` (power-up) / `startup` (layered with the music fade-in) |
+| Scrolling (wheel, trackpad, keys, touch, scrollbar) | `scrollTick`: soft detent click, ~8 dB under the hover sounds |
+| A new section (about / skills / projects / contact) reaches mid-screen | `lock`: tiny double blip |
 
-To tweak: edit a function in `SOUNDS` (each returns its length in seconds; keep peak gains around
-0.03-0.08), change which selector maps to which sound in `RULES` / `CLICK_RULES`, or scale everything
-with `MASTER`. Throttling lives in `PER_ELEMENT_MS`, `MIN_GAP_MS` and `MAX_PER_SEC`.
+**Scroll ticks** follow the distance scrolled: one tick per `SCROLL_STEP_PX` (75 px; 120 px on touch),
+capped at `SCROLL_MAX_PER_SEC` (14/s; 8/s on touch), with slight random pitch and a pitch that rises up to
++25% with scroll speed. The smooth scroll from the 1-4 keys and in-page nav/anchor links is silent
+except for the section blip. Hovers caused by content sliding under a still pointer while scrolling
+stay silent.
+
+To tweak: edit a function in `SOUNDS` (each returns its length in seconds; per-sound gains are around
+0.02-0.08 before `MASTER`), change which selector maps to which sound in `RULES` / `CLICK_RULES`, or scale
+everything with `MASTER` (1.8). Everything goes through one SFX bus (`makeBus`) ending in a static
+soft-knee peak limiter: linear below -6 dBFS, never above about -3 dBFS (`LIMIT_DB`), so raising
+`MASTER` can't clip. Throttling lives in `PER_ELEMENT_MS`, `MIN_GAP_MS` and `MAX_PER_SEC`; scroll settings in `SCROLL_*` and `SECTIONS`.
 
 Rules: effects only play while the music is on (entering without sound or turning music off silences
 them); the AudioContext is created only after the gate is entered; hover sounds are for fine pointers
