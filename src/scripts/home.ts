@@ -10,6 +10,7 @@
  *  - Synthesized hover/click sound effects (src/scripts/sfx.ts), only while the music is on
  */
 import { initSfx, type Sfx } from './sfx';
+import { initRabbit } from './rabbit';
 
 declare global {
   interface Window { __setLang?: (lang: string, push?: boolean) => void; __i18n?: any }
@@ -757,7 +758,7 @@ initLang();
 const music = initMusic();
 const sfx = initSfx({ enabled: music.on, duck: music.duck });
 initGate(music, sfx, () => { startRain(); runHeroIntro(); });
-const later = [initClock, initKeys, initSpy, initCards, initCarousel, initReveal];
+const later = [initClock, initKeys, initSpy, initCards, initCarousel, initReveal, () => initRabbit(sfx, reduceMQ)];
 const runLater = () => { const fn = later.shift(); if (!fn) return; fn(); setTimeout(runLater, 0); };
 setTimeout(runLater, 0);
 export {};

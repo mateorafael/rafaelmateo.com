@@ -1,10 +1,12 @@
 ---
 import { useT } from '../../i18n';
 import { jp } from '../../i18n/dict';
+import Rabbit from './Rabbit.astro';
 const year = new Date().getFullYear();
 const tr = useT(Astro);
 ---
 <footer class="foot">
+  <Rabbit />
   <p class="foot__jp jp" aria-hidden="true">{jp.create} · {jp.math} · {jp.ai} · {jp.bio} · {jp.path}</p>
   <p class="foot__copy">© <span id="year">{year}</span> <span data-i18n="footer.copy">{tr('footer.copy')}</span></p>
   <p class="foot__keys" data-i18n="footer.keys">{tr('footer.keys')}</p>

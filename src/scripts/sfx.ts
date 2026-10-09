@@ -262,6 +262,17 @@ export const SOUNDS = {
     ping.frequency.exponentialRampToValueAtTime(2200 * k, t + 0.014);
     return 0.022;
   },
+  /** Footer rabbit dashes off: two quick rising chirps (a tiny hop). */
+  hop(o) {
+    const t = o.t;
+    [0, 0.075].forEach((d, i) => {
+      const f = i ? 990 : 660;
+      const s = osc(o, 'square', f, t + d, 0.05, filter(o, 'lowpass', 3200, 0.7, env(o, t + d, 0.002, 0.026, 0.055)));
+      s.frequency.exponentialRampToValueAtTime(f * 2, t + d + 0.05);
+    });
+    click(o, t, 0.02, 4200);
+    return 0.14;
+  },
   /** A new section locks into view: tiny double blip. */
   lock(o) {
     const t = o.t;

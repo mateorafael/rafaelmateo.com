@@ -219,6 +219,7 @@ const en = {
     copy: 'Rafael Mateo · Built with ❤ and 創造 · Mateo & Co., S.R.L.',
     keys: 'keys: [1] projects [2] about [3] skills [4] contact · [esc] close',
     top: 'back to top',
+    rabbit: 'follow the white rabbit.',
   },
 };
 
@@ -422,6 +423,7 @@ const es: Shape<Dict> = {
     copy: 'Rafael Mateo · Hecho con ❤ y 創造 · Mateo & Co., S.R.L.',
     keys: 'teclas: [1] proyectos [2] sobre mí [3] habilidades [4] contacto · [esc] cerrar',
     top: 'volver arriba',
+    rabbit: 'sigue al conejo blanco.',
   },
 };
 

@@ -105,6 +105,17 @@ Put a transparent logo (WebP + PNG fallback) or the key-art set in `public/img/`
 card fits on screen, the controls hide themselves, so nothing needs configuring as the list grows. The text is merged into the i18n dictionary
 automatically, so the language switch covers it too.
 
+## White rabbit
+
+A small pixel rabbit ("follow the white rabbit") hops across a 40px lane sitting on the footer's top border
+(34px on phones), in the empty margin above it, so it never covers footer text. The sprite is hand-drawn pixel
+maps in `src/data/rabbit.ts` (16×12, 7 frames: sit, ear twitch, nose twitch, 4-frame run), turned into crisp
+SVG paths by `src/components/home/Rabbit.astro`; the motion lives in `src/scripts/rabbit.ts`. It takes 18-25 s
+to cross, stops now and then to sit and twitch, leaves a faint trail of green glyphs and comes back after a
+short pause. It only animates while the footer is on screen; with reduced motion it just sits there. Hover it
+(mouse) or tap it: it dashes off with the `hop` sound (only when sound is on) and
+"follow the white rabbit." / "sigue al conejo blanco." (`footer.rabbit`) shows briefly. The lane is `aria-hidden`.
+
 ## Pages
 
 The site is a single page in two languages. The build outputs only `index.html`, `es/index.html`,
@@ -155,6 +166,7 @@ Hovering things plays short synthesized blips (Web Audio API, no audio files), a
 | Project card: Mateo & Co. / DoctoresRD | `glitchCalm` (low triangle arpeggio) / `glitchBright` (fast square steps + crushed noise) |
 | Project card: HeartCORE | `glitchHeavy` (low sine drop, dark noise hit, metallic partials, stepped low square) |
 | Skill items, interest tiles, timeline items, tech tags | `tick`: keyboard tick with random pitch |
+| Footer rabbit tapped / hovered (dashes off) | `hop` (two quick rising chirps) |
 | DoctoresRD / HeartCORE card open / close | `open` (ascending) / `close` (descending) |
 | Click/tap on buttons and links | `press` |
 | Gate button press / click | `hum` (power-up) / `startup` (layered with the music fade-in) |

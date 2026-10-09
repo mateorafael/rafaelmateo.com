@@ -1,0 +1,25 @@
+---
+/* "Follow the white rabbit": a tiny pixel rabbit in its own lane at the top of the footer.
+   Purely decorative (aria-hidden, never focusable); animated by src/scripts/rabbit.ts. */
+import { useT } from '../../i18n';
+import { rabbitFrames, RABBIT_W, RABBIT_H } from '../../data/rabbit';
+const tr = useT(Astro);
+// One path per colour per frame: each pixel is "Mx yh1v1h-1z", so edges stay pixel-exact.
+const paths = (rows: readonly string[], ch: string) =>
+  rows.flatMap((r, y) => [...r].map((c, x) => (c === ch ? `M${x} ${y}h1v1h-1z` : ''))).join('');
+const frames = Object.entries(rabbitFrames).map(([name, rows]) => ({ name, body: paths(rows, '#'), eye: paths(rows, 'o'), nose: paths(rows, 'n') }));
+---
+<div class="foot__lane" aria-hidden="true">
+  <div class="rabbit" data-f="sit">
+    <svg class="rabbit__svg" viewBox={`0 0 ${RABBIT_W} ${RABBIT_H}`} shape-rendering="crispEdges" focusable="false">
+      {frames.map((f) => (
+        <g class={`rf rf--${f.name}`}>
+          <path class="rf__body" d={f.body} />
+          <path class="rf__eye" d={f.eye} />
+          {f.nose && <path class="rf__nose" d={f.nose} />}
+        </g>
+      ))}
+    </svg>
+  </div>
+  <span class="rabbit__say"><span class="ps1">$</span> <span data-i18n="footer.rabbit">{tr('footer.rabbit')}</span></span>
+</div>
