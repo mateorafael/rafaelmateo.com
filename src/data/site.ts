@@ -12,7 +12,7 @@ export const site = {
   author: {
     name: 'Rafael Mateo',
     avatar: '/img/rafael-400.webp',
-    bio: 'Founder of Mateo & Co., S.R.L. Engineer, analyst and builder. Studied Applied Mathematics (minor in Computer Science) at CUNY Queens College.',
+    bio: 'Founder of Mateo & Co., S.R.L. Engineer, analyst and builder. Studied Applied Mathematics (minor in Computer Science) at the City University of New York (CUNY) Queens College.',
     twitterHandle: '@rafaelmateo_com',
   },
   /** Public contact email (contact section, Say hello mailto, JSON-LD). */

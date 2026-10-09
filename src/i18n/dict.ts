@@ -73,7 +73,7 @@ const en = {
     educationTitle: 'education',
     educationCmd: 'cat education.txt',
     education:
-      'Studied Applied Mathematics (minor in Computer Science) at CUNY Queens College — the foundation of how I think about problems.',
+      'Studied Applied Mathematics (minor in Computer Science) at the City University of New York (CUNY) Queens College — the foundation of how I think about problems.',
     interestsTitle: 'interests',
     interestsCmd: 'ls ~/interests',
     tickTitle: 'what makes me tick',
@@ -262,7 +262,7 @@ const es: Shape<Dict> = {
     educationTitle: 'formación',
     educationCmd: 'cat formacion.txt',
     education:
-      'Estudié Matemáticas Aplicadas (con minor en Ciencias de la Computación) en CUNY Queens College: la base de cómo pienso los problemas.',
+      'Estudié Matemáticas Aplicadas (con minor en Ciencias de la Computación) en City University of New York (CUNY) Queens College: la base de cómo pienso los problemas.',
     interestsTitle: 'intereses',
     interestsCmd: 'ls ~/intereses',
     tickTitle: 'lo que me mueve',
