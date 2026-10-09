@@ -1,6 +1,6 @@
 # rafaelmateo.com
 
-Personal site of Rafael Mateo: a single-page portfolio with a cyber / terminal / pixel / Japanese look,
+Personal site of Rafael Mateo (founder of Mateo & Co., S.R.L.: websites, web apps and AI integrations for clients): a single-page portfolio with a cyber / terminal / pixel / Japanese look,
 built as a static [Astro](https://astro.build) site. No UI framework. The only runtime JS is one small
 bundled script plus two inline snippets (i18n and the pre-paint language check). The Matrix rain is a
 hand-rolled `<canvas>`.

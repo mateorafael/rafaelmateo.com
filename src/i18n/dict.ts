@@ -28,7 +28,7 @@ const en = {
   meta: {
     title: 'Rafael Mateo — Engineer · Analyst · Builder',
     description:
-      'Rafael Mateo — engineer, analyst and builder. I turn math, data and AI into things that work. Creator of DoctoresRD.',
+      'Rafael Mateo — engineer, analyst and builder. Founder of Mateo & Co., S.R.L., building websites, web apps and AI integrations for clients. Creator of DoctoresRD.',
   },
   a11y: {
     skip: 'Skip to main content',
@@ -51,7 +51,7 @@ const en = {
     sub: 'I turn math, data and AI into things that work.',
     ctaProjects: 'View projects',
     ctaContact: 'Get in touch',
-    status: 'status: building',
+    status: 'status: open to client projects',
     location: 'based in the United States',
   },
   hints: {
@@ -67,7 +67,7 @@ const en = {
     cmd: 'cat about.md',
     p1: "Hi, I'm Rafael. I live where math, data and software overlap — I like taking a messy problem, finding the structure hiding inside it, and turning that into something that actually works.",
     p2: "Creating things genuinely makes me happy. Building something from nothing and watching it run for the first time is still my favorite feeling in the world — it never gets old.",
-    p3: "These days that means working with data and AI by day, and building my own products the rest of the time.",
+    p3: 'These days I run my own company, Mateo & Co., S.R.L., and do a bit of everything for clients — websites, web apps, AI integrations — plus my own products in between.',
     timelineTitle: 'experience',
     timelineCmd: 'git log --career',
     educationTitle: 'education',
@@ -79,10 +79,16 @@ const en = {
     tickTitle: 'what makes me tick',
   },
   timeline: {
+    now: 'now',
+    mateo: {
+      org: 'Mateo & Co., S.R.L.',
+      role: 'Founder',
+      desc: 'My own company. I build websites, web apps and AI integrations for clients, end to end — from the first idea to launch.',
+    },
     spacexai: {
       org: 'SpaceXAI',
       role: 'AI Data Analyst',
-      desc: 'I work with data and evaluation to help improve and train advanced AI models.',
+      desc: 'Worked with data and evaluation to help improve and train advanced AI models.',
     },
     jabil: {
       org: 'Jabil',
@@ -211,7 +217,7 @@ const es: Shape<Dict> = {
   meta: {
     title: 'Rafael Mateo — Ingeniero · Analista · Creador',
     description:
-      'Rafael Mateo — ingeniero, analista y creador. Convierto matemáticas, datos e IA en cosas que funcionan. Creador de DoctoresRD.',
+      'Rafael Mateo — ingeniero, analista y creador. Fundador de Mateo & Co., S.R.L., donde desarrollo sitios web, aplicaciones web e integraciones de IA para clientes. Creador de DoctoresRD.',
   },
   a11y: {
     skip: 'Saltar al contenido',
@@ -234,7 +240,7 @@ const es: Shape<Dict> = {
     sub: 'Convierto matemáticas, datos e IA en cosas que funcionan.',
     ctaProjects: 'Ver proyectos',
     ctaContact: 'Hablemos',
-    status: 'estado: construyendo',
+    status: 'estado: disponible para proyectos de clientes',
     location: 'desde Estados Unidos',
   },
   hints: {
@@ -250,7 +256,7 @@ const es: Shape<Dict> = {
     cmd: 'cat sobre-mi.md',
     p1: 'Hola, soy Rafael. Me muevo justo donde se cruzan las matemáticas, los datos y el software: me encanta agarrar un problema enredado, encontrarle la estructura que tiene escondida y convertir eso en algo que de verdad funcione.',
     p2: 'Crear cosas me hace genuinamente feliz. Construir algo desde cero y verlo funcionar por primera vez sigue siendo mi sensación favorita en el mundo; nunca pasa de moda.',
-    p3: 'Hoy en día eso significa trabajar con datos e IA de día, y el resto del tiempo construir mis propios productos.',
+    p3: 'Hoy en día tengo mi propia empresa, Mateo & Co., S.R.L., y hago un poco de todo para clientes: sitios web, aplicaciones web, integraciones de IA… y, entre medio, mis propios productos.',
     timelineTitle: 'experiencia',
     timelineCmd: 'git log --carrera',
     educationTitle: 'formación',
@@ -262,10 +268,16 @@ const es: Shape<Dict> = {
     tickTitle: 'lo que me mueve',
   },
   timeline: {
+    now: 'actual',
+    mateo: {
+      org: 'Mateo & Co., S.R.L.',
+      role: 'Fundador',
+      desc: 'Mi propia empresa. Desarrollo sitios web, aplicaciones web e integraciones de IA para clientes, de principio a fin: desde la primera idea hasta el lanzamiento.',
+    },
     spacexai: {
       org: 'SpaceXAI',
       role: 'Analista de Datos de IA',
-      desc: 'Trabajo con datos y evaluación para ayudar a mejorar y entrenar modelos avanzados de IA.',
+      desc: 'Trabajé con datos y evaluación para ayudar a mejorar y entrenar modelos avanzados de IA.',
     },
     jabil: {
       org: 'Jabil',

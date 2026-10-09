@@ -6,13 +6,13 @@ export const site = {
   /** Full SEO title for the home page. */
   seoTitle: 'Rafael Mateo — Engineer · Analyst · Builder',
   description:
-    'Rafael Mateo — engineer, analyst and builder. I turn math, data and AI into things that work. Creator of DoctoresRD.',
+    'Rafael Mateo — engineer, analyst and builder. Founder of Mateo & Co., S.R.L., building websites, web apps and AI integrations for clients. Creator of DoctoresRD.',
   language: 'en',
   ogImage: '/og-image.png',
   author: {
     name: 'Rafael Mateo',
     avatar: '/img/rafael-400.webp',
-    bio: 'Engineer, analyst and builder. Studied Applied Mathematics (minor in Computer Science) at CUNY Queens College.',
+    bio: 'Founder of Mateo & Co., S.R.L. Engineer, analyst and builder. Studied Applied Mathematics (minor in Computer Science) at CUNY Queens College.',
     twitterHandle: '@rafaelmateo_com',
   },
   /** Public contact email (contact section, Say hello mailto, JSON-LD). */

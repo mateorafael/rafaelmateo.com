@@ -45,8 +45,8 @@ export const projects: Project[] = [
     },
     summary: { en: 'Software engineering company', es: 'Empresa de ingeniería de software' },
     description: {
-      en: 'Mateo & Co., S.R.L. is simply the company I use to build my projects.',
-      es: 'Mateo & Co., S.R.L. es simplemente la empresa que utilizo para desarrollar mis proyectos.',
+      en: "Mateo & Co., S.R.L. is simply the company I use to build my projects — and my clients'.",
+      es: 'Mateo & Co., S.R.L. es simplemente la empresa que utilizo para desarrollar mis proyectos y los de mis clientes.',
     },
     tech: [],
     accent: '#00ff9c',

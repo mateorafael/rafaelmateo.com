@@ -5,7 +5,8 @@ import PixelIcon from './PixelIcon.astro';
 import { en } from '../../i18n';
 import { jp } from '../../i18n/dict';
 // Newest first. Copy lives in the dictionary under timeline.<id>.
-const timeline = ['spacexai', 'jabil', 'cchmc', 'ms'];
+const timeline = ['mateo', 'spacexai', 'jabil', 'cchmc', 'ms'];
+const current = new Set(['mateo']); // roles marked [now]
 const interests = [
   { id: 'math', jp: jp.math },
   { id: 'bio', jp: jp.bio },
@@ -30,9 +31,9 @@ const interests = [
       <ol class="timeline">
         {timeline.map((id, i) => (
           <li class="tl">
-            <span class="tl__node" aria-hidden="true">{i === 0 ? '◆' : '◇'}</span>
+            <span class="tl__node" aria-hidden="true">{current.has(id) ? '◆' : '◇'}</span>
             <div class="tl__body">
-              <p class="tl__head"><span class="tl__org" data-i18n={`timeline.${id}.org`}>{en(`timeline.${id}.org`)}</span> <span class="tl__sep" aria-hidden="true">—</span> <span class="tl__role" data-i18n={`timeline.${id}.role`}>{en(`timeline.${id}.role`)}</span>{i === 0 && <span class="tl__head-tag" aria-hidden="true">HEAD</span>}</p>
+              <p class="tl__head"><span class="tl__org" data-i18n={`timeline.${id}.org`}>{en(`timeline.${id}.org`)}</span> <span class="tl__sep" aria-hidden="true">—</span> <span class="tl__role" data-i18n={`timeline.${id}.role`}>{en(`timeline.${id}.role`)}</span>{current.has(id) && <span class="tl__head-tag"><span aria-hidden="true">[</span><span data-i18n="timeline.now">{en('timeline.now')}</span><span aria-hidden="true">]</span></span>}</p>
               <p class="tl__desc" data-i18n={`timeline.${id}.desc`}>{en(`timeline.${id}.desc`)}</p>
             </div>
           </li>
