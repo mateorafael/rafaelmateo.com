@@ -17,7 +17,8 @@ npm run preview   # serve dist/ locally
 Requires Node 20.3+.
 
 **Deploy:** Vercel project `rafaelmateo-com` (settings pinned in `vercel.json`: Astro, `npm run build`, `dist/`,
-clean URLs, legacy Hashnode redirects).
+clean URLs, and 308 redirects to `/` for old blog paths: `/archive`, `/rss.xml`, `/feed`, `/series/*`, `/tag/*`,
+`/newsletter`, etc.).
 - Push to `main` → **production** (rafaelmateo.com).
 - Push any other branch → preview deployment. Use this to review changes first.
 
@@ -32,13 +33,13 @@ clean URLs, legacy Hashnode redirects).
 | Home page sections | `src/components/home/*.astro` (assembled in `src/pages/index.astro`) |
 | Client behaviour (rain, intro gate, music, decode, keys, cards) | `src/scripts/home.ts` |
 | Background music | `public/audio/bgm.ogg` (Opus 96 kbps) + `bgm.m4a` (AAC 112 kbps fallback), loudness-normalized to -16 LUFS |
-| Styles | `src/styles/tokens.css` (colors/fonts), `home.css` (home), `global.css` (blog pages) |
+| Styles | `src/styles/tokens.css` (colors/fonts), `home.css` (home; the 404 page has its own small inline styles) |
 | Processed images | `public/img/` (photo `rafael-*` AVIF/WebP/JPG, 2× EDSR upscale with a subtle phosphor duotone; Mateo & Co. wordmark; DoctoresRD logo) |
 | OG image / favicons | `public/og-image.png`, `public/favicon.svg`, `favicon.ico`, `apple-touch-icon.png` |
 
 ## Contact
 
-There is no public email address anywhere on the site (pages, JSON-LD, RSS) on purpose. The contact
+There is no public email address anywhere on the site (page, JSON-LD) on purpose. The contact
 section lists GitHub and X, and its main button opens WhatsApp in a new tab with a short prefilled
 greeting in the current language ("Hi Rafael" / "Hola Rafael"). The phone number only lives in the link,
 never as visible text.
@@ -81,15 +82,11 @@ Put a transparent logo (WebP + PNG fallback) in `public/img/`. Projects show in 
 card fits on screen, the controls hide themselves, so nothing needs configuring as the list grows. The text is merged into the i18n dictionary
 automatically, so the language switch covers it too.
 
-## Writing (markdown posts)
+## Pages
 
-The old Hashnode blog had no posts, so the home page is now the portfolio. The markdown post system
-still works:
-
-- Posts: `src/content/posts/<slug>.md` (template: `example-post.md`, `draft: true`) → `/<slug>`
-- Pages: `src/content/pages/<slug>.md` → `/<slug>`
-- `/archive`, `/series/<slug>`, `/tag/<tag>`, `/rss.xml`, `/sitemap.xml` and `/robots.txt` are generated
-  as before. The footer links to the archive.
+The site is a single page. The build outputs only `index.html`, `404.html`, `robots.txt` and
+`sitemap.xml` (home page only). The old Hashnode blog system (archive, posts, series, tags, RSS) was
+removed; its URLs redirect to the home page (see `vercel.json`).
 
 ## Keyboard & accessibility
 
@@ -110,8 +107,3 @@ logic in `initGate`). Browsers block audible autoplay, so that click is what sta
   link offers "enter with sound" instead of "enter without sound".
 - Music pauses while the tab is hidden and resumes when it comes back.
 - To swap the track, replace both files in `public/audio/` (keep the names) and redeploy.
-
-## Hashnode export
-
-`hashnode-export/` keeps the raw data from the migration. The old author bio was removed from it on
-purpose.

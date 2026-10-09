@@ -4,11 +4,7 @@ interface Props {
   title?: string;
   description?: string;
   image?: string;
-  type?: 'website' | 'article';
   canonical?: string;
-  publishedTime?: Date;
-  modifiedTime?: Date;
-  tags?: string[];
   noindex?: boolean;
   /** Use this exact <title> (skips the " | Rafael Mateo" suffix). */
   fullTitle?: string;
@@ -20,30 +16,18 @@ const description = (p.description ?? site.description).replace(/\s+/g, ' ').tri
 const cleanPath = Astro.url.pathname.replace(/(\/index)?\.html$/, '').replace(/\/$/, '');
 const canonical = p.canonical ?? site.url + cleanPath;
 const image = new URL(p.image ?? site.ogImage, site.url).href;
-const jsonLd =
-  p.type === 'article'
-    ? {
-        '@context': 'https://schema.org',
-        '@type': 'BlogPosting',
-        headline: p.title,
-        description,
-        image,
-        datePublished: p.publishedTime?.toISOString(),
-        dateModified: (p.modifiedTime ?? p.publishedTime)?.toISOString(),
-        author: { '@type': 'Person', name: site.author.name, url: site.url },
-        mainEntityOfPage: canonical,
-      }
-    : {
-        '@context': 'https://schema.org',
-        '@type': 'Person',
-        name: site.author.name,
-        url: site.url,
-        description,
-        image: new URL(site.author.avatar, site.url).href,
-        jobTitle: 'Founder',
-        worksFor: { '@type': 'Organization', name: 'Mateo & Co., S.R.L.' },
-        sameAs: site.social.map((s) => s.url),
-      };
+// Person schema for the home page (skipped on noindex pages like 404).
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.author.name,
+  url: site.url,
+  description,
+  image: new URL(site.author.avatar, site.url).href,
+  jobTitle: 'Founder',
+  worksFor: { '@type': 'Organization', name: 'Mateo & Co., S.R.L.' },
+  sameAs: site.social.map((s) => s.url),
+};
 ---
 <title>{fullTitle}</title>
 <meta name="description" content={description} />
@@ -57,15 +41,12 @@ const jsonLd =
 {!p.image && <meta property="og:image:height" content="630" />}
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonical} />
-<meta property="og:type" content={p.type ?? 'website'} />
+<meta property="og:type" content="website" />
 <meta property="og:image" content={image} />
-{p.publishedTime && <meta property="article:published_time" content={p.publishedTime.toISOString()} />}
-{p.modifiedTime && <meta property="article:modified_time" content={p.modifiedTime.toISOString()} />}
-{p.tags?.map((t) => <meta property="article:tag" content={t} />)}
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:site" content={site.author.twitterHandle} />
 <meta name="twitter:creator" content={site.author.twitterHandle} />
 <meta name="twitter:title" content={p.fullTitle ?? p.title ?? site.title} />
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={image} />
-<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+{!p.noindex && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}

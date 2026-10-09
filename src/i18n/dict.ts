@@ -215,7 +215,6 @@ const en = {
   footer: {
     copy: 'Rafael Mateo · Built with ❤ and 創造 · Mateo & Co., S.R.L.',
     keys: 'keys: [1] about [2] skills [3] projects [4] contact · [esc] close',
-    archive: 'writing archive',
     top: 'back to top',
   },
 };
@@ -416,7 +415,6 @@ const es: Shape<Dict> = {
   footer: {
     copy: 'Rafael Mateo · Hecho con ❤ y 創造 · Mateo & Co., S.R.L.',
     keys: 'teclas: [1] sobre mí [2] habilidades [3] proyectos [4] contacto · [esc] cerrar',
-    archive: 'archivo de escritos',
     top: 'volver arriba',
   },
 };

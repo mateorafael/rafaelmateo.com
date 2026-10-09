@@ -7,51 +7,77 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/archive",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/rss.xml",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/feed",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/feed/:path*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/series/:path*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/tag/:path*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
       "source": "/newsletter",
       "destination": "/",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/recommendations",
       "destination": "/",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/badges",
       "destination": "/",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/members",
       "destination": "/",
-      "permanent": false
+      "permanent": true
+    },
+    {
+      "source": "/blog",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/:path*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/atom.xml",
+      "destination": "/",
+      "permanent": true
     },
     {
       "source": "/sitemap-index.xml",
       "destination": "/sitemap.xml",
       "permanent": true
-    },
-    {
-      "source": "/feed",
-      "destination": "/rss.xml",
-      "permanent": true
-    },
-    {
-      "source": "/series/:slug/rss.xml",
-      "destination": "/rss.xml",
-      "permanent": false
     }
   ],
   "headers": [
-    {
-      "source": "/images/(.*)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=86400, stale-while-revalidate=604800"
-        }
-      ]
-    },
     {
       "source": "/_astro/(.*)",
       "headers": [
