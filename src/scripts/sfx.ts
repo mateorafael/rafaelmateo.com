@@ -29,7 +29,15 @@ const SCROLL_STEP_TOUCH_PX = 100; // touch scrolling: fewer ticks (and the brigh
 const SCROLL_MAX_PER_SEC = 14; // touch: SCROLL_MAX_PER_SEC_TOUCH
 const SCROLL_MAX_PER_SEC_TOUCH = 10;
 const SECTIONS = ['about', 'skills', 'projects', 'contact']; // "section lock" blip when one becomes active
-const QUIET_AFTER_ARM_MS = 2000; // let the gate's startup sound finish before hovers play
+const QUIET_AFTER_ARM_MS = 2000;
+// Typewriter text hover
+const TEXT_BLOCKS = 'p, h1, h2, h3, h4, li, dd, dt, figcaption, .prompt, .lead'; // readable text containers
+const TEXT_EXCLUDE = 'a, button, .btn, .tag, .interest, .card, .ws, .hint, .lang__btn, .music, .gate, .jp, [aria-hidden="true"], input, textarea';
+const CLACK_EVERY_CHARS = 3; // inside a long word, one clack per this many characters crossed
+const CLACK_MAX_PER_SEC = 14;
+const CLACK_AFTER_HOVER_MS = 150; // let a panel's scan (or any hover sound) breathe first
+const THUNK_MIN_GAP_MS = 350; // spacebar thunks only now and then
+const DING_MIN_GAP_MS = 1500; // carriage-return bell when moving to another line, at most this often // let the gate's startup sound finish before hovers play
 
 /* ------------------------------------------------------------------ building blocks -- */
 const noiseCache = new WeakMap<BaseAudioContext, AudioBuffer>();
@@ -139,6 +147,33 @@ export const SOUNDS = {
     click(o, t, 0.04, 2500 * k);
     osc(o, 'sine', 1900 * k, t, 0.018, env(o, t, 0.001, 0.02, 0.018));
     return 0.03;
+  },
+  /** Hovering text: typewriter key clack (bandpassed noise strike + low body thump + faint type-bar ring). */
+  clack(o) {
+    const t = o.t, k = 0.88 + o.r() * 0.24, bright = 0.8 + o.r() * 0.4;
+    noiseBurst(o, t, 0.012, filter(o, 'bandpass', 1900 * k * bright, 1.6, env(o, t, 0.0006, 0.085, 0.014)));
+    noiseBurst(o, t + 0.004, 0.02, filter(o, 'bandpass', 900 * k, 1.1, env(o, t + 0.004, 0.001, 0.042, 0.024)));
+    const body = osc(o, 'sine', 170 * k, t, 0.035, env(o, t, 0.002, 0.063, 0.035));
+    body.frequency.exponentialRampToValueAtTime(95 * k, t + 0.035);
+    osc(o, 'triangle', 3400 * k, t + 0.002, 0.02, env(o, t + 0.002, 0.001, 0.006, 0.02));
+    return 0.04;
+  },
+  /** Text gap (space between words, line end): duller, longer spacebar thunk. */
+  thunk(o) {
+    const t = o.t, k = 0.92 + o.r() * 0.16;
+    noiseBurst(o, t, 0.03, filter(o, 'bandpass', 700 * k, 1.2, env(o, t, 0.002, 0.056, 0.034)));
+    const body = osc(o, 'sine', 120 * k, t, 0.05, env(o, t, 0.003, 0.063, 0.05));
+    body.frequency.exponentialRampToValueAtTime(70 * k, t + 0.05);
+    click(o, t + 0.012, 0.012, 1800);
+    return 0.055;
+  },
+  /** Moving to another line of the same paragraph: soft carriage-return bell (rate-limited). */
+  ding(o) {
+    const t = o.t;
+    noiseBurst(o, t, 0.06, filter(o, 'bandpass', 1200, 0.8, env(o, t, 0.01, 0.012, 0.06))); // carriage slide
+    osc(o, 'sine', 2093, t + 0.04, 0.35, env(o, t + 0.04, 0.002, 0.022, 0.35));
+    osc(o, 'sine', 5274, t + 0.04, 0.12, env(o, t + 0.04, 0.001, 0.006, 0.12));
+    return 0.4;
   },
   /** Click/tap on a button or link. */
   press(o) {
@@ -345,6 +380,76 @@ export function initSfx(opts: { enabled: () => boolean; duck?: (ms: number) => v
     play(name);
   });
   document.addEventListener('pointerout', (e) => { if (!e.relatedTarget) current = null; });
+
+  /* Typewriter: moving the mouse across plain text clacks per word / every few characters.
+     pointermove is coalesced to one check per animation frame. */
+  const eligible = new WeakMap<Text, Element | null>(); // text node → its text block (or null)
+  const blockOf = (node: Text) => {
+    let b = eligible.get(node);
+    if (b === undefined) {
+      const el = node.parentElement;
+      b = el && !el.closest(TEXT_EXCLUDE) ? el.closest(TEXT_BLOCKS) : null;
+      eligible.set(node, b);
+    }
+    return b;
+  };
+  const caretAt = (x: number, y: number): [Node, number] | null => {
+    const d = document as any;
+    if (d.caretPositionFromPoint) { const c = d.caretPositionFromPoint(x, y); return c ? [c.offsetNode, c.offset] : null; }
+    if (d.caretRangeFromPoint) { const r = d.caretRangeFromPoint(x, y); return r ? [r.startContainer, r.startOffset] : null; }
+    return null;
+  };
+  const range = document.createRange();
+  const isSpace = (c: string) => /\s/.test(c);
+  let tx = 0, ty = 0, tPending = false;
+  let lastNode: Text | null = null, lastWord = -1, lastChar = -1, lastLineTop = NaN, lastBlock: Element | null = null;
+  let lastClack = 0, lastThunk = 0, lastDing = 0, wasSpace = false;
+  const resetText = () => { lastNode = null; lastWord = -1; lastChar = -1; lastBlock = null; lastLineTop = NaN; wasSpace = false; };
+  const textCheck = () => {
+    tPending = false;
+    const now = performance.now();
+    if (!armed || now < quietUntil || now - lastScrollAt < 200 || !opts.enabled()) return resetText();
+    const hit = caretAt(tx, ty);
+    if (!hit || hit[0].nodeType !== 3) return resetText();
+    const node = hit[0] as Text, text = node.data;
+    const block = blockOf(node);
+    if (!block || block.closest('[inert]')) return resetText();
+    // The caret API snaps to the nearest character even past a line's end: make sure the pointer
+    // is really over the character (or the one before the caret).
+    let i = Math.min(hit[1], text.length - 1), rect: DOMRect | null = null;
+    for (const j of [i, i - 1]) {
+      if (j < 0 || j >= text.length) continue;
+      range.setStart(node, j); range.setEnd(node, j + 1);
+      const r = range.getBoundingClientRect();
+      if (r.width && tx >= r.left - 1 && tx <= r.right + 1 && ty >= r.top - 1 && ty <= r.bottom + 1) { i = j; rect = r; break; }
+    }
+    if (!rect) return resetText();
+    const space = isSpace(text[i]);
+    let w = i; while (w > 0 && !isSpace(text[w - 1])) w--; // start of the word under the pointer
+    const sameNode = node === lastNode;
+    const newLine = block === lastBlock && !isNaN(lastLineTop) && Math.abs(rect.top - lastLineTop) > rect.height * 0.6;
+    const newWord = !space && (!sameNode || w !== lastWord);
+    const farInWord = !space && sameNode && w === lastWord && Math.abs(i - lastChar) >= CLACK_EVERY_CHARS;
+    const enteredGap = space && !wasSpace && lastNode !== null;
+    lastBlock = block; lastLineTop = rect.top; wasSpace = space;
+    let sound: SoundName | null = null;
+    if (newLine && now - lastDing >= DING_MIN_GAP_MS) { sound = 'ding'; lastDing = now; }
+    else if (newWord || farInWord) sound = 'clack';
+    else if (enteredGap && now - lastThunk >= THUNK_MIN_GAP_MS) { sound = 'thunk'; lastThunk = now; }
+    if (sameNode && !newWord && !farInWord && !sound) return;
+    lastNode = node;
+    if (!space) { lastWord = w; if (sound || !sameNode) lastChar = i; }
+    if (!sound) return;
+    // Caps: a hover sound just played (panel scan etc.) → wait; and at most CLACK_MAX_PER_SEC.
+    if (now - lastAny < CLACK_AFTER_HOVER_MS || now - lastClack < 1000 / CLACK_MAX_PER_SEC) return;
+    lastClack = now;
+    play(sound, { noDuck: sound !== 'ding' });
+  };
+  document.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch' || !fine.matches) return;
+    tx = e.clientX; ty = e.clientY;
+    if (!tPending) { tPending = true; requestAnimationFrame(textCheck); }
+  }, { passive: true });
 
   // Click / tap on buttons and links: short press (after the target's own handler ran).
   document.addEventListener('click', (e) => {

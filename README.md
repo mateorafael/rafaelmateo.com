@@ -146,6 +146,18 @@ Hovering things plays short synthesized blips (Web Audio API, no audio files), a
 | Scrolling (wheel, trackpad, keys, scrollbar) | `scrollTick`: soft detent click, ~8 dB under the hover sounds |
 | Scrolling on touch screens | `scrollTickTouch`: brighter detent (2-5 kHz, for phone speakers), ~6 dB louder than `scrollTick` |
 | A new section (about / skills / projects / contact) reaches mid-screen | `lock`: tiny double blip |
+| Moving the mouse across plain text | `clack` (typewriter key), `thunk` (spacebar, on gaps between words), `ding` (carriage return, moving to another line) |
+
+**Typewriter text hover** (desktop only): on `pointermove` (one check per animation frame),
+`document.caretPositionFromPoint` (or `caretRangeFromPoint` in Safari) finds the character under the
+pointer, checking that the pointer really is over it. Readable text is anything inside `TEXT_BLOCKS`
+(paragraphs, headings, list items, prompts...) that isn't inside `TEXT_EXCLUDE` (links, buttons, tags,
+tiles, cards, nav, decorative Japanese, hidden text). A clack plays on each new word, and every
+`CLACK_EVERY_CHARS` (3) characters inside long words, capped at `CLACK_MAX_PER_SEC` (14). Entering a gap
+between words sometimes thunks (`THUNK_MIN_GAP_MS`), and moving to another line of the same paragraph
+dings at most every `DING_MIN_GAP_MS` (1.5 s). Typing waits `CLACK_AFTER_HOVER_MS` (150 ms) after a
+panel's scan or any hover sound, stays silent while scrolling, and never stacks with element sounds.
+
 
 **Scroll ticks** follow the distance scrolled: one tick per `SCROLL_STEP_PX` (75 px; 100 px on touch),
 capped at `SCROLL_MAX_PER_SEC` (14/s; 10/s on touch), with slight random pitch and a pitch that rises up to
