@@ -5,7 +5,7 @@ import { projects } from '../data/projects';
 export function getDict(lang: Lang) {
   const items: Record<string, { name: string; summary: string; description: string; logoAlt: string }> = {};
   for (const p of projects) {
-    items[p.id] = { name: p.name, summary: p.summary[lang], description: p.description[lang], logoAlt: p.logo.alt[lang] };
+    items[p.id] = { name: p.name, summary: p.summary[lang], description: p.description[lang], logoAlt: (p.image ?? p.logo)?.alt[lang] ?? p.name };
   }
   return { ...(dict[lang] as Dict), projects: { ...dict[lang].projects, items } };
 }

@@ -36,7 +36,7 @@ clean URLs, trailing slashes (`/es/`; Vercel adds the slash first, which is why 
 | Background music | `public/audio/bgm.ogg` (Opus 96 kbps) + `bgm.m4a` (AAC 112 kbps fallback), loudness-normalized to -16 LUFS |
 | Fonts (self-hosted woff2) | `public/fonts/`, declared in `src/styles/fonts.css`, preloaded in `src/components/Head.astro` |
 | Styles | `src/styles/tokens.css` (colors/fonts), `home.css` (home; the 404 page has its own small inline styles) |
-| Processed images | `public/img/` (photo `rafael-mateo-*` AVIF/WebP/JPG, 2× EDSR upscale with a subtle phosphor duotone; Mateo & Co. wordmark; DoctoresRD logo) |
+| Processed images | `public/img/` (photo `rafael-mateo-*` AVIF/WebP/JPG, 2× EDSR upscale with a subtle phosphor duotone; Mateo & Co. wordmark; DoctoresRD logo; HeartCORE key art `heartcore-*` AVIF/WebP 560+1168, JPG 800) |
 | OG image / favicons / manifest | `public/og-image.png`, `public/favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-192.png`, `icon-512*.png`, `site.webmanifest` |
 
 ## Contact
@@ -86,7 +86,21 @@ Add one object to the `projects` array in `src/data/projects.ts`:
 }
 ```
 
-Put a transparent logo (WebP + PNG fallback) in `public/img/`. Projects show in a horizontal carousel
+Optional fields:
+
+- `image` instead of `logo` for full-bleed key art (cover crop):
+  `{ avif: [['/img/x-560.avif', 560], ['/img/x-1168.avif', 1168]], webp: [...], jpg: '/img/x-800.jpg', width, height, focus: '50% 78%', alt: { en, es } }`.
+  It is lazy-loaded, with a steel frame plus a faint accent grade and scanlines on top.
+- `status: 'in-development'` adds the blinking pixel `IN DEVELOPMENT` / `EN DESARROLLO` badge next to the name.
+- `inspiredBy: ['…']` adds an "inspired by" tag row in the open panel.
+- `accent2` is a lighter tone of `accent` used for hover text and the hint. Every product colour (border, glow,
+  badge, buttons) comes from `--accent` / `--accent-rgb` / `--accent-2`.
+- When there is no `liveUrl`, the panel shows a disabled `[ coming soon ]` / `[ próximamente ]` instead of links.
+  Leave `tech: []` and omit `githubUrl` when there's no public repo (HeartCORE does this).
+
+Current order: Mateo & Co., DoctoresRD, HeartCORE (a game in development; crimson `#c1121f` with steel).
+
+Put a transparent logo (WebP + PNG fallback) or the key-art set in `public/img/`. Projects show in a horizontal carousel
 (scroll-snap, swipe, ◀/▶ buttons, ←/→ when the track is focused, dots plus a `[n/total]` indicator). When every
 card fits on screen, the controls hide themselves, so nothing needs configuring as the list grows. The text is merged into the i18n dictionary
 automatically, so the language switch covers it too.
@@ -105,8 +119,8 @@ Goal: searching "Rafael Mateo" should surface this site. What's in place:
   naming Mateo & Co., S.R.L., DoctoresRD, AI, full-stack and math, and a real `<h1>` with "Rafael Mateo".
 - Canonical + `hreflang` en / es / x-default on both pages; same alternates in the sitemap.
 - JSON-LD `@graph` in `HomePage.astro`: `WebSite`, `ProfilePage` → `Person` (jobTitle, worksFor,
-  knowsAbout, sameAs X + GitHub, photo), `Organization` (Mateo & Co., S.R.L.) and `SoftwareApplication`
-  (DoctoresRD). Education is only mentioned in the description (no `alumniOf`). No email on purpose.
+  knowsAbout, sameAs X + GitHub, photo), `Organization` (Mateo & Co., S.R.L.), `SoftwareApplication`
+  (DoctoresRD) and `VideoGame` (HeartCORE, `creativeWorkStatus: 'In development'`, no url). Education is only mentioned in the description (no `alumniOf`). No email on purpose.
 - Open Graph `profile` + Twitter card (`@rafaelmateo`), absolute 1200×630 image.
 - Photo files and alt text carry the name (`rafael-mateo-*`).
 - **IndexNow:** key file `public/ec14ddd109a7c4f31cf8dc7ac4cc2de6.txt`. After a production deploy run
@@ -139,13 +153,14 @@ Hovering things plays short synthesized blips (Web Audio API, no audio files), a
 | Buttons (hero CTAs, WhatsApp, project links, carousel arrows/dots, EN/ES, music toggle, contact links) | `chirp`: two-tone digital chirp |
 | Panels / windows (`.win`: hero, about, experience, education, interests, skills, contact) | `scan`: low filtered-noise sweep + tiny click |
 | Project card: Mateo & Co. / DoctoresRD | `glitchCalm` (low triangle arpeggio) / `glitchBright` (fast square steps + crushed noise) |
+| Project card: HeartCORE | `glitchHeavy` (low sine drop, dark noise hit, metallic partials, stepped low square) |
 | Skill items, interest tiles, timeline items, tech tags | `tick`: keyboard tick with random pitch |
-| DoctoresRD card open / close | `open` (ascending) / `close` (descending) |
+| DoctoresRD / HeartCORE card open / close | `open` (ascending) / `close` (descending) |
 | Click/tap on buttons and links | `press` |
 | Gate button press / click | `hum` (power-up) / `startup` (layered with the music fade-in) |
 | Scrolling (wheel, trackpad, keys, scrollbar) | `scrollTick`: soft detent click, ~8 dB under the hover sounds |
 | Scrolling on touch screens | `scrollTickTouch`: brighter detent (2-5 kHz, for phone speakers), ~6 dB louder than `scrollTick` |
-| A new section (about / skills / projects / contact) reaches mid-screen | `lock`: tiny double blip |
+| A new section (projects / about / skills / contact) reaches mid-screen | `lock`: tiny double blip |
 | Moving the mouse across plain text | `clack` (typewriter key), `thunk` (spacebar, on gaps between words), `ding` (carriage return, moving to another line) |
 
 **Typewriter text hover** (desktop only): on `pointermove` (one check per animation frame),
@@ -187,7 +202,7 @@ rAF loop reads `scrollY` in addition to `scroll` events (some mobile browsers fi
 
 ## Keyboard & accessibility
 
-`1`-`4` jump to about / skills / projects / contact. `Esc` closes an open project card. Focus rings are
+`1`-`4` jump to projects / about / skills / contact (page order: hero, projects, about, skills, contact). `Esc` closes an open project card. Focus rings are
 visible on everything. With `prefers-reduced-motion`, the rain is drawn once as a static frame and the
 glitch, decode, reveal and gate animations are replaced by quick fades.
 

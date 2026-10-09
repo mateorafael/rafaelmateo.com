@@ -5,6 +5,10 @@
  *   'company'  → informational card, never clickable (no link, no handler, no hover-lift)
  *   'product'  → collapsed card; click to reveal description, stack and links
  *
+ * A card face shows either a `logo` (on a plate) or an `image` (key art, cover-cropped).
+ * Optional extras: `status: 'in-development'` (badge on the face), `inspiredBy` (tags row
+ * instead of a stack), and without `liveUrl` a disabled "[ coming soon ]" label.
+ *
  * Text fields are bilingual ({ en, es }) and get merged into the i18n dictionary under
  * `projects.items.<id>.*`, so the language switch updates them too.
  * Only list technologies you have verified (see README → "Projects").
@@ -16,7 +20,21 @@ export type Project = {
   kind: 'company' | 'product';
   name: string;
   /** Logo in /public (prefer a transparent WebP + PNG fallback with the same base name). */
-  logo: { webp: string; png: string; width: number; height: number; alt: L10n };
+  logo?: { webp: string; png: string; width: number; height: number; alt: L10n };
+  /** Key art instead of a logo: AVIF + WebP srcsets (widths in px) and a JPG fallback. */
+  image?: {
+    avif: [string, number][];
+    webp: [string, number][];
+    jpg: string;
+    width: number;
+    height: number;
+    /** CSS object-position for the cover crop (keep the important part visible). */
+    focus?: string;
+    alt: L10n;
+  };
+  status?: 'in-development';
+  /** Shown as an "inspired by" tag row (e.g. when the tech stack isn't public). */
+  inspiredBy?: string[];
   summary: L10n; // teaser, visible when collapsed
   description: L10n; // revealed on open (always visible for 'company')
   tech: string[];
@@ -24,8 +42,9 @@ export type Project = {
   /** true if the repo is private; the link is still shown but marked as private. */
   githubPrivate?: boolean;
   liveUrl?: string;
-  /** Accent color for glows / borders. */
+  /** Accent color for glows / borders, and a lighter variant for small text on dark. */
   accent: string;
+  accent2?: string;
 };
 
 export const projects: Project[] = [
@@ -89,5 +108,37 @@ export const projects: Project[] = [
     githubPrivate: true,
     liveUrl: 'https://doctoresrd.com/',
     accent: '#ff4d00',
+    accent2: '#ff7a3d',
+  },
+  {
+    id: 'heartcore',
+    kind: 'product',
+    name: 'HeartCORE',
+    image: {
+      avif: [['/img/heartcore-560.avif', 560], ['/img/heartcore-1168.avif', 1168]],
+      webp: [['/img/heartcore-560.webp', 560], ['/img/heartcore-1168.webp', 1168]],
+      jpg: '/img/heartcore-800.jpg',
+      width: 1168,
+      height: 784,
+      focus: '50% 78%', // keeps the title and the cracked heart in frame
+      alt: {
+        en: 'HeartCORE key art: a scarred, bloodied warrior seen from behind, half his body cybernetic, under storm clouds, with the HeartCORE title and a cracked heart emblem',
+        es: 'Arte de HeartCORE: un guerrero con cicatrices y ensangrentado, de espaldas, con medio cuerpo cibernético, bajo nubes de tormenta, con el título HeartCORE y un emblema de corazón agrietado',
+      },
+    },
+    status: 'in-development',
+    summary: {
+      en: 'A game in development: steel, blood and a human heart.',
+      es: 'Un juego en desarrollo: acero, sangre y un corazón humano.',
+    },
+    description: {
+      en: "HeartCORE is a game I'm developing. It draws from God of War, Kingdom Hearts and Terminator, and from the age of AI we're living in, seen through a humanist lens: what's left of our humanity when the machines win? A cyberpunk world gone wrong, with a taste of violence and philosophy.",
+      es: 'HeartCORE es un juego que estoy desarrollando. Se inspira en God of War, Kingdom Hearts y Terminator, y en la era de la IA que estamos viviendo, vista desde el humanismo: ¿qué queda de nuestra humanidad cuando ganan las máquinas? Un mundo cyberpunk que salió mal, con un toque de violencia y filosofía.',
+    },
+    // No public repo or stack yet (checked mateorafael's GitHub repos), so no stack, GitHub or live link.
+    tech: [],
+    inspiredBy: ['God of War', 'Kingdom Hearts', 'Terminator'],
+    accent: '#c1121f',
+    accent2: '#ff5a64',
   },
 ];

@@ -42,7 +42,7 @@ const en = {
     musicOn: 'on',
     musicOff: 'off',
   },
-  nav: { about: 'about', skills: 'skills', projects: 'projects', contact: 'contact' },
+  nav: { projects: 'projects', about: 'about', skills: 'skills', contact: 'contact' },
   boot: {
     l1: '> initializing rafael.os …',
     l2: '> loading modules: math · data · ai · 創造',
@@ -195,6 +195,9 @@ const en = {
     github: 'GitHub repo',
     githubPrivate: 'private repo',
     live: 'Check it out',
+    statusDev: 'IN DEVELOPMENT',
+    inspiredLabel: 'inspired by',
+    comingSoon: '[ coming soon ]',
     more: 'more coming soon. Always building something.',
     carousel: 'Projects carousel',
     prev: 'prev',
@@ -214,7 +217,7 @@ const en = {
   },
   footer: {
     copy: 'Rafael Mateo · Built with ❤ and 創造 · Mateo & Co., S.R.L.',
-    keys: 'keys: [1] about [2] skills [3] projects [4] contact · [esc] close',
+    keys: 'keys: [1] projects [2] about [3] skills [4] contact · [esc] close',
     top: 'back to top',
   },
 };
@@ -242,7 +245,7 @@ const es: Shape<Dict> = {
     musicOn: 'on',
     musicOff: 'off',
   },
-  nav: { about: 'sobre mí', skills: 'habilidades', projects: 'proyectos', contact: 'contacto' },
+  nav: { projects: 'proyectos', about: 'sobre mí', skills: 'habilidades', contact: 'contacto' },
   boot: {
     l1: '> iniciando rafael.os …',
     l2: '> cargando módulos: mate · datos · ia · 創造',
@@ -395,6 +398,9 @@ const es: Shape<Dict> = {
     github: 'Repo en GitHub',
     githubPrivate: 'repo privado',
     live: 'Míralo',
+    statusDev: 'EN DESARROLLO',
+    inspiredLabel: 'inspirado en',
+    comingSoon: '[ próximamente ]',
     more: 'pronto habrá más; siempre estoy construyendo algo.',
     carousel: 'Carrusel de proyectos',
     prev: 'ant',
@@ -414,7 +420,7 @@ const es: Shape<Dict> = {
   },
   footer: {
     copy: 'Rafael Mateo · Hecho con ❤ y 創造 · Mateo & Co., S.R.L.',
-    keys: 'teclas: [1] sobre mí [2] habilidades [3] proyectos [4] contacto · [esc] cerrar',
+    keys: 'teclas: [1] proyectos [2] sobre mí [3] habilidades [4] contacto · [esc] cerrar',
     top: 'volver arriba',
   },
 };

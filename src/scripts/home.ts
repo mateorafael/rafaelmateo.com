@@ -403,7 +403,7 @@ function initClock() {
 }
 
 /* ---------------------------------------------- navigation + keys -- */
-const sectionIds = ['about', 'skills', 'projects', 'contact'];
+const sectionIds = ['projects', 'about', 'skills', 'contact'];
 function go(id: string) {
   const el = document.getElementById(id);
   if (!el) return;

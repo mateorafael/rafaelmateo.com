@@ -28,7 +28,7 @@ const SCROLL_STEP_PX = 75; // one detent tick per this many px scrolled (mouse/t
 const SCROLL_STEP_TOUCH_PX = 100; // touch scrolling: fewer ticks (and the brighter scrollTickTouch sound)
 const SCROLL_MAX_PER_SEC = 14; // touch: SCROLL_MAX_PER_SEC_TOUCH
 const SCROLL_MAX_PER_SEC_TOUCH = 10;
-const SECTIONS = ['about', 'skills', 'projects', 'contact']; // "section lock" blip when one becomes active
+const SECTIONS = ['projects', 'about', 'skills', 'contact']; // "section lock" blip when one becomes active
 const QUIET_AFTER_ARM_MS = 2000;
 // Typewriter text hover
 const TEXT_BLOCKS = 'p, h1, h2, h3, h4, li, dd, dt, figcaption, .prompt, .lead'; // readable text containers
@@ -140,6 +140,22 @@ export const SOUNDS = {
       noiseBurst(o, s, step * 0.5, filter(o, 'highpass', 3000, 0.7, env(o, s, 0.0005, 0.022, step * 0.5)));
     }
     return len;
+  },
+  /** Project card, HeartCORE: heavy, dark metallic impact + crushed low glitch. */
+  glitchHeavy(o) {
+    const t = o.t;
+    // impact: low sine drop + short dark noise hit
+    const boom = osc(o, 'sine', 95, t, 0.12, env(o, t, 0.002, 0.07, 0.12));
+    boom.frequency.exponentialRampToValueAtTime(42, t + 0.12);
+    noiseBurst(o, t, 0.03, filter(o, 'lowpass', 900, 0.9, env(o, t, 0.001, 0.05, 0.035)));
+    // metal: two inharmonic, slightly detuned partials ringing briefly (steel plate)
+    [[523, 0.014], [1397, 0.01], [2213, 0.006]].forEach(([f, g]) => osc(o, 'triangle', f * (0.98 + o.r() * 0.04), t + 0.004, 0.11, env(o, t + 0.004, 0.001, g, 0.11)));
+    // crushed glitch: stepped low square
+    const step = 0.016, notes = [110, 82, 147, 73, 98];
+    const len = step * notes.length + 0.02;
+    const n = osc(o, 'square', notes[0], t + 0.03, len, filter(o, 'lowpass', 1400, 1.4, env(o, t + 0.03, 0.002, 0.03, len)));
+    notes.forEach((f, i) => n.frequency.setValueAtTime(f, t + 0.03 + i * step));
+    return 0.03 + len;
   },
   /** Skill tags / interest tiles / timeline items: tiny keyboard tick, random pitch. */
   tick(o) {
@@ -263,7 +279,7 @@ export const RULES: [string, SoundName | ((el: Element) => SoundName)][] = [
   ['.btn, .carousel__btn, .carousel__dot, .lang__btn, .music, .card__close, .contact__list a, .gate__alt', 'chirp'],
   ['.tag, .pkg__list li, .interest, .timeline > li', 'tick'],
   ['.card--company', 'glitchCalm'],
-  ['.card--product', (el) => ((el as HTMLElement).dataset.project === 'doctoresrd' ? 'glitchBright' : 'glitchCalm')],
+  ['.card--product', (el) => ({ doctoresrd: 'glitchBright', heartcore: 'glitchHeavy' } as Record<string, SoundName>)[(el as HTMLElement).dataset.project ?? ''] ?? 'glitchCalm'],
   ['.win', 'scan'],
 ];
 export const CLICK_RULES = '.ws, .hint, .bar__brand, .foot__links a, .btn, .carousel__btn, .carousel__dot, .lang__btn, .music, .contact__list a';

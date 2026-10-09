@@ -105,6 +105,15 @@ const jsonLd = {
       creator: { '@id': `${ORIGIN}/#person` },
       publisher: { '@id': `${ORIGIN}/#mateo-co` },
     },
+    {
+      '@type': 'VideoGame',
+      '@id': `${ORIGIN}/#heartcore`,
+      name: 'HeartCORE',
+      description: tr('projects.items.heartcore.description'),
+      creativeWorkStatus: 'In development',
+      image: `${ORIGIN}/img/heartcore-800.jpg`,
+      creator: { '@id': `${ORIGIN}/#person` },
+    },
   ],
 };
 
@@ -173,9 +182,9 @@ const i18n = JSON.stringify({ en: getDict('en'), es: getDict('es') });
     <main id="main">
       <Hero />
       <div class="wrap">
+        <Projects />
         <About />
         <Skills />
-        <Projects />
         <Contact />
       </div>
     </main>
