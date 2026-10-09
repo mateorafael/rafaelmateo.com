@@ -27,7 +27,7 @@ clean URLs, legacy Hashnode redirects).
 | --- | --- |
 | All UI copy, EN + ES | `src/i18n/dict.ts` |
 | Projects (cards in `~/projects`) | `src/data/projects.ts` |
-| Site settings, email, social links, SEO defaults | `src/data/site.ts` |
+| Site settings, email (`rafael@rafaelmateo.com`), social links, SEO defaults | `src/data/site.ts` |
 | Home page sections | `src/components/home/*.astro` (assembled in `src/pages/index.astro`) |
 | Client behaviour (rain, decode, boot, keys, cards) | `src/scripts/home.ts` |
 | Styles | `src/styles/tokens.css` (colors/fonts), `home.css` (home), `global.css` (blog pages) |

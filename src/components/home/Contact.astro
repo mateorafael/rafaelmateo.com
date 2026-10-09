@@ -4,7 +4,6 @@ import SectionHead from './SectionHead.astro';
 import { site } from '../../data/site';
 import { en } from '../../i18n';
 import { jp } from '../../i18n/dict';
-const emailReady = !site.email.startsWith('TODO_');
 ---
 <section class="section" id="contact" aria-labelledby="contact-title" data-section>
   <SectionHead n={4} id="contact" titleKey="contact.title" jp={jp.contact} />
@@ -14,7 +13,7 @@ const emailReady = !site.email.startsWith('TODO_');
     <dl class="contact__list">
       <div class="contact__row">
         <dt data-i18n="contact.email">{en('contact.email')}</dt>
-        <dd><a href={`mailto:${site.email}`} data-todo={emailReady ? undefined : 'email'}>{site.email}</a></dd>
+        <dd><a href={`mailto:${site.email}`}>{site.email}</a></dd>
       </div>
       {site.social.map((s) => (
         <div class="contact__row">

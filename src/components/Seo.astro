@@ -41,6 +41,7 @@ const jsonLd =
         description,
         image: new URL(site.author.avatar, site.url).href,
         jobTitle: 'Engineer · Analyst · Builder',
+        email: `mailto:${site.email}`,
         sameAs: site.social.map((s) => s.url),
       };
 ---

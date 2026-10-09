@@ -15,8 +15,8 @@ export const site = {
     bio: 'Engineer, analyst and builder. Studied Applied Mathematics (minor in Computer Science) at CUNY Queens College.',
     twitterHandle: '@rafaelmateo_com',
   },
-  /** TODO_ADD_EMAIL: replace with the real public email address. */
-  email: 'TODO_ADD_EMAIL',
+  /** Public contact email (contact section, Say hello mailto, JSON-LD). */
+  email: 'rafael@rafaelmateo.com',
   social: [
     { id: 'github', label: 'GitHub', handle: 'github.com/mateorafael', url: 'https://github.com/mateorafael' },
     { id: 'linkedin', label: 'LinkedIn', handle: 'in/rafael-mateo-b7bb1a39b', url: 'https://www.linkedin.com/in/rafael-mateo-b7bb1a39b/' },

@@ -16,8 +16,8 @@ export async function GET(context: APIContext) {
       pubDate: p.data.date,
       description: p.data.seoDescription ?? p.data.brief,
       categories: p.data.tags,
-      author: site.author.name,
+      author: `${site.email} (${site.author.name})`,
     })),
-    customData: `<language>${site.language}</language><image><url>${site.url}/apple-touch-icon.png</url><title>${site.title}</title><link>${site.url}</link></image>`,
+    customData: `<language>${site.language}</language><managingEditor>${site.email} (${site.author.name})</managingEditor><image><url>${site.url}/apple-touch-icon.png</url><title>${site.title}</title><link>${site.url}</link></image>`,
   });
 }

@@ -239,6 +239,7 @@ function initCarousel() {
     const next = root.querySelector<HTMLButtonElement>('[data-next]')!;
     const pos = root.querySelector<HTMLElement>('[data-pos]')!;
     const dots = [...root.querySelectorAll<HTMLButtonElement>('[data-dot]')];
+    root.classList.toggle('many', cards.length > 4);
     const step = () => (cards[1] ? cards[1].offsetLeft - cards[0].offsetLeft : track.clientWidth);
     const scrollToIndex = (i: number) => {
       const c = cards[Math.max(0, Math.min(cards.length - 1, i))];
