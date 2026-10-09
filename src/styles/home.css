@@ -34,6 +34,7 @@ ul, ol, dl, dd { margin: 0; padding: 0; list-style: none; }
 
 /* ---------------------------------------------------------------- fx --- */
 #rain { position: fixed; inset: 0; z-index: 0; opacity: 0.32; pointer-events: none; }
+#rain.rain--field { opacity: 1; } /* field renderer bakes the dimming into each glyph so highlights can glow */
 .fx { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
 .fx__scan { position: absolute; inset: 0; background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0) 0 2px, rgba(0, 0, 0, 0.22) 2px 3px); mix-blend-mode: multiply; opacity: 0.55; }
 .fx__vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.6) 100%); }
@@ -333,6 +334,18 @@ html.entering .bar { animation: bar-in 0.5s steps(5, end) 0.75s forwards; }
 .plate { display: grid; place-items: center; border: 1px solid var(--line); padding: 28px 24px; min-height: 150px; }
 .plate--company { background: radial-gradient(ellipse at 50% 50%, rgba(0, 255, 156, 0.07), transparent 70%), repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.012) 0 2px, transparent 2px 6px), #07100b; }
 .plate--company img { width: min(100%, 360px); }
+/* box hover (mouse only): border glow + a one-shot title-bar flicker; the rain reacts too (home.ts).
+   Purely decorative: no lift, no cursor change, so the Mateo & Co. card stays non-interactive. */
+@media (hover: hover) and (pointer: fine) {
+  .win, .card { transition: border-color 0.25s, box-shadow 0.25s; }
+  .win:hover, .card--company:hover {
+    border-color: var(--line-strong);
+    box-shadow: 0 0 0 1px rgba(0, 255, 156, 0.1), 0 0 28px rgba(0, 255, 156, 0.13), inset 0 0 26px rgba(0, 255, 156, 0.035);
+  }
+  .win--orange:hover { border-color: var(--orange); box-shadow: 0 0 0 1px rgba(255, 77, 0, 0.2), 0 0 28px rgba(255, 77, 0, 0.12); }
+  .win:hover > .win__bar .win__title, .card:hover .win__title { animation: title-flicker 0.5s steps(1, end) 1; }
+}
+@keyframes title-flicker { 0% { opacity: 1; } 12% { opacity: 0.35; } 24% { opacity: 1; } 40% { opacity: 0.6; } 52%, 100% { opacity: 1; } }
 /* company card: explicitly inert-looking */
 .card--company { cursor: default; }
 

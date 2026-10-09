@@ -21,6 +21,254 @@ const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
 function startRain() {
   const canvas = document.getElementById('rain') as HTMLCanvasElement | null;
   if (!canvas) return;
+  // Desktop + mouse: interactive field renderer. Touch / small screens / reduced motion: the
+  // original lightweight trail renderer (unchanged, throttled).
+  if (finePointer && innerWidth >= 760 && !reduced()) startRainField(canvas);
+  else startRainClassic(canvas);
+}
+
+/**
+ * Interactive rain (fine pointers only).
+ * Every glyph has a fixed grid cell; a bright "head" walks down each column and lights a fading
+ * trail (classic Matrix look). Glyphs are blitted from a pre-rendered atlas (one drawImage each,
+ * ~1k per frame), which leaves room for per-glyph effects:
+ *  - pointer field: glyphs within R px are pushed outward with a smoothstep falloff (plus a little
+ *    swirl) and whiten towards the centre; position/strength are eased so it bends, never jitters.
+ *  - box field: while a panel is hovered, glyphs in a band just outside its border are nudged
+ *    outward and lit by a ripple that travels along the edge.
+ * Runs at 60fps while something is interacting, 30fps otherwise; pauses when the tab is hidden.
+ */
+function startRainField(canvas: HTMLCanvasElement) {
+  const ctx = canvas.getContext('2d', { alpha: false });
+  if (!ctx) return;
+  canvas.classList.add('rain--field');
+  const glyphs = [...(canvas.dataset.glyphs || '01')];
+  const kanji = [...'作創数知道'];
+  const all = [...glyphs, ...kanji];
+  const CELL = 18;
+  const R = 150; // pointer radius (px)
+  const PUSH = 52; // max pointer displacement (px)
+  const BAND = 64; // box field band outside the border (px)
+  const BASE = 0.36; // max alpha of an ordinary glyph (the canvas itself is opaque now)
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  const BG = '#060a08';
+  const COLORS = ['#00d887', '#b8ffe0', '#ffffff']; // trail · head · hot
+  let atlas: HTMLCanvasElement;
+  const AC = Math.ceil(CELL * dpr); // atlas cell in device px
+  const buildAtlas = () => {
+    atlas = document.createElement('canvas');
+    atlas.width = AC * all.length; atlas.height = AC * COLORS.length;
+    const g = atlas.getContext('2d')!;
+    g.scale(dpr, dpr);
+    g.font = `${CELL - 3}px DotGothic16, "MS Gothic", "Noto Sans JP", monospace`;
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    COLORS.forEach((c, row) => {
+      g.fillStyle = c;
+      all.forEach((ch, i) => g.fillText(ch, i * CELL + CELL / 2, row * CELL + CELL / 2 + 1));
+    });
+  };
+  buildAtlas();
+
+  type Col = { y: number; v: number; len: number; on: boolean; g: Uint8Array };
+  const N = 64; // glyph ring per column (row r shows g[r % N])
+  let w = 0, h = 0, cols: Col[] = [];
+  const newCol = (spread: boolean): Col => {
+    const g = new Uint8Array(N);
+    for (let i = 0; i < N; i++) g[i] = Math.random() < 0.03 ? glyphs.length + ((Math.random() * kanji.length) | 0) : (Math.random() * glyphs.length) | 0;
+    const rows = h / CELL;
+    return { y: spread ? Math.random() * rows * 1.5 - rows * 0.3 : -Math.random() * rows * 0.6, v: 7 + Math.random() * 15, len: 8 + ((Math.random() * 22) | 0), on: Math.random() < 0.72, g };
+  };
+  const resize = () => {
+    w = innerWidth; h = innerHeight;
+    canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
+    canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    const n = Math.ceil(w / CELL);
+    if (cols.length > n) cols.length = n;
+    while (cols.length < n) cols.push(newCol(true));
+  };
+
+  // Pointer state: target (raw) and eased values.
+  let tx = -9999, ty = -9999, px = -9999, py = -9999, ps = 0, pTarget = 0;
+  let pendingMove = false;
+  addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    tx = e.clientX; ty = e.clientY; pTarget = 1;
+    if (px < -999) { px = tx; py = ty; }
+    if (!pendingMove) { pendingMove = true; wake(); }
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => { pTarget = 0; });
+  addEventListener('blur', () => { pTarget = 0; });
+
+  // Hovered box (any terminal window or project card).
+  let box: Element | null = null, bs = 0;
+  let rect = { l: 0, t: 0, r: 0, b: 0 };
+  const BOXES = '.win, .card';
+  document.addEventListener('pointerover', (e) => {
+    if ((e as PointerEvent).pointerType !== 'mouse') return;
+    const el = (e.target as Element).closest?.(BOXES);
+    // Innermost box wins; ignore boxes inside the gate overlay.
+    if (el && el !== box && !el.closest('#gate')) { box = el; wake(); }
+  });
+  document.addEventListener('pointerout', (e) => {
+    if (!box) return;
+    const to = (e as PointerEvent).relatedTarget as Element | null;
+    if (!to || !box.contains(to)) { const next = to?.closest?.(BOXES); box = next && !next.closest('#gate') ? next : null; }
+  });
+
+  let raf = 0, last = 0, lastDraw = 0, running = false;
+  // ?rainDebug exposes timing counters on window.__rainField (used by the headless tests).
+  const debug = location.search.includes('rainDebug') ? { n: 0, total: 0, max: 0 } : null;
+  const smooth = (x: number) => x * x * (3 - 2 * x);
+
+  function draw(t: number) {
+    const t0 = performance.now();
+    const dt = Math.min(0.05, (t - (lastDraw || t)) / 1000);
+    lastDraw = t;
+    // Ease pointer + strengths (frame-rate independent).
+    const kp = 1 - Math.exp(-dt * 10);
+    px += (tx - px) * kp; py += (ty - py) * kp;
+    ps += (pTarget - ps) * (1 - Math.exp(-dt * (pTarget > ps ? 6 : 3)));
+    bs += ((box ? 1 : 0) - bs) * (1 - Math.exp(-dt * (box ? 7 : 4)));
+    if (box) { const r = box.getBoundingClientRect(); rect = { l: r.left, t: r.top, r: r.right, b: r.bottom }; }
+    const pOn = ps > 0.01, bOn = bs > 0.01;
+
+    ctx!.globalAlpha = 1;
+    ctx!.fillStyle = BG;
+    ctx!.fillRect(0, 0, canvas.width, canvas.height);
+    const rows = h / CELL;
+    const wave = t / 1000;
+    for (let i = 0; i < cols.length; i++) {
+      const c = cols[i];
+      if (!c.on) { if (Math.random() < 0.003) c.on = true; continue; }
+      c.y += c.v * dt;
+      if (c.y - c.len > rows) { Object.assign(c, newCol(false), { g: c.g }); continue; }
+      if (Math.random() < 0.25) c.g[(Math.random() * N) | 0] = (Math.random() * glyphs.length) | 0; // flicker
+      const x0 = i * CELL;
+      const cx = x0 + CELL / 2;
+      const nearP = pOn && Math.abs(cx - px) < R + 4;
+      const nearB = bOn && cx > rect.l - BAND && cx < rect.r + BAND;
+      const head = Math.floor(c.y);
+      for (let k = 0; k < c.len; k++) {
+        const row = head - k;
+        if (row < 0) break;
+        const y0 = row * CELL;
+        if (y0 > h) continue;
+        const fade = 1 - k / c.len;
+        let a = BASE * fade * fade * (k === 0 ? 1.6 : 1);
+        let color = k === 0 ? 1 : 0;
+        let ox = 0, oy = 0;
+        const cy = y0 + CELL / 2;
+        if (nearP) {
+          const dx = cx - px, dy = cy - py, d = Math.hypot(dx, dy);
+          if (d < R) {
+            const f = smooth(1 - d / R) * ps;
+            const inv = d > 0.001 ? 1 / d : 0;
+            const push = PUSH * f;
+            ox += dx * inv * push - dy * inv * push * 0.22; // outward + a little swirl
+            oy += dy * inv * push + dx * inv * push * 0.22;
+            a += (0.95 - a) * f * 0.85;
+            if (f > 0.5) color = 2; else if (f > 0.18 && color < 1) color = 1;
+          }
+        }
+        if (nearB) {
+          const qx = Math.max(rect.l - cx, 0, cx - rect.r), qy = Math.max(rect.t - cy, 0, cy - rect.b);
+          if (qx + qy > 0) {
+            const d = Math.hypot(qx, qy);
+            if (d < BAND) {
+              const f = smooth(1 - d / BAND) * bs;
+              const ripple = 0.55 + 0.45 * Math.sin(wave * 5 - (cx + cy) * 0.035);
+              const nx = cx < rect.l ? -qx : cx > rect.r ? qx : 0;
+              const ny = cy < rect.t ? -qy : cy > rect.b ? qy : 0;
+              ox += (nx / d) * 10 * f; oy += (ny / d) * 10 * f;
+              a += (0.9 - a) * f * ripple * 0.8;
+              if (f * ripple > 0.55) color = 2; else if (f > 0.2 && color < 1) color = 1;
+            }
+          }
+        }
+        ctx!.globalAlpha = a > 1 ? 1 : a;
+        const gi = c.g[row % N];
+        ctx!.drawImage(atlas, gi * AC, color * AC, AC, AC, Math.round((x0 + ox) * dpr), Math.round((y0 + oy) * dpr), AC, AC);
+      }
+    }
+    if (pOn) lens();
+    if (bOn) traceBorder(t);
+    pendingMove = false;
+    if (debug) { const dt2 = performance.now() - t0; debug.n++; debug.total += dt2; debug.max = Math.max(debug.max, dt2); }
+    return pOn || bOn || pTarget > 0 || box !== null;
+  }
+
+  // The "lens": around the pointer, the latent glyph grid becomes faintly visible and bends
+  // outward with the same field, so there's always code flowing around the cursor, even in gaps
+  // between falling columns. ~250 blits.
+  function lens() {
+    const i0 = Math.max(0, Math.floor((px - R) / CELL)), i1 = Math.min(cols.length - 1, Math.floor((px + R) / CELL));
+    const r0 = Math.max(0, Math.floor((py - R) / CELL)), r1 = Math.floor((py + R) / CELL);
+    for (let i = i0; i <= i1; i++) {
+      const g = cols[i].g, cx = i * CELL + CELL / 2;
+      for (let row = r0; row <= r1; row++) {
+        const cy = row * CELL + CELL / 2, dx = cx - px, dy = cy - py, d = Math.hypot(dx, dy);
+        if (d >= R) continue;
+        const f = smooth(1 - d / R) * ps;
+        const inv = d > 0.001 ? 1 / d : 0, push = PUSH * f;
+        const ox = dx * inv * push - dy * inv * push * 0.22, oy = dy * inv * push + dx * inv * push * 0.22;
+        // brightest on the ring the glyphs are pushed into, fading towards the edge of the field
+        const a = 0.42 * Math.pow(f, 1.4) * (0.6 + 0.4 * Math.sin(row * 1.7 + i * 2.3 + lastDraw / 260));
+        if (a < 0.02) continue;
+        ctx!.globalAlpha = a;
+        ctx!.drawImage(atlas, g[row % N] * AC, (f > 0.55 ? 2 : 1) * AC, AC, AC, Math.round((cx - CELL / 2 + ox) * dpr), Math.round((cy - CELL / 2 + oy) * dpr), AC, AC);
+      }
+    }
+    ctx!.globalAlpha = 1;
+  }
+
+  // Glyphs that trace the hovered box's outline: a faint ring plus a bright "comet" that runs
+  // around the perimeter (two heads, opposite each other). ~100 blits for a typical panel.
+  const traceG = new Uint8Array(512).map(() => (Math.random() * glyphs.length) | 0);
+  function traceBorder(t: number) {
+    const gap = 9, l = rect.l - gap - CELL / 2, tp = rect.t - gap - CELL / 2, r = rect.r + gap - CELL / 2, b = rect.b + gap - CELL / 2;
+    const W = r - l, H = b - tp, P = 2 * (W + H);
+    if (P <= 0) return;
+    const step = CELL * 1.05, n = Math.min(500, Math.floor(P / step));
+    const head = ((t / 1000) * 0.22) % 1; // laps per second
+    for (let j = 0; j < n; j++) {
+      const u = j / n;
+      let d = u * P, x: number, y: number;
+      if (d < W) { x = l + d; y = tp; } else if ((d -= W) < H) { x = r; y = tp + d; } else if ((d -= H) < W) { x = r - d; y = b; } else { d -= W; x = l; y = b - d; }
+      if (y < -CELL || y > h || x < -CELL || x > w) continue;
+      // distance (0..0.5) to the nearest comet head along the loop
+      const dd = Math.min(Math.abs(((u - head + 1.5) % 1) - 0.5), Math.abs(((u - head + 1) % 1) - 0.5));
+      const comet = Math.max(0, 1 - dd / 0.09);
+      const a = bs * (0.1 + 0.75 * comet * comet);
+      if (a < 0.03) continue;
+      if (Math.random() < 0.02) traceG[j] = (Math.random() * glyphs.length) | 0;
+      ctx!.globalAlpha = a;
+      ctx!.drawImage(atlas, traceG[j] * AC, (comet > 0.6 ? 2 : comet > 0.15 ? 1 : 0) * AC, AC, AC, Math.round(x * dpr), Math.round(y * dpr), AC, AC);
+    }
+    ctx!.globalAlpha = 1;
+  }
+
+  function loop(t: number) {
+    raf = requestAnimationFrame(loop);
+    const interactive = ps > 0.01 || bs > 0.01 || pTarget > 0 || box !== null;
+    if (!interactive && t - last < 1000 / 30) return; // idle: 30fps is plenty for falling rain
+    last = t;
+    draw(t);
+  }
+  function wake() { if (!running && !document.hidden) play(); }
+  function play() { if (running) return; running = true; lastDraw = 0; raf = requestAnimationFrame(loop); }
+  function pause() { running = false; cancelAnimationFrame(raf); }
+
+  resize();
+  play();
+  let rt = 0;
+  addEventListener('resize', () => { clearTimeout(rt); rt = window.setTimeout(resize, 150); });
+  document.addEventListener('visibilitychange', () => (document.hidden ? pause() : play()));
+  document.fonts?.load(`16px DotGothic16`, 'ｱ').then(buildAtlas).catch(() => {});
+  if (debug) (window as any).__rainField = { debug, get state() { return { px, py, ps, bs, box: box?.className, cols: cols.length }; } };
+}
+
+function startRainClassic(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext('2d', { alpha: false });
   if (!ctx) return;
   const glyphs = [...(canvas.dataset.glyphs || '01')];

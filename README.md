@@ -94,6 +94,21 @@ removed; its URLs redirect to the home page (see `vercel.json`).
 visible on everything. With `prefers-reduced-motion`, the rain is drawn once as a static frame and the
 glitch, decode, reveal and gate animations are replaced by quick fades.
 
+## Matrix rain
+
+`startRain()` in `src/scripts/home.ts` picks one of two renderers:
+
+- **Desktop with a mouse** (`(hover: hover) and (pointer: fine)`, width ≥ 760px, no reduced motion):
+  an interactive field. Each glyph is blitted from a pre-rendered atlas, so the pointer can push
+  nearby glyphs outward (eased repulsion with a little swirl, whitening near the centre, plus a faint
+  "lens" of latent glyphs bending around the cursor). Hovering any panel (`.win`, `.card`) lights the
+  glyphs just outside its border and sends a bright trace of characters around its outline; the panel
+  itself gets a border glow and a one-off title-bar flicker (CSS, mouse only, no lift or cursor change).
+  60fps while interacting, 30fps when idle, paused in background tabs. Add `?rainDebug` to the URL to
+  expose draw timings on `window.__rainField`.
+- **Touch, small screens, reduced motion:** the original lightweight trail renderer (14-22fps,
+  static frame under reduced motion), unchanged.
+
 ## Intro gate & music
 
 Every page load opens with a full-screen "Enter the Matrix" overlay (`src/components/home/Gate.astro`,
