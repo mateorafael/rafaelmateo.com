@@ -1,0 +1,12 @@
+---
+import { postSlug, fmtDate, readingTime, type Post } from '../lib';
+interface Props { post: Post }
+const { post } = Astro.props;
+const d = post.data;
+---
+<a class="card" href={`/${postSlug(post)}`}>
+  {d.cover && <div class="thumb"><img src={d.cover} alt="" loading="lazy" decoding="async" /></div>}
+  <h3>{d.title}</h3>
+  {d.brief && <p>{d.brief}</p>}
+  <span class="meta"><time datetime={d.date.toISOString()}>{fmtDate(d.date)}</time> · {readingTime(post.body)} min read</span>
+</a>

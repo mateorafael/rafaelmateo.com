@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import PostGrid from '../components/PostGrid.astro';
+import { site, series } from '../data/site';
+import { getPosts } from '../lib';
+const posts = await getPosts();
+---
+<Base>
+  <div class="container">
+    <img class="hero" src={site.hero} alt={`${site.title} banner`} width="1600" height="679" fetchpriority="high" />
+    <section class="intro">
+      <img src={site.author.avatar} alt={site.author.name} width="72" height="72" />
+      <div>
+        <h1>{site.title}</h1>
+        <p>{site.description}</p>
+        <div class="social">
+          {site.social.map((s) => <a href={s.url} rel="me noopener" target="_blank">{s.label}</a>)}
+        </div>
+      </div>
+    </section>
+
+    <h2 class="section-title">Latest articles</h2>
+    <PostGrid posts={posts} empty="I haven't started writing yet. I'm still brewing the first story. When the ink dries, it'll land right here." />
+
+    <h2 class="section-title">Series</h2>
+    <div class="grid">
+      {series.map((s) => (
+        <a class="card" href={`/series/${s.slug}`}>
+          <div class="thumb"><img src={s.cover} alt="" loading="lazy" decoding="async" /></div>
+          <h3>{s.name}</h3>
+          <p>{s.description}</p>
+        </a>
+      ))}
+    </div>
+  </div>
+</Base>

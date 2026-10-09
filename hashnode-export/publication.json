@@ -1,0 +1,70 @@
+{
+  "exportedAt": "2026-10-09T08:11:00Z",
+  "source": "https://rafaelmateo.com (Hashnode publication, subdomain rafaelmateo.hashnode.dev)",
+  "method": "Public GraphQL API (gql.hashnode.com) now requires a Hashnode Pro plan and redirected to hashnode.com/announcements/graphql-api, so data was extracted from the server-rendered site (page HTML/RSC payload, /rss.xml, /sitemap.xml, /archive, series pages, author profile).",
+  "publication": {
+    "title": "Rafael Mateo",
+    "descriptionSEO": "Into Computer Science and Art, and much more.\nYour labor makes or breaks you.\n\n\nIf you are on mobile, the navigation bar is in the menu, top left.",
+    "url": "https://rafaelmateo.com",
+    "hashnodeSubdomain": "rafaelmateo",
+    "layout": "magazine",
+    "darkModeEnabled": false,
+    "newsletterEnabled": false,
+    "membersEnabled": false,
+    "badgesEnabled": true,
+    "redirectionRules": [],
+    "followersCount": 0,
+    "pinnedPost": null,
+    "links": {
+      "twitter": "https://x.com/rafaelmateo_com",
+      "linkedin": "https://www.linkedin.com/in/rafael-mateo-b7bb1a39b/",
+      "youtube": "https://www.youtube.com/channel/UCzqvKST2pIwLUTGgt4cbNIA"
+    }
+  },
+  "author": {
+    "name": "Rafael Mateo",
+    "username": "rafaelmateo",
+    "bio": "B.S. and M.S. in Computer Science. Open to remote U.S. positions.",
+    "location": "United States",
+    "joined": "November 2025"
+  },
+  "navbarItems": [
+    {
+      "label": "Computer Science",
+      "type": "series",
+      "slug": "computer-science-and-tools"
+    },
+    {
+      "label": "The Logical Bible",
+      "type": "series",
+      "slug": "the-logical-bible"
+    }
+  ],
+  "series": [
+    {
+      "name": "The Logical Bible",
+      "slug": "the-logical-bible",
+      "description": "The Bible isn't just religion; it's the source code of the human condition. 66 books, one map of Order vs Chaos. I'm Rafael Mateo. Welcome to The Logical Bible Series.",
+      "posts": 0
+    },
+    {
+      "name": "Computer Science",
+      "slug": "computer-science-and-tools",
+      "description": "In this series, I dive deep into different topics, tools, and projects in Computer Science.",
+      "posts": 0
+    }
+  ],
+  "posts": [],
+  "postsTotal": 0,
+  "staticPages": [],
+  "recommendedPublications": [],
+  "images": {
+    "https://cdn.hashnode.com/res/hashnode/image/upload/v1764769206272/20632550-5e30-49db-b88a-bc0a4cfafea7.webp": "/images/hashnode/logo.webp",
+    "https://cdn.hashnode.com/res/hashnode/image/upload/v1764769213812/55b69e43-e7fa-4514-bb9b-a56c2bac4fb1.webp": "/images/hashnode/logo.webp (dark-mode logo; byte-identical to light logo)",
+    "https://cdn.hashnode.com/res/hashnode/image/upload/v1764769288777/628cf1ea-7bab-4b0f-b80c-e0ab1b468061.webp": "/favicon.ico, /favicon-32.png, /apple-touch-icon.png, /favicon.webp",
+    "https://cdn.hashnode.com/res/hashnode/image/upload/v1764664253997/09456e98-709e-44d2-b516-e652630834a3.webp": "/images/hashnode/og-image.webp, /images/hashnode/og-image.jpg",
+    "https://cdn.hashnode.com/res/hashnode/image/upload/v1764703295483/868ecd6b-8c03-4363-b389-63ee4ca5ed97.png": "/images/hashnode/avatar.webp",
+    "https://cdn.hashnode.com/res/hashnode/image/upload/v1764701951952/8afe2c1f-5e85-42d6-b35b-cc6c10bb2ace.webp": "/images/hashnode/series-computer-science.webp",
+    "https://cdn.hashnode.com/res/hashnode/image/upload/v1763901992251/2256b538-3c86-4e5f-ad16-de2bd4ec9edf.jpeg": "/images/hashnode/series-the-logical-bible.webp"
+  }
+}
