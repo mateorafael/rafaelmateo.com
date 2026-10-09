@@ -1,9 +1,10 @@
 /**
  * Home page behaviour (bundled by Astro, runs after parse):
  *  - Matrix rain canvas (hand-rolled, throttled, pauses when hidden / reduced motion)
- *  - Boot sequence (once per session, skippable)
+ *  - Intro gate ("Enter the Matrix") that starts the background music + falling-rain transition
+ *  - Background music toggle in the status bar (remembers the visitor's choice)
  *  - Hero name decode/scramble
- *  - Language toggle, clock, keyboard shortcuts 1–4, active-workspace tracking
+ *  - Language toggle, clock, keyboard shortcuts 1-4, active-workspace tracking
  *  - DoctoresRD-style expandable project cards (aria-expanded, Esc to close)
  *  - Reveal-on-scroll for panels
  */
@@ -123,28 +124,6 @@ function runHeroIntro() {
   document.querySelectorAll<HTMLElement>('.decode').forEach((el, i) => decode(el, i * 220));
 }
 
-/* --------------------------------------------------------------- boot -- */
-function boot(done: () => void) {
-  const el = document.getElementById('boot');
-  if (!el || !root.classList.contains('booting')) return done();
-  el.hidden = false;
-  let finished = false;
-  const finish = () => {
-    if (finished) return;
-    finished = true;
-    try { sessionStorage.setItem('booted', '1'); } catch {}
-    el.classList.add('is-out');
-    root.classList.remove('booting');
-    setTimeout(() => { el.hidden = true; }, 260);
-    removeEventListener('keydown', finish);
-    removeEventListener('pointerdown', finish);
-    done();
-  };
-  addEventListener('keydown', finish, { once: true });
-  addEventListener('pointerdown', finish, { once: true });
-  setTimeout(finish, 1250);
-}
-
 /* ---------------------------------------------------- lang + clock -- */
 function initLang() {
   document.querySelectorAll<HTMLButtonElement>('.lang__btn').forEach((b) =>
@@ -230,6 +209,201 @@ function initCards() {
   });
 }
 
+/* ---------------------------------------------------------- music -- */
+// Background music, toggled from the status bar. Audible autoplay is blocked by browsers,
+// so playback starts from the intro gate's "Enter the Matrix" click (a real user gesture).
+// The choice is remembered in localStorage ('music' = 'on' | 'off'): once paused, the gate
+// enters silently on later visits (its small secondary link can turn sound back on).
+// States (data-state on the toggle): off · pending (play() requested) · playing.
+type Music = { start: () => void; wanted: () => boolean; remember: (v: 'on' | 'off') => void };
+function initMusic(): Music {
+  const noop: Music = { start() {}, wanted: () => false, remember() {} };
+  const btn = document.getElementById('music-toggle') as HTMLButtonElement | null;
+  const audio = document.getElementById('bgm') as HTMLAudioElement | null;
+  if (!btn || !audio) return noop;
+  const VOLUME = 0.35;
+  const KEY = 'music';
+  const label = btn.querySelector<HTMLElement>('.music__label')!;
+  const tr = (k: string): string => window.__i18n?.[root.lang]?.a11y?.[k] ?? window.__i18n?.en?.a11y?.[k] ?? k;
+  let state: 'off' | 'pending' | 'playing' = 'off';
+  let fade = 0;
+  let resumeOnShow = false;
+
+  const render = () => {
+    btn.dataset.state = state;
+    btn.setAttribute('aria-pressed', String(state !== 'off'));
+    label.textContent = tr(state === 'off' ? 'musicOff' : 'musicOn');
+    btn.title = tr(state === 'off' ? 'musicPlay' : 'musicPause');
+  };
+  const set = (s: typeof state) => { state = s; render(); };
+  const remember = (v: 'on' | 'off') => { try { localStorage.setItem(KEY, v); } catch {} };
+  const wanted = () => { try { return localStorage.getItem(KEY) !== 'off'; } catch { return true; } };
+
+  const ramp = (to: number, ms: number, done?: () => void) => {
+    cancelAnimationFrame(fade);
+    const from = audio.volume, t0 = performance.now();
+    const tick = (t: number) => {
+      const k = Math.min(1, (t - t0) / ms);
+      audio.volume = Math.min(1, Math.max(0, from + (to - from) * k));
+      if (k < 1) fade = requestAnimationFrame(tick); else done?.();
+    };
+    fade = requestAnimationFrame(tick);
+  };
+  // Must be called synchronously inside a click/keydown handler to count as a user gesture.
+  const start = () => {
+    set('pending');
+    cancelAnimationFrame(fade);
+    audio.volume = 0;
+    audio.play().then(
+      () => { set('playing'); ramp(VOLUME, 1500); },
+      () => set('off'),
+    );
+  };
+
+  btn.addEventListener('click', () => {
+    if (state === 'off') { remember('on'); start(); return; }
+    set('off'); remember('off');
+    ramp(0, 250, () => audio.pause());
+  });
+
+  // Pause while the tab is hidden; pick up again when it comes back.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      if (state === 'playing') { resumeOnShow = true; cancelAnimationFrame(fade); audio.pause(); }
+    } else if (resumeOnShow) {
+      resumeOnShow = false;
+      if (state === 'playing') start();
+    }
+  });
+  audio.addEventListener('pause', () => { if (state === 'playing' && !document.hidden) set('off'); });
+  document.addEventListener('langchange', render);
+  render();
+  return { start, wanted, remember };
+}
+
+/* --------------------------------------------------------------- gate -- */
+// Intro overlay: "Enter the Matrix". It is only an overlay: the whole page is in the HTML
+// underneath (crawlable), and without JS the gate never shows (html.gating is set by the
+// inline script). Shown on every page load, because that click is what lets the music play.
+// Enter → music fades in, the gate's rain accelerates and falls off screen while the
+// background fades and the hero decodes in (~1.8s). Reduced motion → quick fade.
+function initGate(music: Music, onEnter: () => void) {
+  const gate = document.getElementById('gate');
+  const canvas = document.getElementById('gate-rain') as HTMLCanvasElement | null;
+  const enterBtn = document.getElementById('gate-enter') as HTMLButtonElement | null;
+  const altBtn = document.getElementById('gate-alt') as HTMLButtonElement | null;
+  if (!gate || !canvas || !enterBtn || !root.classList.contains('gating')) { root.classList.remove('gating'); onEnter(); return; }
+
+  // Everything behind the overlay is inert until entered (no focus, no clicks, hidden from AT).
+  const behind = [...document.body.children].filter((el) => el !== gate && el.tagName !== 'SCRIPT') as HTMLElement[];
+  behind.forEach((el) => (el.inert = true));
+  gate.hidden = false;
+  enterBtn.focus({ preventScroll: true });
+
+  // Secondary link: "enter without sound" (or "with sound" if music was paused last time).
+  const altKey = () => (music.wanted() ? 'gate.mute' : 'gate.unmute');
+  const syncAlt = () => {
+    if (!altBtn) return;
+    const k = altKey();
+    altBtn.dataset.i18n = k;
+    altBtn.textContent = k.split('.').reduce((o: any, x) => o?.[x], window.__i18n?.[root.lang]) ?? altBtn.textContent;
+  };
+  syncAlt();
+  document.addEventListener('langchange', syncAlt);
+
+  /* --- canvas rain built from pre-rendered column strips (cheap: one drawImage per column) --- */
+  const ctx = canvas.getContext('2d')!;
+  const glyphs = [...(document.getElementById('rain')?.dataset.glyphs || 'ｱｲｳｴｵ01')];
+  const mobile = innerWidth < 760;
+  const cell = mobile ? 16 : 18;
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  let w = 0, h = 0;
+  type Col = { x: number; y: number; v: number; strip: HTMLCanvasElement; a: number };
+  let cols: Col[] = [];
+  let strips: HTMLCanvasElement[] = [];
+  const makeStrip = (len: number) => {
+    const c = document.createElement('canvas');
+    c.width = Math.ceil(cell * dpr); c.height = Math.ceil(len * cell * dpr);
+    const g = c.getContext('2d')!;
+    g.scale(dpr, dpr);
+    g.font = `${cell - 3}px DotGothic16, "MS Gothic", "Noto Sans JP", monospace`;
+    g.textBaseline = 'top'; g.textAlign = 'center';
+    for (let i = 0; i < len; i++) {
+      const head = i === len - 1;
+      const k = (i + 1) / len; // brighter towards the head (bottom)
+      g.fillStyle = head ? '#e8fff4' : `rgba(0, ${180 + ((k * 75) | 0)}, ${110 + ((k * 46) | 0)}, ${0.15 + k * 0.85})`;
+      g.fillText(glyphs[(Math.random() * glyphs.length) | 0], cell / 2, i * cell);
+    }
+    return c;
+  };
+  const resize = () => {
+    w = innerWidth; h = innerHeight;
+    canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
+    canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (!strips.length) strips = Array.from({ length: 14 }, (_, i) => makeStrip(8 + ((i * 7) % 22)));
+    const n = Math.ceil(w / cell);
+    cols = Array.from({ length: n }, (_, i) => {
+      const strip = strips[(Math.random() * strips.length) | 0];
+      return { x: i * cell, y: Math.random() * (h + strip.height / dpr) - strip.height / dpr, v: 40 + Math.random() * 90, strip, a: 0.35 + Math.random() * 0.65 };
+    });
+  };
+  let raf = 0, last = performance.now(), mode: 'idle' | 'fall' = 'idle', fallT0 = 0;
+  const draw = (t: number) => {
+    const dt = Math.min(0.05, (t - last) / 1000); last = t;
+    ctx.clearRect(0, 0, w, h);
+    const fallK = mode === 'fall' ? (t - fallT0) / 1000 : 0;
+    for (const c of cols) {
+      const sh = c.strip.height / dpr;
+      if (mode === 'fall') c.v += 2600 * dt; // gravity: everything drops off the bottom
+      c.y += c.v * dt;
+      if (mode === 'idle' && c.y > h) { c.y = -sh - Math.random() * h * 0.5; c.v = 40 + Math.random() * 90; }
+      if (c.y > h || c.y + sh < 0) continue;
+      ctx.globalAlpha = c.a;
+      ctx.drawImage(c.strip, c.x, c.y, cell, sh);
+    }
+    ctx.globalAlpha = 1;
+    if (mode === 'fall' && fallK > 1.6) return; // all gone
+    raf = requestAnimationFrame(draw);
+  };
+  const reducedNow = reduced();
+  resize();
+  if (reducedNow) { cols.forEach((c) => (c.y = Math.random() * h - 40)); draw(performance.now()); cancelAnimationFrame(raf); }
+  else raf = requestAnimationFrame(draw);
+  document.fonts?.load(`16px DotGothic16`, 'ｱ').then(() => { strips = []; resize(); if (reducedNow) { cols.forEach((c) => (c.y = Math.random() * h - 40)); draw(performance.now()); cancelAnimationFrame(raf); } }).catch(() => {});
+  const onResize = () => { if (mode === 'idle') resize(); };
+  addEventListener('resize', onResize);
+
+  let entered = false;
+  const enter = (withSound: boolean) => {
+    if (entered) return;
+    entered = true;
+    if (withSound) music.start(); // inside the click handler → counts as a user gesture
+    removeEventListener('resize', onResize);
+    behind.forEach((el) => (el.inert = false));
+    gate.classList.add('is-leaving');
+    root.classList.remove('gating');
+    root.classList.add('entering');
+    if (!reducedNow) { mode = 'fall'; fallT0 = performance.now(); }
+    // Page materializes while the rain falls away.
+    setTimeout(onEnter, reducedNow ? 0 : 320);
+    setTimeout(() => {
+      cancelAnimationFrame(raf);
+      gate.hidden = true;
+      root.classList.remove('entering');
+      // Move focus to the page, without jumping (skip link stays first in tab order).
+      document.getElementById('main')?.setAttribute('tabindex', '-1');
+      document.getElementById('main')?.focus({ preventScroll: true });
+    }, reducedNow ? 260 : 1900);
+  };
+  enterBtn.addEventListener('click', () => enter(music.wanted()));
+  altBtn?.addEventListener('click', () => {
+    const sound = !music.wanted();
+    music.remember(sound ? 'on' : 'off');
+    enter(sound);
+  });
+}
+
 /* ------------------------------------------------------- carousel -- */
 function initCarousel() {
   document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((root) => {
@@ -301,6 +475,6 @@ initSpy();
 initCards();
 initCarousel();
 initReveal();
-startRain();
-boot(runHeroIntro);
+const music = initMusic();
+initGate(music, () => { startRain(); runHeroIntro(); });
 export {};

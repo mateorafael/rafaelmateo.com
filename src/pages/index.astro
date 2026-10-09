@@ -7,7 +7,7 @@ import '../styles/home.css';
 import Head from '../components/Head.astro';
 import Seo from '../components/Seo.astro';
 import StatusBar from '../components/home/StatusBar.astro';
-import Boot from '../components/home/Boot.astro';
+import Gate from '../components/home/Gate.astro';
 import Hero from '../components/home/Hero.astro';
 import About from '../components/home/About.astro';
 import Skills from '../components/home/Skills.astro';
@@ -31,7 +31,7 @@ const i18n = JSON.stringify({ en: getDict('en'), es: getDict('es') });
     <link rel="alternate" hreflang="es" href={site.url} />
     <link rel="preload" as="image" type="image/avif" imagesrcset="/img/rafael-400.avif 400w, /img/rafael-722.avif 722w" imagesizes="(max-width: 900px) 80vw, 361px" />
     <script is:inline>
-      // Runs before first paint: pick language (saved → browser → en) and decide on the boot screen.
+      // Runs before first paint: pick language (saved → browser → en) and show the intro gate.
       (function () {
         var d = document.documentElement, lang = 'en';
         try {
@@ -40,11 +40,8 @@ const i18n = JSON.stringify({ en: getDict('en'), es: getDict('es') });
           else if ((navigator.language || '').toLowerCase().indexOf('es') === 0) lang = 'es';
         } catch (e) {}
         d.lang = lang; d.dataset.lang = lang;
-        var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        var booted = false;
-        try { booted = sessionStorage.getItem('booted') === '1'; } catch (e) {}
-        if (!reduce && !booted) d.classList.add('booting');
-        d.classList.add('js');
+        // The gate is an overlay; without JS this class never lands and the site shows directly.
+        d.classList.add('js', 'gating');
       })();
     </script>
   </head>
@@ -52,7 +49,7 @@ const i18n = JSON.stringify({ en: getDict('en'), es: getDict('es') });
     <a class="skip" href="#main" data-i18n="a11y.skip">{en('a11y.skip')}</a>
     <canvas id="rain" aria-hidden="true" data-glyphs={rainGlyphs}></canvas>
     <div class="fx" aria-hidden="true"><div class="fx__scan"></div><div class="fx__vignette"></div><div class="fx__grain"></div></div>
-    <Boot />
+    <Gate />
     <StatusBar />
     <main id="main">
       <Hero />

@@ -36,7 +36,11 @@ const en = {
     workspaces: 'Sections',
     close: 'Close',
     headshotAlt: 'Rafael Mateo smiling outdoors in a jacket, with a tower behind him',
-    bootSkip: 'press any key to skip',
+    music: 'Background music',
+    musicPlay: 'Play music',
+    musicPause: 'Pause music',
+    musicOn: 'on',
+    musicOff: 'off',
   },
   nav: { about: 'about', skills: 'skills', projects: 'projects', contact: 'contact' },
   boot: {
@@ -44,6 +48,12 @@ const en = {
     l2: '> loading modules: math · data · ai · 創造',
     l3: '> mounting ~/projects',
     l4: '> ready.',
+  },
+  gate: {
+    enter: 'Enter the Matrix',
+    mute: 'enter without sound',
+    unmute: 'enter with sound ♪',
+    hint: 'press [enter]',
   },
   hero: {
     prompt: 'whoami',
@@ -227,7 +237,11 @@ const es: Shape<Dict> = {
     workspaces: 'Secciones',
     close: 'Cerrar',
     headshotAlt: 'Rafael Mateo sonriendo al aire libre con una chaqueta, con una torre detrás',
-    bootSkip: 'pulsa cualquier tecla para saltar',
+    music: 'Música de fondo',
+    musicPlay: 'Reproducir música',
+    musicPause: 'Pausar música',
+    musicOn: 'on',
+    musicOff: 'off',
   },
   nav: { about: 'sobre mí', skills: 'habilidades', projects: 'proyectos', contact: 'contacto' },
   boot: {
@@ -235,6 +249,12 @@ const es: Shape<Dict> = {
     l2: '> cargando módulos: mate · datos · ia · 創造',
     l3: '> montando ~/proyectos',
     l4: '> listo.',
+  },
+  gate: {
+    enter: 'Entrar a la Matrix',
+    mute: 'entrar sin sonido',
+    unmute: 'entrar con sonido ♪',
+    hint: 'pulsa [enter]',
   },
   hero: {
     prompt: 'whoami',

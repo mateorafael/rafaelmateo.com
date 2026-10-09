@@ -30,7 +30,8 @@ clean URLs, legacy Hashnode redirects).
 | Site settings, social links (GitHub, X), SEO defaults | `src/data/site.ts` |
 | Contact CTA (WhatsApp `wa.me` link + prefilled greeting, EN/ES) | `contact.whatsappHref` in `src/i18n/dict.ts` |
 | Home page sections | `src/components/home/*.astro` (assembled in `src/pages/index.astro`) |
-| Client behaviour (rain, decode, boot, keys, cards) | `src/scripts/home.ts` |
+| Client behaviour (rain, intro gate, music, decode, keys, cards) | `src/scripts/home.ts` |
+| Background music | `public/audio/bgm.ogg` (Opus 96 kbps) + `bgm.m4a` (AAC 112 kbps fallback), loudness-normalized to -16 LUFS |
 | Styles | `src/styles/tokens.css` (colors/fonts), `home.css` (home), `global.css` (blog pages) |
 | Processed images | `public/img/` (photo `rafael-*` AVIF/WebP/JPG, 2× EDSR upscale with a subtle phosphor duotone; Mateo & Co. wordmark; DoctoresRD logo) |
 | OG image / favicons | `public/og-image.png`, `public/favicon.svg`, `favicon.ico`, `apple-touch-icon.png` |
@@ -92,10 +93,23 @@ still works:
 
 ## Keyboard & accessibility
 
-`1`–`4` jump to about / skills / projects / contact. `Esc` closes an open project card. Focus rings are
+`1`-`4` jump to about / skills / projects / contact. `Esc` closes an open project card. Focus rings are
 visible on everything. With `prefers-reduced-motion`, the rain is drawn once as a static frame and the
-boot screen, glitch, decode and reveal animations are all off. The boot sequence plays once per session
-and any key or click skips it.
+glitch, decode, reveal and gate animations are replaced by quick fades.
+
+## Intro gate & music
+
+Every page load opens with a full-screen "Enter the Matrix" overlay (`src/components/home/Gate.astro`,
+logic in `initGate`). Browsers block audible autoplay, so that click is what starts the background music
+(fade-in to volume 0.35, looped). The gate's rain then falls off screen while the page decodes in (~1.8s).
+
+- It is only an overlay: all content is in the HTML underneath (crawlable), the page behind is `inert`
+  until you enter, and without JS the gate never appears.
+- Music toggle: status bar, next to EN/ES (`aria-pressed`). The choice is saved in `localStorage`
+  (`music` = `on`/`off`). If the visitor paused it, the gate enters silently next time and its small
+  link offers "enter with sound" instead of "enter without sound".
+- Music pauses while the tab is hidden and resumes when it comes back.
+- To swap the track, replace both files in `public/audio/` (keep the names) and redeploy.
 
 ## Hashnode export
 

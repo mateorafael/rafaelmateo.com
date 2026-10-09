@@ -1,5 +1,5 @@
 ---
-// Sticky WM-style status bar: workspaces 1–4 (left), language switch + clock (right).
+// Sticky WM-style status bar: workspaces 1-4 (left), music toggle + language switch + clock (right).
 import { en } from '../../i18n';
 const ws = [
   { n: 1, id: 'about', key: 'nav.about' },
@@ -21,6 +21,13 @@ const ws = [
     ))}
   </nav>
   <div class="bar__right">
+    <!-- Background music toggle (behaviour in src/scripts/home.ts, initMusic). aria-pressed = music on. -->
+    <button type="button" class="music" id="music-toggle" aria-pressed="false" data-state="off"
+      data-i18n-attr="aria-label:a11y.music" aria-label={en('a11y.music')}>
+      <span class="music__note" aria-hidden="true">♪</span>
+      <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="music__label" aria-hidden="true">off</span>
+    </button>
     <div class="lang" role="group" data-i18n-attr="aria-label:a11y.langSwitch" aria-label={en('a11y.langSwitch')}>
       <button type="button" class="lang__btn" data-lang="en" aria-pressed="true" lang="en">EN</button>
       <span class="lang__sep" aria-hidden="true">|</span>
@@ -30,3 +37,7 @@ const ws = [
     <time class="bar__clock" id="clock" aria-hidden="true">--:--</time>
   </div>
 </header>
+<audio id="bgm" loop preload="none">
+  <source src="/audio/bgm.ogg" type='audio/ogg; codecs="opus"' />
+  <source src="/audio/bgm.m4a" type="audio/mp4" />
+</audio>
