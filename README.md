@@ -2,7 +2,7 @@
 
 Personal site of Rafael Mateo (founder of Mateo & Co., S.R.L.: websites, web apps and AI integrations for clients): a single-page portfolio with a cyber / terminal / pixel / Japanese look,
 built as a static [Astro](https://astro.build) site. No UI framework. The only runtime JS is one small
-bundled script plus two inline snippets (i18n and the pre-paint language check). The Matrix rain is a
+bundled script plus two inline snippets (i18n and the pre-paint language check). Fonts are self-hosted. The Matrix rain is a
 hand-rolled `<canvas>`.
 
 ## Run / build / deploy
@@ -17,7 +17,7 @@ npm run preview   # serve dist/ locally
 Requires Node 20.3+.
 
 **Deploy:** Vercel project `rafaelmateo-com` (settings pinned in `vercel.json`: Astro, `npm run build`, `dist/`,
-clean URLs, and 308 redirects to `/` for old blog paths: `/archive`, `/rss.xml`, `/feed`, `/series/*`, `/tag/*`,
+clean URLs, trailing slashes (`/es/`; Vercel adds the slash first, which is why redirect sources end in `{/}?`), and 308 redirects to `/` for old blog paths: `/archive`, `/rss.xml`, `/feed`, `/series/*`, `/tag/*`,
 `/newsletter`, etc.).
 - Push to `main` → **production** (rafaelmateo.com).
 - Push any other branch → preview deployment. Use this to review changes first.
@@ -30,12 +30,14 @@ clean URLs, and 308 redirects to `/` for old blog paths: `/archive`, `/rss.xml`,
 | Projects (cards in `~/projects`) | `src/data/projects.ts` |
 | Site settings, social links (GitHub, X), SEO defaults | `src/data/site.ts` |
 | Contact CTA (WhatsApp `wa.me` link + prefilled greeting, EN/ES) | `contact.whatsappHref` in `src/i18n/dict.ts` |
-| Home page sections | `src/components/home/*.astro` (assembled in `src/pages/index.astro`) |
+| Home page (head, SEO meta, JSON-LD, i18n script) | `src/components/HomePage.astro`, rendered by `src/pages/index.astro` (EN, `/`) and `src/pages/es/index.astro` (ES, `/es/`) |
+| Home page sections | `src/components/home/*.astro` |
 | Client behaviour (rain, intro gate, music, decode, keys, cards) | `src/scripts/home.ts` |
 | Background music | `public/audio/bgm.ogg` (Opus 96 kbps) + `bgm.m4a` (AAC 112 kbps fallback), loudness-normalized to -16 LUFS |
+| Fonts (self-hosted woff2) | `public/fonts/`, declared in `src/styles/fonts.css`, preloaded in `src/components/Head.astro` |
 | Styles | `src/styles/tokens.css` (colors/fonts), `home.css` (home; the 404 page has its own small inline styles) |
-| Processed images | `public/img/` (photo `rafael-*` AVIF/WebP/JPG, 2× EDSR upscale with a subtle phosphor duotone; Mateo & Co. wordmark; DoctoresRD logo) |
-| OG image / favicons | `public/og-image.png`, `public/favicon.svg`, `favicon.ico`, `apple-touch-icon.png` |
+| Processed images | `public/img/` (photo `rafael-mateo-*` AVIF/WebP/JPG, 2× EDSR upscale with a subtle phosphor duotone; Mateo & Co. wordmark; DoctoresRD logo) |
+| OG image / favicons / manifest | `public/og-image.png`, `public/favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-192.png`, `icon-512*.png`, `site.webmanifest` |
 
 ## Contact
 
@@ -47,12 +49,19 @@ never as visible text.
 ## Edit translations
 
 Open `src/i18n/dict.ts`. `en` and `es` have the same shape, and TypeScript fails the build if a key is
-missing from `es`. Components render the English text at build time and tag the element with
-`data-i18n="section.key"`. The inline script in `index.astro` swaps the text with no reload, updates
-`<html lang>` and saves the choice in `localStorage` (`lang`). On a first visit the language follows the
-browser: `es*` → Spanish, anything else → English.
+missing from `es`. Each language is a real static page: `/` (English, `<html lang="en">`) and `/es/`
+(Spanish, `<html lang="es">`), each fully server-rendered in its own language with its own title,
+description, canonical and `hreflang` alternates. Components get the page language from
+`Astro.locals.lang` via `useT(Astro)` and tag each element with `data-i18n="section.key"`.
 
-- Text: `<span data-i18n="hero.tagline">{en('hero.tagline')}</span>`
+The EN/ES buttons are real links to `/` and `/es/` (crawlers and new tabs get the server-rendered page).
+A plain click switches instantly in place (no reload, the intro gate isn't shown again), updates the URL
+with `history.pushState`, the canonical and `<html lang>`, and saves the choice in `localStorage`
+(`lang`). Back/forward re-apply the language of the URL. A saved choice wins on later visits; on a first
+visit to `/` a Spanish browser (`es*`) switches to Spanish client-side. Nothing ever redirects on the
+server, so bots always see the page for the URL they asked for.
+
+- Text: `<span data-i18n="hero.tagline">{tr('hero.tagline')}</span>`
 - Attributes: `data-i18n-attr="alt:a11y.headshotAlt;aria-label:a11y.close"`
 - Japanese decorative text (`jp` in the same file) is the same in both languages on purpose.
 
@@ -84,9 +93,40 @@ automatically, so the language switch covers it too.
 
 ## Pages
 
-The site is a single page. The build outputs only `index.html`, `404.html`, `robots.txt` and
-`sitemap.xml` (home page only). The old Hashnode blog system (archive, posts, series, tags, RSS) was
+The site is a single page in two languages. The build outputs only `index.html`, `es/index.html`,
+`404.html`, `robots.txt` and `sitemap.xml` (both URLs with `xhtml:link` hreflang alternates and `lastmod`). The old Hashnode blog system (archive, posts, series, tags, RSS) was
 removed; its URLs redirect to the home page (see `vercel.json`).
+
+## SEO
+
+Goal: searching "Rafael Mateo" should surface this site. What's in place:
+
+- Title `Rafael Mateo | Engineer, Analyst & Builder` (ES: `Ingeniero, Analista y Creador`), a description
+  naming Mateo & Co., S.R.L., DoctoresRD, AI, full-stack and math, and a real `<h1>` with "Rafael Mateo".
+- Canonical + `hreflang` en / es / x-default on both pages; same alternates in the sitemap.
+- JSON-LD `@graph` in `HomePage.astro`: `WebSite`, `ProfilePage` → `Person` (jobTitle, worksFor,
+  knowsAbout, sameAs X + GitHub, photo), `Organization` (Mateo & Co., S.R.L.) and `SoftwareApplication`
+  (DoctoresRD). Education is only mentioned in the description (no `alumniOf`). No email on purpose.
+- Open Graph `profile` + Twitter card (`@rafaelmateo`), absolute 1200×630 image.
+- Photo files and alt text carry the name (`rafael-mateo-*`).
+- **IndexNow:** key file `public/ec14ddd109a7c4f31cf8dc7ac4cc2de6.txt`. After a production deploy run
+  `npm run indexnow` to ping Bing/Yandex with `/` and `/es/`.
+
+Keep the name, photo and links consistent with the X (@rafaelmateo) and GitHub (mateorafael) profiles,
+and link back to https://rafaelmateo.com from them.
+
+## Fonts
+
+All fonts are self-hosted woff2 files in `public/fonts/` (latin + latin-ext subsets of JetBrains Mono,
+Silkscreen and VT323, from Google Fonts), declared in `src/styles/fonts.css`. DotGothic16 is a ~6 KB
+subset that only contains the Japanese characters and digits the site uses (the `jp` strings in
+`src/i18n/dict.ts`, other Japanese labels, and `rainGlyphs` in `src/data/rain.ts`). If you add new Japanese
+text, regenerate it:
+
+1. Collect every character used (all of the above), de-duplicated.
+2. Open `https://fonts.googleapis.com/css2?family=DotGothic16&text=<URL-encoded characters>` with a
+   modern browser user agent, download the `woff2` URL it returns to `public/fonts/dotgothic16-subset.woff2`.
+3. Update the `unicode-range` of the DotGothic16 `@font-face` in `fonts.css` to include the new characters.
 
 ## Keyboard & accessibility
 

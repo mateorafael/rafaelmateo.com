@@ -1,9 +1,10 @@
 ---
-import { en } from '../../i18n';
+import { useT } from '../../i18n';
 import { jp } from '../../i18n/dict';
+const tr = useT(Astro);
 ---
 <section class="hero" id="top" aria-labelledby="hero-name">
-  <span class="hero__watermark jp" aria-hidden="true">{jp.create}</span>
+  <span class="hero__watermark jp" aria-hidden="true" data-glyph={jp.create}></span>
   <span class="vtext jp" aria-hidden="true">{jp.create} · {jp.math} · {jp.ai} · {jp.bio}</span>
 
   <div class="hero__grid">
@@ -14,19 +15,17 @@ import { jp } from '../../i18n/dict';
         <span class="win__ctrl" aria-hidden="true"><i></i><i></i><i></i></span>
       </div>
       <div class="win__body">
-        <p class="prompt"><span class="ps1">rafael@mateo:~$</span> <span data-i18n="hero.prompt">{en('hero.prompt')}</span></p>
-        <h1 class="hero__name" id="hero-name">
-          <span class="sr-only">Rafael Mateo</span>
-          <span class="decode" aria-hidden="true" data-final="RAFAEL">RAFAEL</span>
-          <span class="decode" aria-hidden="true" data-final="MATEO">MATEO</span>
-        </h1>
-        <p class="hero__tagline" data-i18n="hero.tagline">{en('hero.tagline')}</p>
-        <p class="hero__sub"><span class="gt" aria-hidden="true">&gt;</span> <span data-i18n="hero.sub">{en('hero.sub')}</span><span class="cursor" aria-hidden="true"></span></p>
+        <p class="prompt"><span class="ps1">rafael@mateo:~$</span> <span data-i18n="hero.prompt">{tr('hero.prompt')}</span></p>
+        <!-- The name is real text in the HTML (what search engines and screen readers get); the
+             decode/scramble animation only re-types these same words. Uppercase is CSS. -->
+        <h1 class="hero__name" id="hero-name" aria-label="Rafael Mateo"><span class="decode" data-final="Rafael">Rafael</span> <span class="decode" data-final="Mateo">Mateo</span></h1>
+        <p class="hero__tagline" data-i18n="hero.tagline">{tr('hero.tagline')}</p>
+        <p class="hero__sub"><span class="gt" aria-hidden="true">&gt;</span> <span data-i18n="hero.sub">{tr('hero.sub')}</span><span class="cursor" aria-hidden="true"></span></p>
         <div class="hero__cta">
-          <a class="btn btn--primary" href="#projects"><span aria-hidden="true">[</span><span data-i18n="hero.ctaProjects">{en('hero.ctaProjects')}</span><span aria-hidden="true">]</span></a>
-          <a class="btn" href="#contact"><span aria-hidden="true">[</span><span data-i18n="hero.ctaContact">{en('hero.ctaContact')}</span><span aria-hidden="true">]</span></a>
+          <a class="btn btn--primary" href="#projects"><span aria-hidden="true">[</span><span data-i18n="hero.ctaProjects">{tr('hero.ctaProjects')}</span><span aria-hidden="true">]</span></a>
+          <a class="btn" href="#contact"><span aria-hidden="true">[</span><span data-i18n="hero.ctaContact">{tr('hero.ctaContact')}</span><span aria-hidden="true">]</span></a>
         </div>
-        <p class="hero__meta"><span class="ok" aria-hidden="true">●</span> <span data-i18n="hero.status">{en('hero.status')}</span> <span class="dim" aria-hidden="true">·</span> <span data-i18n="hero.location">{en('hero.location')}</span></p>
+        <p class="hero__meta"><span class="ok" aria-hidden="true">●</span> <span data-i18n="hero.status">{tr('hero.status')}</span> <span class="dim" aria-hidden="true">·</span> <span data-i18n="hero.location">{tr('hero.location')}</span></p>
       </div>
     </div>
 
@@ -40,14 +39,14 @@ import { jp } from '../../i18n/dict';
       </div>
       <div class="portrait__screen">
         <picture>
-          <source type="image/avif" srcset="/img/rafael-400.avif 400w, /img/rafael-722.avif 722w" sizes="(max-width: 900px) 80vw, 361px" />
-          <source type="image/webp" srcset="/img/rafael-400.webp 400w, /img/rafael-722.webp 722w" sizes="(max-width: 900px) 80vw, 361px" />
+          <source type="image/avif" srcset="/img/rafael-mateo-400.avif 400w, /img/rafael-mateo-722.avif 722w" sizes="(max-width: 900px) 80vw, 361px" />
+          <source type="image/webp" srcset="/img/rafael-mateo-400.webp 400w, /img/rafael-mateo-722.webp 722w" sizes="(max-width: 900px) 80vw, 361px" />
           <img
             class="portrait__img"
-            src="/img/rafael-722.jpg"
+            src="/img/rafael-mateo-722.jpg"
             width="722"
             height="722"
-            alt={en('a11y.headshotAlt')}
+            alt={tr('a11y.headshotAlt')}
             data-i18n-attr="alt:a11y.headshotAlt"
             fetchpriority="high"
             decoding="async"

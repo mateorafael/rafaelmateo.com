@@ -17,5 +17,15 @@ export function t(lang: Lang, key: string): string {
   return v;
 }
 
-/** Build-time helper for components: English text + the data-i18n attribute. */
-export const en = (key: string) => t('en', key);
+/** Language of the page currently being rendered (each URL server-renders its own language). */
+export const pageLang = (astro: { locals: App.Locals }): Lang => astro.locals.lang ?? 'en';
+
+/**
+ * Build-time translator for components: `const tr = useT(Astro)` then `tr('hero.tagline')`.
+ * Renders the page's language into the HTML; elements also carry data-i18n so the client
+ * can switch instantly without a reload.
+ */
+export const useT = (astro: { locals: App.Locals }) => {
+  const lang = pageLang(astro);
+  return (key: string) => t(lang, key);
+};

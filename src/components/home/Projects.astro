@@ -1,31 +1,32 @@
 ---
 import SectionHead from './SectionHead.astro';
 import { projects } from '../../data/projects';
-import { en } from '../../i18n';
+import { useT } from '../../i18n';
 import { jp } from '../../i18n/dict';
 const k = (id: string, f: string) => `projects.items.${id}.${f}`;
+const tr = useT(Astro);
 ---
 <section class="section" id="projects" aria-labelledby="projects-title" data-section>
   <SectionHead n={3} id="projects" titleKey="projects.title" jp={jp.projects} />
-  <p class="prompt section__cmd"><span class="ps1">rafael@mateo:~$</span> <span data-i18n="projects.cmd">{en('projects.cmd')}</span></p>
+  <p class="prompt section__cmd"><span class="ps1">rafael@mateo:~$</span> <span data-i18n="projects.cmd">{tr('projects.cmd')}</span></p>
 
   <!-- Horizontal carousel: scroll-snap track + terminal-style controls (src/scripts/home.ts → initCarousel).
        Controls hide automatically when every card fits in view. -->
   <div class="carousel" data-carousel>
   <div class="carousel__head">
     <p class="carousel__pos" aria-live="polite"><span class="dim" aria-hidden="true">[</span><span data-pos>1/{projects.length}</span><span class="dim" aria-hidden="true">]</span></p>
-    <div class="carousel__dots" role="group" data-i18n-attr="aria-label:projects.carousel" aria-label={en('projects.carousel')}>
+    <div class="carousel__dots" role="group" data-i18n-attr="aria-label:projects.carousel" aria-label={tr('projects.carousel')}>
       {projects.map((p, i) => (
-        <button type="button" class="carousel__dot" data-dot={i} aria-label={`${en('projects.goTo')} ${i + 1}: ${p.name}`}></button>
+        <button type="button" class="carousel__dot" data-dot={i} aria-label={`${tr('projects.goTo')} ${i + 1}: ${p.name}`}></button>
       ))}
     </div>
-    <span class="carousel__hint dim" data-i18n="projects.swipe">{en('projects.swipe')}</span>
+    <span class="carousel__hint dim" data-i18n="projects.swipe">{tr('projects.swipe')}</span>
     <div class="carousel__nav">
-      <button type="button" class="carousel__btn" data-prev data-i18n-attr="aria-label:projects.prevLabel" aria-label={en('projects.prevLabel')}><span aria-hidden="true">[ ◀ </span><span class="carousel__word" data-i18n="projects.prev">{en('projects.prev')}</span><span aria-hidden="true"> ]</span></button>
-      <button type="button" class="carousel__btn" data-next data-i18n-attr="aria-label:projects.nextLabel" aria-label={en('projects.nextLabel')}><span aria-hidden="true">[ </span><span class="carousel__word" data-i18n="projects.next">{en('projects.next')}</span><span aria-hidden="true"> ▶ ]</span></button>
+      <button type="button" class="carousel__btn" data-prev data-i18n-attr="aria-label:projects.prevLabel" aria-label={tr('projects.prevLabel')}><span aria-hidden="true">[ ◀ </span><span class="carousel__word" data-i18n="projects.prev">{tr('projects.prev')}</span><span aria-hidden="true"> ]</span></button>
+      <button type="button" class="carousel__btn" data-next data-i18n-attr="aria-label:projects.nextLabel" aria-label={tr('projects.nextLabel')}><span aria-hidden="true">[ </span><span class="carousel__word" data-i18n="projects.next">{tr('projects.next')}</span><span aria-hidden="true"> ▶ ]</span></button>
     </div>
   </div>
-  <div class="projects" data-track tabindex="0" role="region" aria-roledescription="carousel" data-i18n-attr="aria-label:projects.carousel" aria-label={en('projects.carousel')}>
+  <div class="projects" data-track tabindex="0" role="region" aria-roledescription="carousel" data-i18n-attr="aria-label:projects.carousel" aria-label={tr('projects.carousel')}>
     {projects.map((p) =>
       p.kind === 'company' ? (
         /* Company card: purely informational. No link, no handler, no button semantics. */
@@ -38,12 +39,12 @@ const k = (id: string, f: string) => `projects.items.${id}.${f}`;
             <div class="plate plate--company">
               <picture>
                 <source type="image/webp" srcset={p.logo.webp} />
-                <img src={p.logo.png} width={p.logo.width} height={p.logo.height} alt={en(k(p.id, 'logoAlt'))} data-i18n-attr={`alt:${k(p.id, 'logoAlt')}`} loading="lazy" decoding="async" />
+                <img src={p.logo.png} width={p.logo.width} height={p.logo.height} alt={tr(k(p.id, 'logoAlt'))} data-i18n-attr={`alt:${k(p.id, 'logoAlt')}`} loading="lazy" decoding="async" />
               </picture>
             </div>
             <h3 class="card__name" id={`p-${p.id}-name`}>{p.name}</h3>
-            <p class="card__label" data-i18n="projects.companyLabel">{en('projects.companyLabel')}</p>
-            <p class="card__desc" data-i18n={k(p.id, 'description')}>{en(k(p.id, 'description'))}</p>
+            <p class="card__label" data-i18n="projects.companyLabel">{tr('projects.companyLabel')}</p>
+            <p class="card__desc" data-i18n={k(p.id, 'description')}>{tr(k(p.id, 'description'))}</p>
           </div>
         </article>
       ) : (
@@ -58,38 +59,38 @@ const k = (id: string, f: string) => `projects.items.${id}.${f}`;
               <span class="plate plate--product">
                 <picture>
                   <source type="image/webp" srcset={p.logo.webp} />
-                  <img src={p.logo.png} width={p.logo.width} height={p.logo.height} alt={en(k(p.id, 'logoAlt'))} data-i18n-attr={`alt:${k(p.id, 'logoAlt')}`} loading="lazy" decoding="async" />
+                  <img src={p.logo.png} width={p.logo.width} height={p.logo.height} alt={tr(k(p.id, 'logoAlt'))} data-i18n-attr={`alt:${k(p.id, 'logoAlt')}`} loading="lazy" decoding="async" />
                 </picture>
               </span>
               <span class="card__name">{p.name}</span>
-              <span class="card__teaser" data-i18n={k(p.id, 'summary')}>{en(k(p.id, 'summary'))}</span>
-              <span class="card__hint" aria-hidden="true" data-i18n="projects.open">{en('projects.open')}</span>
+              <span class="card__teaser" data-i18n={k(p.id, 'summary')}>{tr(k(p.id, 'summary'))}</span>
+              <span class="card__hint" aria-hidden="true" data-i18n="projects.open">{tr('projects.open')}</span>
             </button>
           </h3>
           <div class="card__panel" id={`p-${p.id}-panel`} role="region" aria-labelledby={`p-${p.id}-btn`} hidden>
             <div class="card__panel-inner">
               <p class="prompt"><span class="ps1">$</span> cat {p.id}/README.md</p>
-              <p class="card__desc" data-i18n={k(p.id, 'description')}>{en(k(p.id, 'description'))}</p>
+              <p class="card__desc" data-i18n={k(p.id, 'description')}>{tr(k(p.id, 'description'))}</p>
               {p.tech.length > 0 && (
                 <div class="card__stack">
-                  <p class="card__stack-label"><span aria-hidden="true"># </span><span data-i18n="projects.techLabel">{en('projects.techLabel')}</span></p>
+                  <p class="card__stack-label"><span aria-hidden="true"># </span><span data-i18n="projects.techLabel">{tr('projects.techLabel')}</span></p>
                   <ul class="tags">{p.tech.map((t) => <li class="tag">{t}</li>)}</ul>
                 </div>
               )}
               <div class="card__links">
                 {p.liveUrl && (
                   <a class="btn btn--accent" href={p.liveUrl} target="_blank" rel="noopener noreferrer">
-                    <span aria-hidden="true">▶</span> <span data-i18n="projects.live">{en('projects.live')}</span> <span aria-hidden="true">↗</span>
+                    <span aria-hidden="true">▶</span> <span data-i18n="projects.live">{tr('projects.live')}</span> <span aria-hidden="true">↗</span>
                   </a>
                 )}
                 {p.githubUrl && (
                   <a class="btn btn--ghost" href={p.githubUrl} target="_blank" rel="noopener noreferrer">
-                    <span aria-hidden="true">&lt;/&gt;</span> <span data-i18n="projects.github">{en('projects.github')}</span>
-                    {p.githubPrivate && <small class="btn__note">(<span data-i18n="projects.githubPrivate">{en('projects.githubPrivate')}</span>)</small>}
+                    <span aria-hidden="true">&lt;/&gt;</span> <span data-i18n="projects.github">{tr('projects.github')}</span>
+                    {p.githubPrivate && <small class="btn__note">(<span data-i18n="projects.githubPrivate">{tr('projects.githubPrivate')}</span>)</small>}
                   </a>
                 )}
                 <button type="button" class="card__close" data-close={p.id}>
-                  <span data-i18n="projects.close">{en('projects.close')}</span>
+                  <span data-i18n="projects.close">{tr('projects.close')}</span>
                 </button>
               </div>
             </div>
@@ -99,5 +100,5 @@ const k = (id: string, f: string) => `projects.items.${id}.${f}`;
     )}
   </div>
   </div>
-  <p class="projects__more"><span class="dim" aria-hidden="true">#</span> <span data-i18n="projects.more">{en('projects.more')}</span></p>
+  <p class="projects__more"><span class="dim" aria-hidden="true">#</span> <span data-i18n="projects.more">{tr('projects.more')}</span></p>
 </section>

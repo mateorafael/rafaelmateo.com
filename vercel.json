@@ -4,10 +4,10 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "cleanUrls": true,
-  "trailingSlash": false,
+  "trailingSlash": true,
   "redirects": [
     {
-      "source": "/archive",
+      "source": "/archive{/}?",
       "destination": "/",
       "permanent": true
     },
@@ -17,52 +17,52 @@
       "permanent": true
     },
     {
-      "source": "/feed",
+      "source": "/feed{/}?",
       "destination": "/",
       "permanent": true
     },
     {
-      "source": "/feed/:path*",
+      "source": "/feed/:path*{/}?",
       "destination": "/",
       "permanent": true
     },
     {
-      "source": "/series/:path*",
+      "source": "/series/:path*{/}?",
       "destination": "/",
       "permanent": true
     },
     {
-      "source": "/tag/:path*",
+      "source": "/tag/:path*{/}?",
       "destination": "/",
       "permanent": true
     },
     {
-      "source": "/newsletter",
+      "source": "/newsletter{/}?",
       "destination": "/",
       "permanent": true
     },
     {
-      "source": "/recommendations",
+      "source": "/recommendations{/}?",
       "destination": "/",
       "permanent": true
     },
     {
-      "source": "/badges",
+      "source": "/badges{/}?",
       "destination": "/",
       "permanent": true
     },
     {
-      "source": "/members",
+      "source": "/members{/}?",
       "destination": "/",
       "permanent": true
     },
     {
-      "source": "/blog",
+      "source": "/blog{/}?",
       "destination": "/",
       "permanent": true
     },
     {
-      "source": "/blog/:path*",
+      "source": "/blog/:path*{/}?",
       "destination": "/",
       "permanent": true
     },
@@ -93,6 +93,15 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=2592000"
+        }
+      ]
+    },
+    {
+      "source": "/fonts/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
         }
       ]
     }

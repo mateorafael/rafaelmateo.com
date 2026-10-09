@@ -1,12 +1,13 @@
 ---
 // Section heading: "[n] ~/name" with prompt prefix and a Japanese sub-label.
-import { en } from '../../i18n';
+import { useT } from '../../i18n';
 interface Props { n: number; id: string; titleKey: string; jp: string }
 const { n, id, titleKey, jp } = Astro.props;
+const tr = useT(Astro);
 ---
 <header class="shead">
   <span class="shead__n" aria-hidden="true">[{n}]</span>
-  <h2 class="shead__title" id={`${id}-title`}><span class="shead__tilde" aria-hidden="true">~/</span><span data-i18n={titleKey}>{en(titleKey)}</span></h2>
+  <h2 class="shead__title" id={`${id}-title`}><span class="shead__tilde" aria-hidden="true">~/</span><span data-i18n={titleKey}>{tr(titleKey)}</span></h2>
   <span class="shead__rule" aria-hidden="true"></span>
   <span class="shead__jp jp" aria-hidden="true">{jp}</span>
 </header>

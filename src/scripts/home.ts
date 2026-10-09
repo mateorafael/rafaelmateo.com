@@ -9,7 +9,7 @@
  *  - Reveal-on-scroll for panels
  */
 declare global {
-  interface Window { __setLang?: (lang: string) => void; __i18n?: any }
+  interface Window { __setLang?: (lang: string, push?: boolean) => void; __i18n?: any }
 }
 
 const root = document.documentElement;
@@ -374,16 +374,25 @@ function runHeroIntro() {
 
 /* ---------------------------------------------------- lang + clock -- */
 function initLang() {
-  document.querySelectorAll<HTMLButtonElement>('.lang__btn').forEach((b) =>
-    b.addEventListener('click', () => window.__setLang?.(b.dataset.lang || 'en')),
+  // EN/ES are real links (/ and /es/), so crawlers and new tabs get the server-rendered page.
+  // A plain click switches instantly instead (no reload, no intro gate) and updates the URL.
+  document.querySelectorAll<HTMLAnchorElement>('.lang__btn').forEach((b) =>
+    b.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      window.__setLang?.(b.dataset.lang || 'en');
+    }),
   );
+  // Back/forward between / and /es/ re-applies the language of the URL.
+  addEventListener('popstate', () => window.__setLang?.(location.pathname.startsWith('/es') ? 'es' : 'en', false));
 }
 function initClock() {
   const el = document.getElementById('clock');
   if (!el) return;
   const fmt = () => {
     const d = new Date();
-    el.textContent = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    // Manual HH:MM (toLocaleTimeString spins up Intl, ~70 ms on a slow phone).
+    el.textContent = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
     el.setAttribute('datetime', d.toISOString());
   };
   fmt();
@@ -584,28 +593,33 @@ function initGate(music: Music, onEnter: () => void) {
     }
     return c;
   };
+  // Strips are rendered a few up front and the rest one per frame, so no single task is long.
+  const STRIPS = 14;
+  const addStrip = () => { const i = strips.length; strips.push(makeStrip(8 + ((i * 7) % 22))); };
+  const pick = () => strips[(Math.random() * strips.length) | 0];
   const resize = () => {
     w = innerWidth; h = innerHeight;
     canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
     canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (!strips.length) strips = Array.from({ length: 14 }, (_, i) => makeStrip(8 + ((i * 7) % 22)));
+    while (strips.length < 3) addStrip();
     const n = Math.ceil(w / cell);
     cols = Array.from({ length: n }, (_, i) => {
-      const strip = strips[(Math.random() * strips.length) | 0];
+      const strip = pick();
       return { x: i * cell, y: Math.random() * (h + strip.height / dpr) - strip.height / dpr, v: 40 + Math.random() * 90, strip, a: 0.35 + Math.random() * 0.65 };
     });
   };
   let raf = 0, last = performance.now(), mode: 'idle' | 'fall' = 'idle', fallT0 = 0;
   const draw = (t: number) => {
     const dt = Math.min(0.05, (t - last) / 1000); last = t;
+    if (mode === 'idle' && strips.length < STRIPS) addStrip();
     ctx.clearRect(0, 0, w, h);
     const fallK = mode === 'fall' ? (t - fallT0) / 1000 : 0;
     for (const c of cols) {
       const sh = c.strip.height / dpr;
       if (mode === 'fall') c.v += 2600 * dt; // gravity: everything drops off the bottom
       c.y += c.v * dt;
-      if (mode === 'idle' && c.y > h) { c.y = -sh - Math.random() * h * 0.5; c.v = 40 + Math.random() * 90; }
+      if (mode === 'idle' && c.y > h) { c.strip = pick(); c.y = -c.strip.height / dpr - Math.random() * h * 0.5; c.v = 40 + Math.random() * 90; }
       if (c.y > h || c.y + sh < 0) continue;
       ctx.globalAlpha = c.a;
       ctx.drawImage(c.strip, c.x, c.y, cell, sh);
@@ -618,7 +632,8 @@ function initGate(music: Music, onEnter: () => void) {
   resize();
   if (reducedNow) { cols.forEach((c) => (c.y = Math.random() * h - 40)); draw(performance.now()); cancelAnimationFrame(raf); }
   else raf = requestAnimationFrame(draw);
-  document.fonts?.load(`16px DotGothic16`, 'ｱ').then(() => { strips = []; resize(); if (reducedNow) { cols.forEach((c) => (c.y = Math.random() * h - 40)); draw(performance.now()); cancelAnimationFrame(raf); } }).catch(() => {});
+  const fontReady = document.fonts?.check(`16px DotGothic16`, 'ｱ');
+  if (!fontReady) document.fonts?.load(`16px DotGothic16`, 'ｱ').then(() => { strips = []; resize(); if (reducedNow) { cols.forEach((c) => (c.y = Math.random() * h - 40)); draw(performance.now()); cancelAnimationFrame(raf); } }).catch(() => {});
   const onResize = () => { if (mode === 'idle') resize(); };
   addEventListener('resize', onResize);
 
@@ -716,13 +731,12 @@ function initReveal() {
 }
 
 /* ----------------------------------------------------------- init -- */
+// Critical first (language, gate, music); the rest runs in later tasks so no single
+// task blocks the main thread for long on slow phones.
 initLang();
-initClock();
-initKeys();
-initSpy();
-initCards();
-initCarousel();
-initReveal();
 const music = initMusic();
 initGate(music, () => { startRain(); runHeroIntro(); });
+const later = [initClock, initKeys, initSpy, initCards, initCarousel, initReveal];
+const runLater = () => { const fn = later.shift(); if (!fn) return; fn(); setTimeout(runLater, 0); };
+setTimeout(runLater, 0);
 export {};

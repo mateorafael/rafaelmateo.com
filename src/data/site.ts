@@ -4,14 +4,14 @@ export const site = {
   url: 'https://rafaelmateo.com',
   title: 'Rafael Mateo',
   /** Full SEO title for the home page. */
-  seoTitle: 'Rafael Mateo | Engineer · Analyst · Builder',
+  seoTitle: 'Rafael Mateo | Engineer, Analyst & Builder',
   description:
-    'Rafael Mateo is an engineer, analyst and builder. Founder of Mateo & Co., S.R.L., building websites, web apps and AI integrations for clients. Creator of DoctoresRD.',
+    'Rafael Mateo is a Dominican-American AI and full-stack engineer with a background in math. Founder of Mateo & Co., S.R.L. and creator of DoctoresRD.',
   language: 'en',
   ogImage: '/og-image.png',
   author: {
     name: 'Rafael Mateo',
-    avatar: '/img/rafael-400.webp',
+    avatar: '/img/rafael-mateo-400.webp',
     bio: 'Founder of Mateo & Co., S.R.L. Engineer, analyst and builder. Studied Applied Mathematics (minor in Computer Science) at the City University of New York (CUNY) Queens College.',
     twitterHandle: '@rafaelmateo',
   },

@@ -2,27 +2,29 @@
 import Window from './Window.astro';
 import SectionHead from './SectionHead.astro';
 import { dict, jp } from '../../i18n/dict';
-import { en } from '../../i18n';
+import { useT, pageLang } from '../../i18n';
 // Group order (3×2 grid on desktop). Items come from the dictionary.
+const tr = useT(Astro);
+const lang = pageLang(Astro);
 const groups = ['ai', 'fullstack', 'math', 'data', 'cloud', 'systems'] as const;
-const total = groups.reduce((n, g) => n + dict.en.skills.groups[g].items.length, 0);
+const total = groups.reduce((n, g) => n + dict[lang].skills.groups[g].items.length, 0);
 ---
 <section class="section" id="skills" aria-labelledby="skills-title" data-section>
   <SectionHead n={2} id="skills" titleKey="skills.title" jp={jp.skills} />
   <Window title="~/skills" jp={jp.skills} class="reveal">
-    <p class="prompt"><span class="ps1">rafael@mateo:~$</span> <span data-i18n="skills.cmd">{en('skills.cmd')}</span></p>
+    <p class="prompt"><span class="ps1">rafael@mateo:~$</span> <span data-i18n="skills.cmd">{tr('skills.cmd')}</span></p>
     <div class="pkgs">
       {groups.map((g) => (
         <div class={`pkg pkg--${g}`}>
-          <h3 class="pkg__name"><span class="pkg__bracket" aria-hidden="true">┌─</span> <span data-i18n={`skills.groups.${g}.name`}>{en(`skills.groups.${g}.name`)}</span></h3>
+          <h3 class="pkg__name"><span class="pkg__bracket" aria-hidden="true">┌─</span> <span data-i18n={`skills.groups.${g}.name`}>{tr(`skills.groups.${g}.name`)}</span></h3>
           <ul class="pkg__list">
-            {dict.en.skills.groups[g].items.map((_, i) => (
-              <li><span class="pkg__tick" aria-hidden="true">✓</span><span data-i18n={`skills.groups.${g}.items.${i}`}>{en(`skills.groups.${g}.items.${i}`)}</span></li>
+            {dict[lang].skills.groups[g].items.map((_, i) => (
+              <li><span class="pkg__tick" aria-hidden="true">✓</span><span data-i18n={`skills.groups.${g}.items.${i}`}>{tr(`skills.groups.${g}.items.${i}`)}</span></li>
             ))}
           </ul>
         </div>
       ))}
     </div>
-    <p class="pkgs__foot"><span class="ok">{total}</span> <span data-i18n="skills.footer">{en('skills.footer')}</span></p>
+    <p class="pkgs__foot"><span class="ok">{total}</span> <span data-i18n="skills.footer">{tr('skills.footer')}</span></p>
   </Window>
 </section>

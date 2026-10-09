@@ -1,0 +1,242 @@
+---
+/**
+ * Home page, rendered once per language: / (English) and /es/ (Spanish).
+ * Each URL server-renders its own copy, metadata and JSON-LD; the EN/ES toggle switches
+ * instantly on the client and updates the URL. No language redirects on the server.
+ * Copy → src/i18n/dict.ts · Projects → src/data/projects.ts · Styles → src/styles/home.css
+ */
+import '../styles/home.css';
+import Head from './Head.astro';
+import StatusBar from './home/StatusBar.astro';
+import Gate from './home/Gate.astro';
+import Hero from './home/Hero.astro';
+import About from './home/About.astro';
+import Skills from './home/Skills.astro';
+import Projects from './home/Projects.astro';
+import Contact from './home/Contact.astro';
+import SiteFooter from './home/SiteFooter.astro';
+import HintBar from './home/HintBar.astro';
+import { getDict, t } from '../i18n';
+import type { Lang } from '../i18n/dict';
+import { site } from '../data/site';
+import { rainGlyphs } from '../data/rain';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+Astro.locals.lang = lang; // read by every component through useT(Astro)
+const tr = (key: string) => t(lang, key);
+
+const ORIGIN = site.url; // https://rafaelmateo.com (no trailing slash)
+const urls = { en: `${ORIGIN}/`, es: `${ORIGIN}/es/` };
+const pageUrl = urls[lang];
+const title = tr('meta.title');
+const description = tr('meta.description');
+const ogImage = `${ORIGIN}/og-image.png`;
+const photo = `${ORIGIN}/img/rafael-mateo-722.jpg`;
+const locale = lang === 'es' ? 'es_DO' : 'en_US';
+const altLocale = lang === 'es' ? 'en_US' : 'es_DO';
+
+// Structured data: one @graph tying the site, this profile page, the person, the company and
+// DoctoresRD together. Education is stated in the description on purpose (not alumniOf, which
+// implies a degree).
+const personDescription =
+  lang === 'es'
+    ? 'Ingeniero de IA y full-stack dominico-americano, con base en matemáticas. Fundador de Mateo & Co., S.R.L. (sitios web, aplicaciones web e integraciones de IA para clientes) y creador de DoctoresRD. Estudió Matemáticas Aplicadas (con minor en Ciencias de la Computación) en City University of New York (CUNY) Queens College.'
+    : 'Dominican-American AI and full-stack engineer with a background in math. Founder of Mateo & Co., S.R.L. (websites, web apps and AI integrations for clients) and creator of DoctoresRD. Studied Applied Mathematics (minor in Computer Science) at the City University of New York (CUNY) Queens College.';
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${ORIGIN}/#website`,
+      url: urls.en,
+      name: 'Rafael Mateo',
+      inLanguage: ['en', 'es'],
+      publisher: { '@id': `${ORIGIN}/#person` },
+    },
+    {
+      '@type': 'ProfilePage',
+      '@id': `${pageUrl}#profilepage`,
+      url: pageUrl,
+      name: title,
+      description,
+      inLanguage: lang,
+      isPartOf: { '@id': `${ORIGIN}/#website` },
+      mainEntity: { '@id': `${ORIGIN}/#person` },
+      about: { '@id': `${ORIGIN}/#person` },
+      primaryImageOfPage: { '@id': `${ORIGIN}/#photo` },
+      dateModified: new Date().toISOString().slice(0, 10),
+    },
+    {
+      '@type': 'Person',
+      '@id': `${ORIGIN}/#person`,
+      name: 'Rafael Mateo',
+      givenName: 'Rafael',
+      familyName: 'Mateo',
+      url: urls.en,
+      image: { '@type': 'ImageObject', '@id': `${ORIGIN}/#photo`, url: photo, contentUrl: photo, width: 722, height: 722, caption: 'Rafael Mateo' },
+      description: personDescription,
+      jobTitle: lang === 'es' ? 'Fundador' : 'Founder',
+      worksFor: { '@id': `${ORIGIN}/#mateo-co` },
+      knowsAbout: [
+        'Artificial intelligence', 'Machine learning', 'Large language models', 'Full-stack web development',
+        'TypeScript', 'React', 'Node.js', 'Rust', 'PostgreSQL', 'Mathematics', 'Applied mathematics',
+        'Linear algebra', 'Probability and statistics', 'Optimization', 'Data analysis', 'Healthcare IT',
+      ],
+      knowsLanguage: ['en', 'es'],
+      sameAs: site.social.map((s) => s.url),
+    },
+    {
+      '@type': 'Organization',
+      '@id': `${ORIGIN}/#mateo-co`,
+      name: 'Mateo & Co., S.R.L.',
+      alternateName: 'Mateo & Co.',
+      description: lang === 'es' ? 'Empresa de ingeniería de software: sitios web, aplicaciones web e integraciones de IA para clientes.' : 'Software engineering company: websites, web apps and AI integrations for clients.',
+      founder: { '@id': `${ORIGIN}/#person` },
+    },
+    {
+      '@type': 'SoftwareApplication',
+      '@id': `${ORIGIN}/#doctoresrd`,
+      name: 'DoctoresRD',
+      url: 'https://doctoresrd.com/',
+      applicationCategory: 'HealthApplication',
+      operatingSystem: 'Web',
+      description: tr('projects.items.doctoresrd.summary'),
+      creator: { '@id': `${ORIGIN}/#person` },
+      publisher: { '@id': `${ORIGIN}/#mateo-co` },
+    },
+  ],
+};
+
+// Both dictionaries are inlined once as JSON for the instant client-side switch.
+const i18n = JSON.stringify({ en: getDict('en'), es: getDict('es') });
+---
+<!doctype html>
+<html lang={lang} data-lang={lang} data-page-lang={lang}>
+  <head>
+    <Head />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={pageUrl} />
+    <link rel="alternate" hreflang="en" href={urls.en} />
+    <link rel="alternate" hreflang="es" href={urls.es} />
+    <link rel="alternate" hreflang="x-default" href={urls.en} />
+    <meta name="author" content="Rafael Mateo" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta property="og:site_name" content="Rafael Mateo" />
+    <meta property="og:type" content="profile" />
+    <meta property="profile:first_name" content="Rafael" />
+    <meta property="profile:last_name" content="Mateo" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={pageUrl} />
+    <meta property="og:locale" content={locale} />
+    <meta property="og:locale:alternate" content={altLocale} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:secure_url" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Rafael Mateo" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@rafaelmateo" />
+    <meta name="twitter:creator" content="@rafaelmateo" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content="Rafael Mateo" />
+    <link rel="preload" as="image" type="image/avif" imagesrcset="/img/rafael-mateo-400.avif 400w, /img/rafael-mateo-722.avif 722w" imagesizes="(max-width: 900px) 80vw, 361px" fetchpriority="high" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script is:inline>
+      // Runs before first paint. The URL decides the language (/ = en, /es/ = es). The only
+      // exception is a returning visitor who explicitly chose the other language, or a first
+      // visit to / from a Spanish browser: then we switch on the client (never a server redirect).
+      (function () {
+        var d = document.documentElement, page = d.getAttribute('data-page-lang'), lang = page;
+        try {
+          var saved = localStorage.getItem('lang');
+          if (saved === 'en' || saved === 'es') lang = saved;
+          else if (page === 'en' && (navigator.language || '').toLowerCase().indexOf('es') === 0) lang = 'es';
+        } catch (e) {}
+        d.lang = lang; d.dataset.lang = lang;
+        // The gate is an overlay; without JS this class never lands and the site shows directly.
+        d.classList.add('js', 'gating');
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main" data-i18n="a11y.skip">{tr('a11y.skip')}</a>
+    <canvas id="rain" aria-hidden="true" data-glyphs={rainGlyphs}></canvas>
+    <div class="fx" aria-hidden="true"><div class="fx__scan"></div><div class="fx__vignette"></div><div class="fx__grain"></div></div>
+    <Gate />
+    <StatusBar />
+    <main id="main">
+      <Hero />
+      <div class="wrap">
+        <About />
+        <Skills />
+        <Projects />
+        <Contact />
+      </div>
+    </main>
+    <SiteFooter />
+    <HintBar />
+
+    <script type="application/json" id="i18n-data" set:html={i18n} />
+    <script is:inline>
+      // Synchronous i18n: applies the chosen language before first paint, and exposes
+      // window.__setLang for the toggle. Elements opt in with:
+      //   data-i18n="dot.key"                    → textContent
+      //   data-i18n-attr="alt:key;aria-label:k2" → attributes
+      (function () {
+        var pageLang = document.documentElement.getAttribute('data-page-lang');
+        var data = JSON.parse(document.getElementById('i18n-data').textContent);
+        function get(lang, key) {
+          return key.split('.').reduce(function (o, k) { return o == null ? o : o[k]; }, data[lang]);
+        }
+        function apply(lang) {
+          if (!data[lang]) lang = 'en';
+          var d = document.documentElement;
+          d.lang = lang; d.dataset.lang = lang;
+          document.querySelectorAll('[data-i18n]').forEach(function (el) {
+            var v = get(lang, el.getAttribute('data-i18n'));
+            if (typeof v === 'string' && el.textContent !== v) el.textContent = v;
+          });
+          document.querySelectorAll('[data-i18n-attr]').forEach(function (el) {
+            el.getAttribute('data-i18n-attr').split(';').forEach(function (pair) {
+              var i = pair.indexOf(':'), attr = pair.slice(0, i), v = get(lang, pair.slice(i + 1));
+              if (typeof v === 'string') el.setAttribute(attr, v);
+            });
+          });
+          document.title = get(lang, 'meta.title');
+          var md = document.querySelector('meta[name="description"]');
+          if (md) md.setAttribute('content', get(lang, 'meta.description'));
+          document.querySelectorAll('.lang__btn').forEach(function (b) {
+            if (b.dataset.lang === lang) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+          });
+          // Keep head metadata in step with the visible language.
+          var can = document.querySelector('link[rel="canonical"]');
+          if (can) can.setAttribute('href', lang === 'es' ? 'https://rafaelmateo.com/es/' : 'https://rafaelmateo.com/');
+          var y = document.getElementById('year'); if (y) y.textContent = String(new Date().getFullYear());
+        }
+        // Each language has its own URL (/ and /es/). Switching is instant and updates the URL
+        // (pushState) so it can be shared/bookmarked; a fresh load of either URL is fully
+        // server-rendered in that language.
+        var path = function (lang) { return (lang === 'es' ? '/es/' : '/') + location.hash; };
+        window.__setLang = function (lang, push) {
+          apply(lang);
+          try { localStorage.setItem('lang', lang); } catch (e) {}
+          var target = path(lang);
+          if (push !== false && location.pathname + location.hash !== target) history.pushState({ lang: lang }, '', target);
+          document.dispatchEvent(new CustomEvent('langchange', { detail: lang }));
+        };
+        window.__i18n = data;
+        var want = document.documentElement.dataset.lang;
+        if (want !== pageLang) { apply(want); history.replaceState({ lang: want }, '', path(want)); }
+      })();
+    </script>
+    <script>
+      import '../scripts/home';
+    </script>
+  </body>
+</html>

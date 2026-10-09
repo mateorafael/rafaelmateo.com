@@ -26,9 +26,9 @@ export const jp = {
 
 const en = {
   meta: {
-    title: 'Rafael Mateo | Engineer · Analyst · Builder',
+    title: 'Rafael Mateo | Engineer, Analyst & Builder',
     description:
-      'Rafael Mateo is an engineer, analyst and builder. Founder of Mateo & Co., S.R.L., building websites, web apps and AI integrations for clients. Creator of DoctoresRD.',
+      'Rafael Mateo is a Dominican-American AI and full-stack engineer with a background in math. Founder of Mateo & Co., S.R.L. and creator of DoctoresRD.',
   },
   a11y: {
     skip: 'Skip to main content',
@@ -226,9 +226,9 @@ type Shape<T> = T extends string ? string : T extends readonly (infer U)[] ? Sha
 
 const es: Shape<Dict> = {
   meta: {
-    title: 'Rafael Mateo | Ingeniero · Analista · Creador',
+    title: 'Rafael Mateo | Ingeniero, Analista y Creador',
     description:
-      'Rafael Mateo es ingeniero, analista y creador. Fundador de Mateo & Co., S.R.L., donde desarrollo sitios web, aplicaciones web e integraciones de IA para clientes. Creador de DoctoresRD.',
+      'Rafael Mateo es un ingeniero de IA y full-stack dominico-americano, con base en matemáticas. Fundador de Mateo & Co., S.R.L. y creador de DoctoresRD.',
   },
   a11y: {
     skip: 'Saltar al contenido',

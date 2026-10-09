@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 export default defineConfig({
   site: 'https://rafaelmateo.com',
   output: 'static',
-  trailingSlash: 'never',
-  build: { format: 'file' },
+  // /es/ is a folder (es/index.html); Vercel adds the trailing slash (vercel.json).
+  trailingSlash: 'ignore',
+  build: { format: 'directory' },
 });
