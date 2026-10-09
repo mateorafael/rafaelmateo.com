@@ -1,0 +1,31 @@
+---
+import Window from './Window.astro';
+import SectionHead from './SectionHead.astro';
+import { site } from '../../data/site';
+import { en } from '../../i18n';
+import { jp } from '../../i18n/dict';
+const emailReady = !site.email.startsWith('TODO_');
+---
+<section class="section" id="contact" aria-labelledby="contact-title" data-section>
+  <SectionHead n={4} id="contact" titleKey="contact.title" jp={jp.contact} />
+  <Window title="~/contact" jp={jp.contact} class="contact reveal">
+    <p class="prompt"><span class="ps1">rafael@mateo:~$</span> contact --rafael</p>
+    <p class="contact__intro" data-i18n="contact.intro">{en('contact.intro')}</p>
+    <dl class="contact__list">
+      <div class="contact__row">
+        <dt data-i18n="contact.email">{en('contact.email')}</dt>
+        <dd><a href={`mailto:${site.email}`} data-todo={emailReady ? undefined : 'email'}>{site.email}</a></dd>
+      </div>
+      {site.social.map((s) => (
+        <div class="contact__row">
+          <dt>{s.label.toLowerCase()}</dt>
+          <dd><a href={s.url} target="_blank" rel="me noopener noreferrer">{s.handle} <span aria-hidden="true">↗</span></a></dd>
+        </div>
+      ))}
+    </dl>
+    <p class="contact__cta">
+      <a class="btn btn--primary btn--lg" href={`mailto:${site.email}`}><span aria-hidden="true">✉</span> <span data-i18n="contact.hello">{en('contact.hello')}</span></a>
+    </p>
+    <p class="dim contact__note" data-i18n="contact.response">{en('contact.response')}</p>
+  </Window>
+</section>

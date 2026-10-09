@@ -1,0 +1,29 @@
+/* Design tokens shared by the home page and the blog/archive layout. */
+:root {
+  --bg: #060a08;
+  --bg-2: #0a100d;
+  --panel: rgba(8, 14, 11, 0.86);
+  --panel-solid: #08100c;
+  --line: rgba(0, 255, 156, 0.2);
+  --line-2: rgba(0, 255, 156, 0.38);
+  --line-strong: rgba(0, 255, 156, 0.7);
+  --green: #00ff9c;
+  --green-2: #22ff88;
+  --green-dim: #0bbf78;
+  --text: #d3e6dc; /* ~14:1 on --bg */
+  --muted: #93ad9f; /* ~7.6:1 on --bg */
+  --faint: #5f7a6c; /* decorative only */
+  --orange: #ff4d00;
+  --orange-2: #ff7a3d;
+  --cyan: #00e5ff;
+  --magenta: #ff2bd6;
+  --glow: 0 0 10px rgba(0, 255, 156, 0.45);
+  --f-pixel: 'Silkscreen', 'VT323', ui-monospace, monospace;
+  --f-vt: 'VT323', 'JetBrains Mono', ui-monospace, monospace;
+  --f-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --f-jp: 'DotGothic16', 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+  --bar-h: 42px;
+  --hint-h: 34px;
+  --radius: 2px;
+  color-scheme: dark;
+}

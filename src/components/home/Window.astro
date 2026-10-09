@@ -1,0 +1,26 @@
+---
+/**
+ * Tiling-window panel: 1px border, title bar with a path label ("~/about"),
+ * optional Japanese sub-label and decorative window controls.
+ */
+interface Props {
+  title: string; // e.g. "~/about" (not translated: it's a path)
+  jp?: string; // decorative Japanese label
+  tag?: 'section' | 'div' | 'article';
+  class?: string;
+  accent?: 'green' | 'orange';
+  id?: string;
+  labelledby?: string;
+}
+const { title, jp, tag: Tag = 'div', class: cls = '', accent = 'green', id, labelledby } = Astro.props;
+---
+<Tag class:list={['win', `win--${accent}`, cls]} id={id} aria-labelledby={labelledby}>
+  <div class="win__bar">
+    <span class="win__title"><span class="win__dot" aria-hidden="true"></span>{title}</span>
+    {jp && <span class="win__jp jp" aria-hidden="true">{jp}</span>}
+    <span class="win__ctrl" aria-hidden="true"><i></i><i></i><i></i></span>
+  </div>
+  <div class="win__body">
+    <slot />
+  </div>
+</Tag>

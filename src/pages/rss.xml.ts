@@ -18,6 +18,6 @@ export async function GET(context: APIContext) {
       categories: p.data.tags,
       author: site.author.name,
     })),
-    customData: `<language>${site.language}</language><image><url>${site.url}${site.logo}</url><title>${site.title}</title><link>${site.url}</link></image>`,
+    customData: `<language>${site.language}</language><image><url>${site.url}/apple-touch-icon.png</url><title>${site.title}</title><link>${site.url}</link></image>`,
   });
 }

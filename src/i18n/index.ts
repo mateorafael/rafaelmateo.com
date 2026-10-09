@@ -1,0 +1,21 @@
+import { dict, type Dict, type Lang } from './dict';
+import { projects } from '../data/projects';
+
+/** Full dictionary for one language, with project copy merged in. */
+export function getDict(lang: Lang) {
+  const items: Record<string, { name: string; summary: string; description: string; logoAlt: string }> = {};
+  for (const p of projects) {
+    items[p.id] = { name: p.name, summary: p.summary[lang], description: p.description[lang], logoAlt: p.logo.alt[lang] };
+  }
+  return { ...(dict[lang] as Dict), projects: { ...dict[lang].projects, items } };
+}
+
+/** Look up a dotted key ("hero.tagline", "skills.groups.ai.items.0"). Throws at build time on typos. */
+export function t(lang: Lang, key: string): string {
+  const v = key.split('.').reduce<any>((o, k) => (o == null ? o : o[k]), getDict(lang));
+  if (typeof v !== 'string') throw new Error(`i18n: missing key "${key}" for "${lang}"`);
+  return v;
+}
+
+/** Build-time helper for components: English text + the data-i18n attribute. */
+export const en = (key: string) => t('en', key);

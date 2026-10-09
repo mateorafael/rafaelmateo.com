@@ -1,0 +1,19 @@
+---
+// Bottom key-hint bar (desktop only; hidden on touch / small screens).
+import { en } from '../../i18n';
+const keys = [
+  { n: 1, id: 'about', key: 'hints.about' },
+  { n: 2, id: 'skills', key: 'hints.skills' },
+  { n: 3, id: 'projects', key: 'hints.projects' },
+  { n: 4, id: 'contact', key: 'hints.contact' },
+];
+---
+<nav class="hints" aria-label="Keyboard shortcuts">
+  <span class="hints__label"><span data-i18n="hints.keys">{en('hints.keys')}</span>:</span>
+  {keys.map((k) => (
+    <a href={`#${k.id}`} class="hint" data-ws={k.id}><kbd>{k.n}</kbd><span data-i18n={k.key}>{en(k.key)}</span></a>
+  ))}
+  <span class="hints__sp" aria-hidden="true"></span>
+  <span class="hint hint--static"><kbd>esc</kbd><span data-i18n="a11y.close">{en('a11y.close')}</span></span>
+  <span class="hints__jp jp" aria-hidden="true">知 · 道</span>
+</nav>

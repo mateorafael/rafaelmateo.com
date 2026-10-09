@@ -1,5 +1,8 @@
 ---
+// Layout for the markdown post system (/archive, /<slug>, /series/*, /tag/*, 404).
+// Same terminal theme as the home page, minus the heavy effects.
 import '../styles/global.css';
+import Head from '../components/Head.astro';
 import Seo from '../components/Seo.astro';
 import { site, nav } from '../data/site';
 type Props = import('astro/types').ComponentProps<typeof Seo>;
@@ -9,42 +12,18 @@ const path = Astro.url.pathname.replace(/(\/index)?\.html$/, '').replace(/\/$/, 
 <!doctype html>
 <html lang={site.language}>
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#ffffff" />
-    <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="icon" type="image/png" href="/favicon-32.png" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="alternate" type="application/rss+xml" title={site.title} href="/rss.xml" />
-    <link rel="sitemap" href="/sitemap.xml" />
+    <Head />
     <Seo {...props} />
-    <script is:inline>
-      (function () {
-        try { var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
-      })();
-    </script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to main content</a>
     <header class="site-header">
-      <div class="container">
-        <div class="header-top">
-          <a class="brand" href="/" aria-label={site.title}>
-            <img src={site.logo} alt={site.title} width="818" height="110" />
-          </a>
-          <div class="header-actions">
-            <a class="icon-btn" href="/rss.xml" aria-label="RSS feed" title="RSS">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.18 15.64a2.18 2.18 0 1 1 0 4.36 2.18 2.18 0 0 1 0-4.36ZM4 4.44A15.56 15.56 0 0 1 19.56 20h-2.83A12.73 12.73 0 0 0 4 7.27V4.44Zm0 5.66A9.9 9.9 0 0 1 13.9 20h-2.83A7.07 7.07 0 0 0 4 12.93V10.1Z"/></svg>
-            </a>
-            <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle theme" title="Toggle theme">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
-            </button>
-          </div>
-        </div>
+      <div class="container header-row">
+        <a class="brand" href="/"><span class="brand__logo" aria-hidden="true">R</span><span>rafael@mateo<span class="dim">:~$</span></span></a>
         <nav class="site-nav" aria-label="Main">
-          <a href="/" aria-current={path === '/' ? 'page' : undefined}>Home</a>
+          <a href="/" aria-current={path === '/' ? 'page' : undefined}>~/home</a>
           {nav.map((n) => <a href={n.href} aria-current={path === n.href ? 'page' : undefined}>{n.label}</a>)}
-          <a href="/archive" aria-current={path === '/archive' ? 'page' : undefined}>Archive</a>
+          <a href="/rss.xml">rss</a>
         </nav>
       </div>
     </header>
@@ -53,22 +32,12 @@ const path = Astro.url.pathname.replace(/(\/index)?\.html$/, '').replace(/\/$/, 
     </main>
     <footer class="site-footer">
       <div class="container">
-        <span>© {new Date().getFullYear()} {site.author.name}</span>
+        <span>© {new Date().getFullYear()} {site.author.name} · <span class="jp">創造</span> · Mateo & Co., S.R.L.</span>
         <nav aria-label="Footer">
-          <a href="/archive">Archive</a>
-          {site.social.map((s) => <a href={s.url} rel="me noopener" target="_blank">{s.label}</a>)}
-          <a href="/sitemap.xml">Sitemap</a>
-          <a href="/rss.xml">RSS</a>
+          {site.social.map((s) => <a href={s.url} rel="me noopener noreferrer" target="_blank">{s.label}</a>)}
+          <a href="/sitemap.xml">sitemap</a>
         </nav>
       </div>
     </footer>
-    <script is:inline>
-      document.getElementById('theme-toggle').addEventListener('click', function () {
-        var root = document.documentElement;
-        var dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-        root.dataset.theme = dark ? 'light' : 'dark';
-        try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {}
-      });
-    </script>
   </body>
 </html>

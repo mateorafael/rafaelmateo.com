@@ -1,72 +1,93 @@
 # rafaelmateo.com
 
-Personal site of Rafael Mateo — a static [Astro](https://astro.build) site, migrated from Hashnode.
-No server, no database, no Hashnode CDN dependency: everything (including images) lives in this repo.
+Personal site of Rafael Mateo: a single-page portfolio with a cyber / terminal / pixel / Japanese look,
+built as a static [Astro](https://astro.build) site. No UI framework. The only runtime JS is one small
+bundled script plus two inline snippets (i18n and the pre-paint language check). The Matrix rain is a
+hand-rolled `<canvas>`.
 
-## Develop
+## Run / build / deploy
 
 ```bash
 npm install
 npm run dev       # http://localhost:4321
-npm run build     # outputs static files to dist/
+npm run build     # static output in dist/
 npm run preview   # serve dist/ locally
 ```
 
 Requires Node 20.3+.
 
-## Add a post
+**Deploy:** Vercel project `rafaelmateo-com` (settings pinned in `vercel.json`: Astro, `npm run build`, `dist/`,
+clean URLs, legacy Hashnode redirects).
+- Push to `main` → **production** (rafaelmateo.com).
+- Push any other branch → preview deployment. Use this to review changes first.
 
-1. Copy `src/content/posts/example-post.md` to `src/content/posts/<slug>.md`.
-   The file name becomes the URL: `https://rafaelmateo.com/<slug>` (or set `slug:` in the front matter).
-2. Edit the front matter:
+## Where things live
 
-   ```yaml
-   ---
-   title: "My post"
-   date: 2026-10-20
-   brief: "Short summary for cards, RSS and meta description."
-   cover: /images/posts/my-post/cover.webp   # optional
-   tags: [computer-science]                  # optional, creates /tag/<tag>
-   series: computer-science-and-tools        # optional: computer-science-and-tools | the-logical-bible
-   draft: false
-   ---
-   ```
-
-3. Put images in `public/images/posts/<slug>/` and reference them as `/images/posts/<slug>/file.webp`.
-4. Commit and push to `main`; Vercel rebuilds automatically.
-
-Files whose names start with `_`, and posts with `draft: true`, are not published.
-
-Static pages (e.g. an About page) go in `src/content/pages/<slug>.md` (see `example-page.md`) and render at `/<slug>`.
-Add them to `nav` in `src/data/site.ts` to show them in the header.
-
-## Site settings
-
-Title, description, author, social links, series and navigation live in `src/data/site.ts`.
-Styles are in `src/styles/global.css`.
-
-## What's generated
-
-| URL | Source |
+| What | File |
 | --- | --- |
-| `/` | latest posts + series |
-| `/<slug>` | posts and static pages (same paths Hashnode used) |
-| `/series/<slug>` | series pages (same paths as Hashnode) |
-| `/tag/<tag>` | tag pages |
-| `/archive` | all posts |
-| `/rss.xml` | RSS feed (same URL as Hashnode) |
-| `/sitemap.xml` | sitemap (same URL as Hashnode) |
-| `/robots.txt` | robots |
+| All UI copy, EN + ES | `src/i18n/dict.ts` |
+| Projects (cards in `~/projects`) | `src/data/projects.ts` |
+| Site settings, email, social links, SEO defaults | `src/data/site.ts` |
+| Home page sections | `src/components/home/*.astro` (assembled in `src/pages/index.astro`) |
+| Client behaviour (rain, decode, boot, keys, cards) | `src/scripts/home.ts` |
+| Styles | `src/styles/tokens.css` (colors/fonts), `home.css` (home), `global.css` (blog pages) |
+| Processed images | `public/img/` (cutout headshot AVIF/WebP/PNG, Mateo & Co. wordmark, DoctoresRD logo) |
+| OG image / favicons | `public/og-image.png`, `public/favicon.svg`, `favicon.ico`, `apple-touch-icon.png` |
 
-## Deploy (Vercel Hobby)
+## Edit translations
 
-Import the repo in Vercel; it detects Astro. Build command `npm run build`, output directory `dist`
-(also pinned in `vercel.json`, which adds clean URLs and redirects for Hashnode-only paths like `/newsletter`).
-Then add `rafaelmateo.com` and `www.rafaelmateo.com` as domains in Vercel and update DNS (replace the
-`hashnode.network` CNAME) when ready.
+Open `src/i18n/dict.ts`. `en` and `es` have the same shape, and TypeScript fails the build if a key is
+missing from `es`. Components render the English text at build time and tag the element with
+`data-i18n="section.key"`. The inline script in `index.astro` swaps the text with no reload, updates
+`<html lang>` and saves the choice in `localStorage` (`lang`). On a first visit the language follows the
+browser: `es*` → Spanish, anything else → English.
+
+- Text: `<span data-i18n="hero.tagline">{en('hero.tagline')}</span>`
+- Attributes: `data-i18n-attr="alt:a11y.headshotAlt;aria-label:a11y.close"`
+- Japanese decorative text (`jp` in the same file) is the same in both languages on purpose.
+
+## Add a project
+
+Add one object to the `projects` array in `src/data/projects.ts`:
+
+```ts
+{
+  id: 'my-app',                 // also used in the window title (~/projects/my-app)
+  kind: 'product',              // 'product' = click to reveal; 'company' = informational, never clickable
+  name: 'My App',
+  logo: { webp: '/img/my-app.webp', png: '/img/my-app.png', width: 800, height: 200,
+          alt: { en: 'My App logo', es: 'Logo de My App' } },
+  summary: { en: 'One-line teaser.', es: 'Frase corta.' },
+  description: { en: 'Long description…', es: 'Descripción larga…' },
+  tech: ['TypeScript', 'React'], // verified technologies only
+  githubUrl: 'https://github.com/mateorafael/my-app',
+  githubPrivate: false,
+  liveUrl: 'https://my-app.com/',
+  accent: '#00ff9c',
+}
+```
+
+Put a transparent logo (WebP + PNG fallback) in `public/img/`. The text is merged into the i18n dictionary
+automatically, so the language switch covers it too.
+
+## Writing (markdown posts)
+
+The old Hashnode blog had no posts, so the home page is now the portfolio. The markdown post system
+still works:
+
+- Posts: `src/content/posts/<slug>.md` (template: `example-post.md`, `draft: true`) → `/<slug>`
+- Pages: `src/content/pages/<slug>.md` → `/<slug>`
+- `/archive`, `/series/<slug>`, `/tag/<tag>`, `/rss.xml`, `/sitemap.xml` and `/robots.txt` are generated
+  as before. The footer links to the archive.
+
+## Keyboard & accessibility
+
+`1`–`4` jump to about / skills / projects / contact. `Esc` closes an open project card. Focus rings are
+visible on everything. With `prefers-reduced-motion`, the rain is drawn once as a static frame and the
+boot screen, glitch, decode and reveal animations are all off. The boot sequence plays once per session
+and any key or click skips it.
 
 ## Hashnode export
 
-`hashnode-export/` holds the raw data captured during the migration (publication settings, series,
-image URL mapping, original RSS/sitemap). At export time (2026-10-09) the publication had **0 published posts
-and 0 static pages**; only the publication settings, two series, author info and images were migrated.
+`hashnode-export/` keeps the raw data from the migration. The old author bio was removed from it on
+purpose.

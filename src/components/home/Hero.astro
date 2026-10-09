@@ -1,0 +1,59 @@
+---
+import { en } from '../../i18n';
+import { jp } from '../../i18n/dict';
+---
+<section class="hero" id="top" aria-labelledby="hero-name">
+  <span class="hero__watermark jp" aria-hidden="true">{jp.create}</span>
+  <span class="vtext jp" aria-hidden="true">{jp.create} · {jp.math} · {jp.ai} · {jp.bio}</span>
+
+  <div class="hero__grid">
+    <div class="win win--green hero__term">
+      <div class="win__bar">
+        <span class="win__title"><span class="win__dot" aria-hidden="true"></span>~/rafael — zsh</span>
+        <span class="win__jp jp" aria-hidden="true">{jp.create}</span>
+        <span class="win__ctrl" aria-hidden="true"><i></i><i></i><i></i></span>
+      </div>
+      <div class="win__body">
+        <p class="prompt"><span class="ps1">rafael@mateo:~$</span> <span data-i18n="hero.prompt">{en('hero.prompt')}</span></p>
+        <h1 class="hero__name" id="hero-name">
+          <span class="sr-only">Rafael Mateo</span>
+          <span class="decode" aria-hidden="true" data-final="RAFAEL">RAFAEL</span>
+          <span class="decode" aria-hidden="true" data-final="MATEO">MATEO</span>
+        </h1>
+        <p class="hero__tagline" data-i18n="hero.tagline">{en('hero.tagline')}</p>
+        <p class="hero__sub"><span class="gt" aria-hidden="true">&gt;</span> <span data-i18n="hero.sub">{en('hero.sub')}</span><span class="cursor" aria-hidden="true"></span></p>
+        <div class="hero__cta">
+          <a class="btn btn--primary" href="#projects"><span aria-hidden="true">[</span><span data-i18n="hero.ctaProjects">{en('hero.ctaProjects')}</span><span aria-hidden="true">]</span></a>
+          <a class="btn" href="#contact"><span aria-hidden="true">[</span><span data-i18n="hero.ctaContact">{en('hero.ctaContact')}</span><span aria-hidden="true">]</span></a>
+        </div>
+        <p class="hero__meta"><span class="ok" aria-hidden="true">●</span> <span data-i18n="hero.status">{en('hero.status')}</span> <span class="dim" aria-hidden="true">·</span> <span data-i18n="hero.location">{en('hero.location')}</span></p>
+      </div>
+    </div>
+
+    <figure class="portrait" id="portrait">
+      <div class="portrait__frame" aria-hidden="true">
+        <span class="portrait__label">~/rafael.webp</span>
+        <span class="portrait__jp jp">人工知能 · 数学</span>
+        <span class="portrait__corner tl"></span><span class="portrait__corner tr"></span>
+        <span class="portrait__corner bl"></span><span class="portrait__corner br"></span>
+      </div>
+      <picture>
+        <source type="image/avif" srcset="/img/rafael-560.avif 560w, /img/rafael-960.avif 960w" sizes="(max-width: 900px) 78vw, 460px" />
+        <source type="image/webp" srcset="/img/rafael-560.webp 560w, /img/rafael-960.webp 960w" sizes="(max-width: 900px) 78vw, 460px" />
+        <img
+          class="portrait__img"
+          src="/img/rafael-640.png"
+          width="960"
+          height="1364"
+          alt={en('a11y.headshotAlt')}
+          data-i18n-attr="alt:a11y.headshotAlt"
+          fetchpriority="high"
+          decoding="async"
+          onerror="this.closest('.portrait').classList.add('portrait--fallback')"
+        />
+      </picture>
+      <div class="portrait__fallback" aria-hidden="true"><span>R<br />M</span></div>
+      <div class="portrait__scan" aria-hidden="true"></div>
+    </figure>
+  </div>
+</section>

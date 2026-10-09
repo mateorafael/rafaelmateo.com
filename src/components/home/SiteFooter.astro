@@ -1,0 +1,17 @@
+---
+import { en } from '../../i18n';
+import { jp } from '../../i18n/dict';
+const year = new Date().getFullYear();
+---
+<footer class="foot">
+  <p class="foot__jp jp" aria-hidden="true">{jp.create} · {jp.math} · {jp.ai} · {jp.bio} · {jp.path}</p>
+  <p class="foot__copy">© <span id="year">{year}</span> <span data-i18n="footer.copy">{en('footer.copy')}</span></p>
+  <p class="foot__keys" data-i18n="footer.keys">{en('footer.keys')}</p>
+  <p class="foot__links">
+    <a href="/archive" data-i18n="footer.archive">{en('footer.archive')}</a>
+    <span aria-hidden="true">·</span>
+    <a href="/rss.xml">rss</a>
+    <span aria-hidden="true">·</span>
+    <a href="#top" data-i18n="footer.top">{en('footer.top')}</a>
+  </p>
+</footer>

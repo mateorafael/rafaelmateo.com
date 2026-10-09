@@ -1,0 +1,76 @@
+---
+/**
+ * Tiny pixel-art icons drawn from 12×12 ASCII grids ("#" = lit pixel, "+" = accent pixel).
+ * Rendered to crisp SVG rects at build time — no image requests.
+ */
+interface Props { name: 'math' | 'bio' | 'ai' | 'build'; size?: number }
+const { name, size = 48 } = Astro.props;
+const icons: Record<Props['name'], string[]> = {
+  // sigma + pi
+  math: [
+    '............',
+    '.#######....',
+    '.#.....#....',
+    '..#.........',
+    '...#........',
+    '....#..++++.',
+    '...#....+.+.',
+    '..#.....+.+.',
+    '.#.....##.+.',
+    '.#######..+.',
+    '............',
+    '............',
+  ],
+  // DNA double helix
+  bio: [
+    '.#........#.',
+    '..#......#..',
+    '...#++++#...',
+    '....#..#....',
+    '.....##.....',
+    '....#..#....',
+    '...#++++#...',
+    '..#......#..',
+    '.#........#.',
+    '..#......#..',
+    '...#++++#...',
+    '....#..#....',
+  ],
+  // chip / neural core
+  ai: [
+    '..#.#.#.#...',
+    '.#########..',
+    '##.......##.',
+    '.#.+...+.#..',
+    '##...+...##.',
+    '.#.+...+.#..',
+    '##...+...##.',
+    '.#.+...+.#..',
+    '##.......##.',
+    '.#########..',
+    '..#.#.#.#...',
+    '............',
+  ],
+  // window with a blinking cursor / building blocks
+  build: [
+    '############',
+    '#+.+.+.....#',
+    '############',
+    '#..........#',
+    '#.#........#',
+    '#..#.......#',
+    '#.#..####..#',
+    '#..........#',
+    '#.....##...#',
+    '#.....##...#',
+    '#..........#',
+    '############',
+  ],
+};
+const grid = icons[name];
+const rects: { x: number; y: number; accent: boolean }[] = [];
+grid.forEach((row, y) => [...row].forEach((c, x) => { if (c !== '.') rects.push({ x, y, accent: c === '+' }); }));
+---
+<svg class="pixicon" width={size} height={size} viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+  {rects.map((r) => <rect x={r.x} y={r.y} width="1" height="1" class={r.accent ? 'pa' : 'pp'} />)}
+</svg>

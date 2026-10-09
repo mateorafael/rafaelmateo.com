@@ -1,0 +1,32 @@
+---
+// Sticky WM-style status bar: workspaces 1–4 (left), language switch + clock (right).
+import { en } from '../../i18n';
+const ws = [
+  { n: 1, id: 'about', key: 'nav.about' },
+  { n: 2, id: 'skills', key: 'nav.skills' },
+  { n: 3, id: 'projects', key: 'nav.projects' },
+  { n: 4, id: 'contact', key: 'nav.contact' },
+];
+---
+<header class="bar" id="top-bar">
+  <a class="bar__brand" href="#top" aria-label="Rafael Mateo">
+    <span class="bar__logo" aria-hidden="true">R</span><span class="bar__host">rafael@mateo</span>
+  </a>
+  <nav class="bar__ws" data-i18n-attr="aria-label:a11y.workspaces" aria-label={en('a11y.workspaces')}>
+    {ws.map((w) => (
+      <a class="ws" href={`#${w.id}`} data-ws={w.id}>
+        <span class="ws__n">{w.n}</span>
+        <span class="ws__label glitch" data-i18n={w.key} data-i18n-attr={`data-text:${w.key}`} data-text={en(w.key)}>{en(w.key)}</span>
+      </a>
+    ))}
+  </nav>
+  <div class="bar__right">
+    <div class="lang" role="group" data-i18n-attr="aria-label:a11y.langSwitch" aria-label={en('a11y.langSwitch')}>
+      <button type="button" class="lang__btn" data-lang="en" aria-pressed="true" lang="en">EN</button>
+      <span class="lang__sep" aria-hidden="true">|</span>
+      <button type="button" class="lang__btn" data-lang="es" aria-pressed="false" lang="es">ES</button>
+    </div>
+    <span class="bar__jp jp" aria-hidden="true">創</span>
+    <time class="bar__clock" id="clock" aria-hidden="true">--:--</time>
+  </div>
+</header>

@@ -1,0 +1,63 @@
+---
+import Window from './Window.astro';
+import SectionHead from './SectionHead.astro';
+import PixelIcon from './PixelIcon.astro';
+import { en } from '../../i18n';
+import { jp } from '../../i18n/dict';
+// Newest first. Copy lives in the dictionary under timeline.<id>.
+const timeline = ['spacexai', 'jabil', 'cchmc', 'ms'];
+const interests = [
+  { id: 'math', jp: jp.math },
+  { id: 'bio', jp: jp.bio },
+  { id: 'ai', jp: jp.ai },
+  { id: 'build', jp: jp.create },
+] as const;
+---
+<section class="section" id="about" aria-labelledby="about-title" data-section>
+  <SectionHead n={1} id="about" titleKey="about.title" jp={jp.about} />
+  <div class="tiles tiles--about">
+    <Window title="~/about" jp={jp.about} class="t-bio reveal">
+      <p class="prompt"><span class="ps1">$</span> <span data-i18n="about.cmd">{en('about.cmd')}</span></p>
+      <p class="lead" data-i18n="about.p1">{en('about.p1')}</p>
+      <h3 class="mini"><span aria-hidden="true">## </span><span data-i18n="about.tickTitle">{en('about.tickTitle')}</span></h3>
+      <p data-i18n="about.p2">{en('about.p2')}</p>
+      <p data-i18n="about.p3">{en('about.p3')}</p>
+    </Window>
+
+    <Window title="~/about/experience" jp="道" class="t-timeline reveal">
+      <p class="prompt"><span class="ps1">$</span> <span data-i18n="about.timelineCmd">{en('about.timelineCmd')}</span></p>
+      <h3 class="sr-only" data-i18n="about.timelineTitle">{en('about.timelineTitle')}</h3>
+      <ol class="timeline">
+        {timeline.map((id, i) => (
+          <li class="tl">
+            <span class="tl__node" aria-hidden="true">{i === 0 ? '◆' : '◇'}</span>
+            <div class="tl__body">
+              <p class="tl__head"><span class="tl__org" data-i18n={`timeline.${id}.org`}>{en(`timeline.${id}.org`)}</span> <span class="tl__sep" aria-hidden="true">—</span> <span class="tl__role" data-i18n={`timeline.${id}.role`}>{en(`timeline.${id}.role`)}</span>{i === 0 && <span class="tl__head-tag" aria-hidden="true">HEAD</span>}</p>
+              <p class="tl__desc" data-i18n={`timeline.${id}.desc`}>{en(`timeline.${id}.desc`)}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </Window>
+
+    <Window title="~/about/education" jp="知" class="t-edu reveal">
+      <p class="prompt"><span class="ps1">$</span> <span data-i18n="about.educationCmd">{en('about.educationCmd')}</span></p>
+      <h3 class="sr-only" data-i18n="about.educationTitle">{en('about.educationTitle')}</h3>
+      <p class="edu"><span class="edu__ico" aria-hidden="true">∑</span><span data-i18n="about.education">{en('about.education')}</span></p>
+    </Window>
+
+    <Window title="~/about/interests" jp={jp.create} class="t-interests reveal">
+      <p class="prompt"><span class="ps1">$</span> <span data-i18n="about.interestsCmd">{en('about.interestsCmd')}</span></p>
+      <h3 class="sr-only" data-i18n="about.interestsTitle">{en('about.interestsTitle')}</h3>
+      <ul class="interests">
+        {interests.map((it) => (
+          <li class={`interest interest--${it.id}`}>
+            <PixelIcon name={it.id} size={40} />
+            <span class="interest__jp jp" aria-hidden="true">{it.jp}</span>
+            <span class="interest__label" data-i18n={`interests.${it.id}`}>{en(`interests.${it.id}`)}</span>
+          </li>
+        ))}
+      </ul>
+    </Window>
+  </div>
+</section>

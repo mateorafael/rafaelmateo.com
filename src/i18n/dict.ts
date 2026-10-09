@@ -1,0 +1,366 @@
+/**
+ * Single source of truth for every piece of UI copy on the home page.
+ *
+ * - `en` and `es` must have the same shape (TypeScript enforces it via `Dict`).
+ * - Components render the English string at build time and tag the element with
+ *   `data-i18n="dot.path"`; the client script swaps text instantly on language change.
+ * - Japanese decorative text is NOT here on purpose: it is identical in both languages
+ *   and lives in `jp` below.
+ * - Project copy (names, summaries, descriptions) lives in `src/data/projects.ts` and is
+ *   merged into this dictionary under `projects.items.<id>` by `getDict()`.
+ */
+
+/** Decorative Japanese text — same in both languages, never main content. */
+export const jp = {
+  create: '創造',
+  math: '数学',
+  ai: '人工知能',
+  bio: '生物学',
+  projects: 'プロジェクト',
+  skills: 'スキル',
+  contact: '連絡',
+  about: '私について',
+  path: '道',
+  know: '知',
+} as const;
+
+const en = {
+  meta: {
+    title: 'Rafael Mateo — Engineer · Analyst · Builder',
+    description:
+      'Rafael Mateo — engineer, analyst and builder. I turn math, data and AI into things that work. Creator of DoctoresRD.',
+  },
+  a11y: {
+    skip: 'Skip to main content',
+    langSwitch: 'Language',
+    workspaces: 'Sections',
+    close: 'Close',
+    headshotAlt: 'Rafael Mateo in a navy pinstripe suit',
+    bootSkip: 'press any key to skip',
+  },
+  nav: { about: 'about', skills: 'skills', projects: 'projects', contact: 'contact' },
+  boot: {
+    l1: '> initializing rafael.os …',
+    l2: '> loading modules: math · data · ai · 創造',
+    l3: '> mounting ~/projects',
+    l4: '> ready.',
+  },
+  hero: {
+    prompt: 'whoami',
+    tagline: 'Engineer. Analyst. Builder.',
+    sub: 'I turn math, data and AI into things that work.',
+    ctaProjects: 'View projects',
+    ctaContact: 'Get in touch',
+    status: 'status: building',
+    location: 'based in the United States',
+  },
+  hints: {
+    keys: 'keys',
+    about: 'about',
+    skills: 'skills',
+    projects: 'projects',
+    contact: 'contact',
+    lang: 'EN/ES top-right',
+  },
+  about: {
+    title: 'about',
+    cmd: 'cat about.md',
+    p1: "Hi, I'm Rafael. I live where math, data and software overlap — I like taking a messy problem, finding the structure hiding inside it, and turning that into something that actually works.",
+    p2: "Creating things genuinely makes me happy. Building something from nothing and watching it run for the first time is still my favorite feeling in the world — it never gets old.",
+    p3: "These days that means working with data and AI by day, and building my own products the rest of the time.",
+    timelineTitle: 'experience',
+    timelineCmd: 'git log --career',
+    educationTitle: 'education',
+    educationCmd: 'cat education.txt',
+    education:
+      'Studied Applied Mathematics (minor in Computer Science) at CUNY Queens College — the foundation of how I think about problems.',
+    interestsTitle: 'interests',
+    interestsCmd: 'ls ~/interests',
+    tickTitle: 'what makes me tick',
+  },
+  timeline: {
+    spacexai: {
+      org: 'SpaceXAI',
+      role: 'AI Data Analyst',
+      desc: 'I work with data and evaluation to help improve and train advanced AI models.',
+    },
+    jabil: {
+      org: 'Jabil',
+      role: 'Test Engineering',
+      desc: 'Test engineering in a manufacturing environment — making sure things work the way they should.',
+    },
+    cchmc: {
+      org: "Cincinnati Children's Hospital",
+      role: 'IS Analyst II',
+      desc: 'Information systems analysis in healthcare, supporting the clinical and operational systems care teams rely on.',
+    },
+    ms: {
+      org: 'Morgan Stanley',
+      role: 'Analyst',
+      desc: 'Analyst work in financial services, where accuracy and clear thinking are part of the job.',
+    },
+  },
+  interests: {
+    math: 'Mathematics',
+    bio: 'Biological sciences',
+    ai: 'Artificial intelligence',
+    build: 'Building software & products',
+  },
+  skills: {
+    title: 'skills',
+    cmd: 'pkg list --installed',
+    footer: 'packages installed · always learning more',
+    groups: {
+      ai: {
+        name: 'AI & Machine Learning',
+        items: [
+          'LLMs & prompt engineering',
+          'AI data evaluation & annotation',
+          'Model evaluation',
+          'RAG & AI-assisted workflows',
+          'AI agents & automation',
+          'Data labeling & quality assurance',
+          'Machine learning fundamentals',
+          'Generative AI tooling',
+        ],
+      },
+      data: {
+        name: 'Data & Analytics',
+        items: [
+          'Data analysis',
+          'SQL',
+          'Python',
+          'Statistics & applied mathematics',
+          'Data visualization',
+          'Reporting & dashboards',
+          'ETL / data pipelines',
+        ],
+      },
+      swe: {
+        name: 'Software Engineering',
+        items: [
+          'Full-stack web development',
+          'TypeScript / JavaScript',
+          'APIs & backend',
+          'Databases',
+          'Cloud & deployment',
+          'Git / GitHub',
+          'Testing & test engineering',
+        ],
+      },
+      systems: {
+        name: 'Systems & Enterprise',
+        items: [
+          'Information systems analysis',
+          'Healthcare IT environments',
+          'Requirements gathering & process improvement',
+          'Technical documentation',
+        ],
+      },
+      lang: {
+        name: 'Languages',
+        items: ['English', 'Spanish', 'bilingual · EN ⇄ ES'],
+      },
+    },
+  },
+  projects: {
+    title: 'projects',
+    cmd: 'ls -la ~/projects',
+    companyLabel: '[ company · not a link ]',
+    open: '[ click to open ]',
+    close: '[ esc ] close',
+    techLabel: 'stack',
+    github: 'GitHub repo',
+    githubPrivate: 'private repo',
+    live: 'Check it out',
+    more: 'more coming soon — always building something.',
+  },
+  contact: {
+    title: 'contact',
+    intro: "Got an idea, a role or just want to talk math, data or AI? My inbox is open.",
+    email: 'email',
+    hello: 'Say hello',
+    response: '# I read everything that lands here.',
+  },
+  footer: {
+    copy: 'Rafael Mateo · Built with ❤ and 創造 · Mateo & Co., S.R.L.',
+    keys: 'keys: [1] about [2] skills [3] projects [4] contact · [esc] close',
+    archive: 'writing archive',
+    top: 'back to top',
+  },
+};
+
+export type Dict = typeof en;
+
+/** Recursively widen string literal types so `es` must match `en`'s shape. */
+type Shape<T> = T extends string ? string : T extends readonly (infer U)[] ? Shape<U>[] : { [K in keyof T]: Shape<T[K]> };
+
+const es: Shape<Dict> = {
+  meta: {
+    title: 'Rafael Mateo — Ingeniero · Analista · Creador',
+    description:
+      'Rafael Mateo — ingeniero, analista y creador. Convierto matemáticas, datos e IA en cosas que funcionan. Creador de DoctoresRD.',
+  },
+  a11y: {
+    skip: 'Saltar al contenido',
+    langSwitch: 'Idioma',
+    workspaces: 'Secciones',
+    close: 'Cerrar',
+    headshotAlt: 'Rafael Mateo con traje azul marino a rayas',
+    bootSkip: 'pulsa cualquier tecla para saltar',
+  },
+  nav: { about: 'sobre mí', skills: 'habilidades', projects: 'proyectos', contact: 'contacto' },
+  boot: {
+    l1: '> iniciando rafael.os …',
+    l2: '> cargando módulos: mate · datos · ia · 創造',
+    l3: '> montando ~/proyectos',
+    l4: '> listo.',
+  },
+  hero: {
+    prompt: 'whoami',
+    tagline: 'Ingeniero. Analista. Creador.',
+    sub: 'Convierto matemáticas, datos e IA en cosas que funcionan.',
+    ctaProjects: 'Ver proyectos',
+    ctaContact: 'Hablemos',
+    status: 'estado: construyendo',
+    location: 'desde Estados Unidos',
+  },
+  hints: {
+    keys: 'teclas',
+    about: 'sobre mí',
+    skills: 'habilidades',
+    projects: 'proyectos',
+    contact: 'contacto',
+    lang: 'EN/ES arriba a la derecha',
+  },
+  about: {
+    title: 'sobre mí',
+    cmd: 'cat sobre-mi.md',
+    p1: 'Hola, soy Rafael. Me muevo justo donde se cruzan las matemáticas, los datos y el software: me encanta agarrar un problema enredado, encontrarle la estructura que tiene escondida y convertir eso en algo que de verdad funcione.',
+    p2: 'Crear cosas me hace genuinamente feliz. Construir algo desde cero y verlo funcionar por primera vez sigue siendo mi sensación favorita en el mundo; nunca pasa de moda.',
+    p3: 'Hoy en día eso significa trabajar con datos e IA de día, y el resto del tiempo construir mis propios productos.',
+    timelineTitle: 'experiencia',
+    timelineCmd: 'git log --carrera',
+    educationTitle: 'formación',
+    educationCmd: 'cat formacion.txt',
+    education:
+      'Estudié Matemáticas Aplicadas (con minor en Ciencias de la Computación) en CUNY Queens College: la base de cómo pienso los problemas.',
+    interestsTitle: 'intereses',
+    interestsCmd: 'ls ~/intereses',
+    tickTitle: 'lo que me mueve',
+  },
+  timeline: {
+    spacexai: {
+      org: 'SpaceXAI',
+      role: 'Analista de Datos de IA',
+      desc: 'Trabajo con datos y evaluación para ayudar a mejorar y entrenar modelos avanzados de IA.',
+    },
+    jabil: {
+      org: 'Jabil',
+      role: 'Ingeniería de Pruebas',
+      desc: 'Ingeniería de pruebas en un entorno de manufactura: asegurarme de que todo funcione como debe.',
+    },
+    cchmc: {
+      org: "Cincinnati Children's Hospital",
+      role: 'Analista de Sistemas de Información II',
+      desc: 'Análisis de sistemas de información en salud, dando soporte a los sistemas clínicos y operativos de los que dependen los equipos de atención.',
+    },
+    ms: {
+      org: 'Morgan Stanley',
+      role: 'Analista',
+      desc: 'Trabajo de analista en servicios financieros, donde la precisión y la claridad son parte del día a día.',
+    },
+  },
+  interests: {
+    math: 'Matemáticas',
+    bio: 'Ciencias biológicas',
+    ai: 'Inteligencia artificial',
+    build: 'Crear software y productos',
+  },
+  skills: {
+    title: 'habilidades',
+    cmd: 'pkg list --installed',
+    footer: 'paquetes instalados · siempre aprendiendo más',
+    groups: {
+      ai: {
+        name: 'IA y Machine Learning',
+        items: [
+          'LLMs e ingeniería de prompts',
+          'Evaluación y anotación de datos de IA',
+          'Evaluación de modelos',
+          'RAG y flujos asistidos por IA',
+          'Agentes de IA y automatización',
+          'Etiquetado de datos y control de calidad',
+          'Fundamentos de machine learning',
+          'Herramientas de IA generativa',
+        ],
+      },
+      data: {
+        name: 'Datos y Analítica',
+        items: [
+          'Análisis de datos',
+          'SQL',
+          'Python',
+          'Estadística y matemáticas aplicadas',
+          'Visualización de datos',
+          'Reportes y dashboards',
+          'ETL / pipelines de datos',
+        ],
+      },
+      swe: {
+        name: 'Ingeniería de Software',
+        items: [
+          'Desarrollo web full-stack',
+          'TypeScript / JavaScript',
+          'APIs y backend',
+          'Bases de datos',
+          'Nube y despliegue',
+          'Git / GitHub',
+          'Pruebas e ingeniería de pruebas',
+        ],
+      },
+      systems: {
+        name: 'Sistemas y Empresa',
+        items: [
+          'Análisis de sistemas de información',
+          'Entornos de TI en salud',
+          'Levantamiento de requisitos y mejora de procesos',
+          'Documentación técnica',
+        ],
+      },
+      lang: {
+        name: 'Idiomas',
+        items: ['Inglés', 'Español', 'bilingüe · EN ⇄ ES'],
+      },
+    },
+  },
+  projects: {
+    title: 'proyectos',
+    cmd: 'ls -la ~/proyectos',
+    companyLabel: '[ empresa · no es un enlace ]',
+    open: '[ clic para abrir ]',
+    close: '[ esc ] cerrar',
+    techLabel: 'stack',
+    github: 'Repo en GitHub',
+    githubPrivate: 'repo privado',
+    live: 'Míralo',
+    more: 'pronto habrá más; siempre estoy construyendo algo.',
+  },
+  contact: {
+    title: 'contacto',
+    intro: '¿Tienes una idea, una oportunidad o simplemente quieres hablar de matemáticas, datos o IA? Escríbeme.',
+    email: 'correo',
+    hello: 'Escríbeme',
+    response: '# Leo todo lo que llega aquí.',
+  },
+  footer: {
+    copy: 'Rafael Mateo · Hecho con ❤ y 創造 · Mateo & Co., S.R.L.',
+    keys: 'teclas: [1] sobre mí [2] habilidades [3] proyectos [4] contacto · [esc] cerrar',
+    archive: 'archivo de escritos',
+    top: 'volver arriba',
+  },
+};
+
+export const dict = { en, es } as const;
+export type Lang = keyof typeof dict;
+export const langs: Lang[] = ['en', 'es'];
