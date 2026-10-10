@@ -65,7 +65,7 @@ const jsonLd = {
       mainEntity: { '@id': `${ORIGIN}/#person` },
       about: { '@id': `${ORIGIN}/#person` },
       primaryImageOfPage: { '@id': `${ORIGIN}/#photo` },
-      dateModified: new Date().toISOString().slice(0, 10),
+      dateModified: new Date().toISOString().replace(/\.\d{3}Z$/, '+00:00'),
     },
     {
       '@type': 'Person',
