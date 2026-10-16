@@ -38,11 +38,11 @@ const altLocale = lang === 'es' ? 'en_US' : 'es_DO';
 
 // Structured data: one @graph tying the site, this profile page, the person, the company and
 // DoctoresRD together. Education is stated in the description on purpose (not alumniOf, which
-// implies a degree).
+// implies a degree). It only says where he studied: no major, minor or degree.
 const personDescription =
   lang === 'es'
-    ? 'Ingeniero de IA y full-stack dominico-americano, con base en matemáticas. Fundador de Mateo & Co., S.R.L. (sitios web, aplicaciones web e integraciones de IA para clientes) y creador de DoctoresRD. Estudió Matemáticas Aplicadas (con minor en Ciencias de la Computación) en City University of New York (CUNY) Queens College.'
-    : 'Dominican-American AI and full-stack engineer with a background in math. Founder of Mateo & Co., S.R.L. (websites, web apps and AI integrations for clients) and creator of DoctoresRD. Studied Applied Mathematics (minor in Computer Science) at the City University of New York (CUNY) Queens College.';
+    ? 'Ingeniero de IA y full-stack dominico-americano, con base en matemáticas. Fundador de Mateo & Co., S.R.L. (sitios web, aplicaciones web e integraciones de IA para clientes) y creador de DoctoresRD. Estudió en la City University of New York.'
+    : 'Dominican-American AI and full-stack engineer with a background in math. Founder of Mateo & Co., S.R.L. (websites, web apps and AI integrations for clients) and creator of DoctoresRD. Studied at the City University of New York.';
 const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -80,7 +80,7 @@ const jsonLd = {
       worksFor: { '@id': `${ORIGIN}/#mateo-co` },
       knowsAbout: [
         'Artificial intelligence', 'Machine learning', 'Large language models', 'Full-stack web development',
-        'TypeScript', 'React', 'Node.js', 'Rust', 'PostgreSQL', 'Mathematics', 'Applied mathematics',
+        'TypeScript', 'React', 'Node.js', 'Rust', 'PostgreSQL', 'Mathematics',
         'Linear algebra', 'Probability and statistics', 'Optimization', 'Data analysis', 'Healthcare IT',
       ],
       knowsLanguage: ['en', 'es'],

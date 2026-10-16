@@ -139,7 +139,7 @@ Goal: searching "Rafael Mateo" should surface this site. What's in place:
 - Canonical + `hreflang` en / es / x-default on both pages; same alternates in the sitemap.
 - JSON-LD `@graph` in `HomePage.astro`: `WebSite`, `ProfilePage` → `Person` (jobTitle, worksFor,
   knowsAbout, sameAs X + GitHub, photo), `Organization` (Mateo & Co., S.R.L.), `SoftwareApplication`
-  (DoctoresRD; Meta Analyze Papers as `ResearchApplication`) and `VideoGame` (HeartCORE, `creativeWorkStatus: 'In development'`, no url). Education is only mentioned in the description (no `alumniOf`). No email on purpose.
+  (DoctoresRD; Meta Analyze Papers as `ResearchApplication`) and `VideoGame` (HeartCORE, `creativeWorkStatus: 'In development'`, no url). Education is only mentioned in the description as "Studied at the City University of New York." (no major, minor or degree, no `alumniOf`). No email on purpose.
 - Open Graph `profile` + Twitter card (`@rafaelmateo`), absolute 1200×630 image.
 - Photo files and alt text carry the name (`rafael-mateo-*`).
 - **IndexNow:** key file `public/ec14ddd109a7c4f31cf8dc7ac4cc2de6.txt`. After a production deploy run
