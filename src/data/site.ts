@@ -12,7 +12,7 @@ export const site = {
   author: {
     name: 'Rafael Mateo',
     avatar: '/img/rafael-mateo-400.webp',
-    bio: 'Founder of Mateo & Co., S.R.L. Engineer, analyst and builder. Studied at the City University of New York.',
+    bio: 'Founder of Mateo & Co., S.R.L. Engineer, analyst and builder. Studied at the City University of New York (CUNY).',
     twitterHandle: '@rafaelmateo',
   },
   // No public email on purpose. Contact is WhatsApp (link in src/i18n/dict.ts, contact.whatsappHref,

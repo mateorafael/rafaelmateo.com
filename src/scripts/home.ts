@@ -13,7 +13,7 @@ import { initSfx, type Sfx } from './sfx';
 import { initRabbit } from './rabbit';
 
 declare global {
-  interface Window { __setLang?: (lang: string, push?: boolean) => void; __i18n?: any }
+  interface Window { __setLang?: (lang: string, push?: boolean, save?: boolean) => void; __i18n?: any }
 }
 
 const root = document.documentElement;
@@ -384,7 +384,7 @@ function initLang() {
     b.addEventListener('click', (e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
       e.preventDefault();
-      window.__setLang?.(b.dataset.lang || 'en');
+      window.__setLang?.(b.dataset.lang || 'en', true, true);
     }),
   );
   // Back/forward between / and /es/ re-applies the language of the URL.

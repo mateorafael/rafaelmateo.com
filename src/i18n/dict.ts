@@ -83,7 +83,7 @@ const en = {
     educationTitle: 'education',
     educationCmd: 'cat education.txt',
     education:
-      'Studied at the City University of New York.',
+      'I studied at the City University of New York (CUNY). There I shaped the way I think and analyze situations. I trained in areas ranging from literature and the arts to mathematics and computing.',
     interestsTitle: 'interests',
     interestsCmd: 'ls ~/interests',
     tickTitle: 'what makes me tick',
@@ -287,7 +287,7 @@ const es: Shape<Dict> = {
     educationTitle: 'formación',
     educationCmd: 'cat formacion.txt',
     education:
-      'Estudié en la City University of New York.',
+      'Estudié en la City University of New York (CUNY). Allí forjé la forma en la que pienso y analizo situaciones. Me formé en áreas desde literatura y artes hasta matemáticas y computación.',
     interestsTitle: 'intereses',
     interestsCmd: 'ls ~/intereses',
     tickTitle: 'lo que me mueve',

@@ -124,6 +124,15 @@ short pause. It only animates while the footer is on screen; with reduced motion
 (mouse) or tap it: it dashes off with the `hop` sound (only when sound is on) and
 "follow the white rabbit." / "sigue al conejo blanco." (`footer.rabbit`) shows briefly. The lane is `aria-hidden`.
 
+## Language detection
+
+`/` is English and `/es/` Spanish, both fully static (crawlers see both, with hreflang; no server redirects). An inline
+script in `<head>` runs before first paint: on `/` only, it picks Spanish when the explicit choice saved under
+`localStorage.langChoice` is `es`, or, with no saved choice, when the first recognised entry of `navigator.languages`
+is Spanish; everything else stays on `/`. `/es/` always shows Spanish. Only a click on the EN/ES toggle saves
+`langChoice`; auto-detection, back/forward and reloads never do. The old `lang` key (which was written on every
+language apply, so stale test values stuck) is deleted and ignored.
+
 ## Pages
 
 The site is a single page in two languages. The build outputs only `index.html`, `es/index.html`,
@@ -139,7 +148,7 @@ Goal: searching "Rafael Mateo" should surface this site. What's in place:
 - Canonical + `hreflang` en / es / x-default on both pages; same alternates in the sitemap.
 - JSON-LD `@graph` in `HomePage.astro`: `WebSite`, `ProfilePage` → `Person` (jobTitle, worksFor,
   knowsAbout, sameAs X + GitHub, photo), `Organization` (Mateo & Co., S.R.L.), `SoftwareApplication`
-  (DoctoresRD; Meta Analyze Papers as `ResearchApplication`) and `VideoGame` (HeartCORE, `creativeWorkStatus: 'In development'`, no url). Education is only mentioned in the description as "Studied at the City University of New York." (no major, minor or degree, no `alumniOf`). No email on purpose.
+  (DoctoresRD; Meta Analyze Papers as `ResearchApplication`) and `VideoGame` (HeartCORE, `creativeWorkStatus: 'In development'`, no url). Education is only mentioned as studying at the City University of New York (CUNY), plus a line about how it shaped his thinking (no major, minor or degree, no `alumniOf`). No email on purpose.
 - Open Graph `profile` + Twitter card (`@rafaelmateo`), absolute 1200×630 image.
 - Photo files and alt text carry the name (`rafael-mateo-*`).
 - **IndexNow:** key file `public/ec14ddd109a7c4f31cf8dc7ac4cc2de6.txt`. After a production deploy run

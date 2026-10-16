@@ -41,8 +41,8 @@ const altLocale = lang === 'es' ? 'en_US' : 'es_DO';
 // implies a degree). It only says where he studied: no major, minor or degree.
 const personDescription =
   lang === 'es'
-    ? 'Ingeniero de IA y full-stack dominico-americano, con base en matemáticas. Fundador de Mateo & Co., S.R.L. (sitios web, aplicaciones web e integraciones de IA para clientes) y creador de DoctoresRD. Estudió en la City University of New York.'
-    : 'Dominican-American AI and full-stack engineer with a background in math. Founder of Mateo & Co., S.R.L. (websites, web apps and AI integrations for clients) and creator of DoctoresRD. Studied at the City University of New York.';
+    ? 'Ingeniero de IA y full-stack dominico-americano, con base en matemáticas. Fundador de Mateo & Co., S.R.L. (sitios web, aplicaciones web e integraciones de IA para clientes) y creador de DoctoresRD. Estudió en la City University of New York (CUNY).'
+    : 'Dominican-American AI and full-stack engineer with a background in math. Founder of Mateo & Co., S.R.L. (websites, web apps and AI integrations for clients) and creator of DoctoresRD. Studied at the City University of New York (CUNY).';
 const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -168,15 +168,30 @@ const i18n = JSON.stringify({ en: getDict('en'), es: getDict('es') });
     <link rel="preload" as="image" type="image/avif" imagesrcset="/img/rafael-mateo-400.avif 400w, /img/rafael-mateo-722.avif 722w" imagesizes="(max-width: 900px) 80vw, 361px" fetchpriority="high" />
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     <script is:inline>
-      // Runs before first paint. The URL decides the language (/ = en, /es/ = es). The only
-      // exception is a returning visitor who explicitly chose the other language, or a first
-      // visit to / from a Spanish browser: then we switch on the client (never a server redirect).
+      // Runs before first paint. The URL decides the language (/ = en, /es/ = es). Only on /
+      // the language can switch (client-side, never a server redirect, so crawlers see both
+      // static pages): to the visitor's explicit toggle choice ('langChoice'), else to Spanish
+      // when their first preferred browser language is Spanish. The old 'lang' key (saved on
+      // every load/back-forward, so it went stale) is deleted and ignored.
       (function () {
         var d = document.documentElement, page = d.getAttribute('data-page-lang'), lang = page;
         try {
-          var saved = localStorage.getItem('lang');
-          if (saved === 'en' || saved === 'es') lang = saved;
-          else if (page === 'en' && (navigator.language || '').toLowerCase().indexOf('es') === 0) lang = 'es';
+          localStorage.removeItem('lang');
+        } catch (e) {}
+        try {
+          if (page === 'en') {
+            var saved = null;
+            try { saved = localStorage.getItem('langChoice'); } catch (e) {}
+            if (saved === 'en' || saved === 'es') lang = saved;
+            else {
+              var prefs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || '']);
+              for (var i = 0; i < prefs.length; i++) {
+                var p = String(prefs[i] || '').toLowerCase();
+                if (p.indexOf('es') === 0) { lang = 'es'; break; }
+                if (p.indexOf('en') === 0) break; // first recognised preference wins
+              }
+            }
+          }
         } catch (e) {}
         d.lang = lang; d.dataset.lang = lang;
         // The gate is an overlay; without JS this class never lands and the site shows directly.
@@ -243,9 +258,9 @@ const i18n = JSON.stringify({ en: getDict('en'), es: getDict('es') });
         // (pushState) so it can be shared/bookmarked; a fresh load of either URL is fully
         // server-rendered in that language.
         var path = function (lang) { return (lang === 'es' ? '/es/' : '/') + location.hash; };
-        window.__setLang = function (lang, push) {
+        window.__setLang = function (lang, push, save) {
           apply(lang);
-          try { localStorage.setItem('lang', lang); } catch (e) {}
+          if (save) { try { localStorage.setItem('langChoice', lang); } catch (e) {} } // only an explicit toggle click
           var target = path(lang);
           if (push !== false && location.pathname + location.hash !== target) history.pushState({ lang: lang }, '', target);
           document.dispatchEvent(new CustomEvent('langchange', { detail: lang }));
