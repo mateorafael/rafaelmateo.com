@@ -159,6 +159,38 @@ export const projects: Project[] = [
     onAccent2: '#1f3a2d',
   },
   {
+    id: 'cajitard',
+    kind: 'product',
+    name: 'CajitaRD',
+    image: {
+      avif: [['/img/cajitard-560.avif', 560], ['/img/cajitard-1168.avif', 1168]],
+      webp: [['/img/cajitard-560.webp', 560], ['/img/cajitard-1168.webp', 1168]],
+      jpg: '/img/cajitard-800.jpg',
+      width: 1168,
+      height: 784,
+      focus: '50% 50%',
+      alt: {
+        en: 'CajitaRD: the app icon, a smiling orange cash box, next to a tablet showing a sale with coffee, an empanada and a soda',
+        es: 'CajitaRD: el ícono de la app, una cajita naranja sonriente, al lado de una tablet con una venta de café, empanada y refresco',
+      },
+    },
+    summary: {
+      en: 'A free Android point of sale for small Dominican businesses.',
+      es: 'Un punto de venta gratis para Android, hecho para los negocitos dominicanos.',
+    },
+    description: {
+      en: 'CajitaRD is a free Android POS for colmados, cafeterías, food stands and small shops. Tablet-first, it also works on phones, and it works offline. Products are photos you tap, ITBIS is calculated automatically, and it prints receipts over Bluetooth. It also has reports, cash closing (cuadre de caja), backups and e-CF electronic invoicing (in testing).',
+      es: 'CajitaRD es un punto de venta gratis para Android, para colmados, cafeterías, puestos de comida y tienditas. Está pensado para tablet, también funciona en el celular y trabaja sin internet. Los productos son fotos que tocas, el ITBIS se calcula solo y los recibos salen por una impresora Bluetooth. También trae reportes, cuadre de caja, respaldos y facturación electrónica e-CF (en pruebas).',
+    },
+    // No public repo; live site only.
+    tech: ['Android'],
+    liveUrl: 'https://cajitard.grok.me/',
+    accent: '#0F6E66',
+    accent2: '#F2A33A',
+    onAccent: '#ffffff',
+    onAccent2: '#1d1206',
+  },
+  {
     id: 'heartcore',
     kind: 'product',
     name: 'HeartCORE',
