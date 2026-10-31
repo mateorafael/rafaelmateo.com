@@ -168,7 +168,7 @@ export const projects: Project[] = [
       jpg: '/img/cajitard-800.jpg',
       width: 1168,
       height: 784,
-      focus: '50% 50%',
+      focus: '0% 50%', // mobile crops the sides; anchor left so the icon stays whole
       alt: {
         en: 'CajitaRD: the app icon, a smiling orange cash box, next to a tablet showing a sale with coffee, an empanada and a soda',
         es: 'CajitaRD: el ícono de la app, una cajita naranja sonriente, al lado de una tablet con una venta de café, empanada y refresco',
