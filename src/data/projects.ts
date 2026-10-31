@@ -179,11 +179,11 @@ export const projects: Project[] = [
       es: 'Un punto de venta gratis para Android, hecho para los negocitos dominicanos.',
     },
     description: {
-      en: 'CajitaRD is a free Android POS for colmados, cafeterías, food stands and small shops. Tablet-first, it also works on phones, and it works offline. Products are photos you tap, ITBIS is calculated automatically, and it prints receipts over Bluetooth. It also has reports, cash closing (cuadre de caja), backups and e-CF electronic invoicing (in testing).',
-      es: 'CajitaRD es un punto de venta gratis para Android, para colmados, cafeterías, puestos de comida y tienditas. Está pensado para tablet, también funciona en el celular y trabaja sin internet. Los productos son fotos que tocas, el ITBIS se calcula solo y los recibos salen por una impresora Bluetooth. También trae reportes, cuadre de caja, respaldos y facturación electrónica e-CF (en pruebas).',
+      en: 'CajitaRD is a free Android POS for colmados, cafeterías, food stands and small shops. Tablet-first, it also works on phones, and it works offline. Products are photos you tap, ITBIS is calculated automatically, and it prints receipts over Bluetooth. It also has reports with PDF and Excel export, cash closing (cuadre de caja), backups and e-CF electronic invoicing (in testing). Built natively in Kotlin and Jetpack Compose, with everything stored on the device in SQLite, a Cloudflare Workers relay with Durable Objects, and updates verified by signature and SHA-256 before installing.',
+      es: 'CajitaRD es un punto de venta gratis para Android, para colmados, cafeterías, puestos de comida y tienditas. Está pensado para tablet, también funciona en el celular y trabaja sin internet. Los productos son fotos que tocas, el ITBIS se calcula solo y los recibos salen por una impresora Bluetooth. También trae reportes que puedes sacar en PDF y Excel, cuadre de caja, respaldos y facturación electrónica e-CF (en pruebas). Está hecho nativo en Kotlin y Jetpack Compose, guarda todo en el equipo con SQLite, usa un relay en Cloudflare Workers con Durable Objects, y las actualizaciones se verifican por firma y SHA-256 antes de instalarse.',
     },
-    // No public repo; live site only.
-    tech: ['Android'],
+    // Stack verified from the app (Gradle, data/AndroidDb.kt, print/EscPos.kt, ecf/Signing.kt, update/UpdateCore.kt, export/) and relay (worker/wrangler.jsonc). Private repos: no links.
+    tech: ['Kotlin', 'Jetpack Compose', 'Android', 'SQLite', 'Cloudflare Workers', 'Durable Objects', 'ESC/POS', 'XMLDSig'],
     liveUrl: 'https://cajitard.grok.me/',
     accent: '#0F6E66',
     accent2: '#F2A33A',
