@@ -62,28 +62,6 @@ export type Project = {
 
 export const projects: Project[] = [
   {
-    id: 'mateo-co',
-    kind: 'company',
-    name: 'Mateo & Co., S.R.L.',
-    logo: {
-      webp: '/img/mateo-co-wordmark-light.webp',
-      png: '/img/mateo-co-wordmark-light.png',
-      width: 1200,
-      height: 210,
-      alt: {
-        en: 'Mateo & Co., S.R.L. Ingeniería en Software wordmark',
-        es: 'Logotipo de Mateo & Co., S.R.L., Ingeniería en Software',
-      },
-    },
-    summary: { en: 'Software engineering company', es: 'Empresa de ingeniería de software' },
-    description: {
-      en: "Mateo & Co., S.R.L. is simply the company I use to build my projects, and my clients' too.",
-      es: 'Mateo & Co., S.R.L. es simplemente la empresa que utilizo para desarrollar mis proyectos y los de mis clientes.',
-    },
-    tech: [],
-    accent: '#00ff9c',
-  },
-  {
     id: 'doctoresrd',
     kind: 'product',
     name: 'DoctoresRD',

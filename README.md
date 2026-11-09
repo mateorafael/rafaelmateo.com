@@ -1,6 +1,6 @@
 # rafaelmateo.com
 
-Personal site of Rafael Mateo (founder of Mateo & Co., S.R.L.: websites, web apps and AI integrations for clients): a single-page portfolio with a cyber / terminal / pixel / Japanese look,
+Personal site of Rafael Mateo (independent engineer: websites, web apps and AI integrations for clients): a single-page portfolio with a cyber / terminal / pixel / Japanese look,
 built as a static [Astro](https://astro.build) site. No UI framework. The only runtime JS is one small
 bundled script plus two inline snippets (i18n and the pre-paint language check). Fonts are self-hosted. The Matrix rain is a
 hand-rolled `<canvas>`.
@@ -36,7 +36,7 @@ clean URLs, trailing slashes (`/es/`; Vercel adds the slash first, which is why 
 | Background music | `public/audio/bgm.ogg` (Opus 96 kbps) + `bgm.m4a` (AAC 112 kbps fallback), loudness-normalized to -16 LUFS |
 | Fonts (self-hosted woff2) | `public/fonts/`, declared in `src/styles/fonts.css`, preloaded in `src/components/Head.astro` |
 | Styles | `src/styles/tokens.css` (colors/fonts), `home.css` (home; the 404 page has its own small inline styles) |
-| Processed images | `public/img/` (photo `rafael-mateo-*` AVIF/WebP/JPG, 2× EDSR upscale with a subtle phosphor duotone; Mateo & Co. wordmark; DoctoresRD logo; Meta Analyze Papers transparent wordmark `meta-analyze-papers-logo` AVIF/WebP/PNG; HeartCORE key art `heartcore-*` AVIF/WebP 560+1168, JPG 800) |
+| Processed images | `public/img/` (photo `rafael-mateo-*` AVIF/WebP/JPG, 2× EDSR upscale with a subtle phosphor duotone; DoctoresRD logo; Meta Analyze Papers transparent wordmark `meta-analyze-papers-logo` AVIF/WebP/PNG; HeartCORE key art `heartcore-*` AVIF/WebP 560+1168, JPG 800) |
 | OG image / favicons / manifest | `public/og-image.png`, `public/favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-192.png`, `icon-512*.png`, `site.webmanifest` |
 
 ## Contact
@@ -104,7 +104,7 @@ Optional fields:
   `accent2` tones.
 - `githubUrl` is optional: leave it out until a repo exists and no GitHub link is shown.
 
-Current order: Mateo & Co., DoctoresRD, Meta Analyze Papers (forest green `#2f6b4f` + cream; the cream wordmark was
+Current order: DoctoresRD, Meta Analyze Papers (forest green `#2f6b4f` + cream; the cream wordmark was
 lifted off its green background into a transparent logo and sits on a CSS forest-green plate), HeartCORE (a game in
 development; crimson `#c1121f` with steel). Live products come before the in-development game.
 
@@ -144,10 +144,10 @@ removed; its URLs redirect to the home page (see `vercel.json`).
 Goal: searching "Rafael Mateo" should surface this site. What's in place:
 
 - Title `Rafael Mateo | Engineer, Analyst & Builder` (ES: `Ingeniero, Analista y Creador`), a description
-  naming Mateo & Co., S.R.L., DoctoresRD, AI, full-stack and math, and a real `<h1>` with "Rafael Mateo".
+  naming DoctoresRD, AI, full-stack and math, and a real `<h1>` with "Rafael Mateo".
 - Canonical + `hreflang` en / es / x-default on both pages; same alternates in the sitemap.
-- JSON-LD `@graph` in `HomePage.astro`: `WebSite`, `ProfilePage` → `Person` (jobTitle, worksFor,
-  knowsAbout, sameAs X + GitHub, photo), `Organization` (Mateo & Co., S.R.L.), `SoftwareApplication`
+- JSON-LD `@graph` in `HomePage.astro`: `WebSite`, `ProfilePage` → `Person` (jobTitle,
+  knowsAbout, sameAs X + GitHub, photo), `SoftwareApplication`
   (DoctoresRD; Meta Analyze Papers as `ResearchApplication`) and `VideoGame` (HeartCORE, `creativeWorkStatus: 'In development'`, no url). Education is only mentioned as studying at the City University of New York (CUNY), plus a line about how it shaped his thinking (no major, minor or degree, no `alumniOf`). No email on purpose.
 - Open Graph `profile` + Twitter card (`@rafaelmateo`), absolute 1200×630 image.
 - Photo files and alt text carry the name (`rafael-mateo-*`).
@@ -180,7 +180,7 @@ Hovering things plays short synthesized blips (Web Audio API, no audio files), a
 | Status-bar workspaces, hint bar, brand, footer link | `blip`: short high square chirp |
 | Buttons (hero CTAs, WhatsApp, project links, carousel arrows/dots, EN/ES, music toggle, contact links) | `chirp`: two-tone digital chirp |
 | Panels / windows (`.win`: hero, about, experience, education, interests, skills, contact) | `scan`: low filtered-noise sweep + tiny click |
-| Project card: Mateo & Co. / DoctoresRD | `glitchCalm` (low triangle arpeggio) / `glitchBright` (fast square steps + crushed noise) |
+| Project card: DoctoresRD (default) | `glitchBright` (fast square steps + crushed noise); others fall back to `glitchCalm` |
 | Project card: Meta Analyze Papers | `glitchPaper` (soft paper shuffle, clean ascending sine arpeggio, small chime) |
 | Project card: HeartCORE | `glitchHeavy` (low sine drop, dark noise hit, metallic partials, stepped low square) |
 | Skill items, interest tiles, timeline items, tech tags | `tick`: keyboard tick with random pitch |

@@ -119,7 +119,7 @@ export const SOUNDS = {
     click(o, t, 0.035, 2800);
     return len;
   },
-  /** Project card, Mateo & Co.: lower, calmer stepped arpeggio (soft triangle). */
+  /** Default project-card sound: lower, calmer stepped arpeggio (soft triangle). */
   glitchCalm(o) {
     const t = o.t, step = 0.022, notes = [220, 330, 277, 440, 330];
     const lp = filter(o, 'lowpass', 1600, 1.2, env(o, t, 0.004, 0.06, step * notes.length + 0.03));
@@ -303,7 +303,6 @@ export const RULES: [string, SoundName | ((el: Element) => SoundName)][] = [
   ['.ws, .hint, .bar__brand, .foot__links a', 'blip'],
   ['.btn, .carousel__btn, .carousel__dot, .lang__btn, .music, .card__close, .contact__list a, .gate__alt', 'chirp'],
   ['.tag, .pkg__list li, .interest, .timeline > li', 'tick'],
-  ['.card--company', 'glitchCalm'],
   ['.card--product', (el) => ({ doctoresrd: 'glitchBright', heartcore: 'glitchHeavy', 'meta-analyze-papers': 'glitchPaper' } as Record<string, SoundName>)[(el as HTMLElement).dataset.project ?? ''] ?? 'glitchCalm'],
   ['.win', 'scan'],
 ];

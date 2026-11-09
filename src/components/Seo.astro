@@ -24,8 +24,7 @@ const jsonLd = {
   url: site.url,
   description,
   image: new URL(site.author.avatar, site.url).href,
-  jobTitle: 'Founder',
-  worksFor: { '@type': 'Organization', name: 'Mateo & Co., S.R.L.' },
+  jobTitle: 'Engineer',
   sameAs: site.social.map((s) => s.url),
 };
 ---

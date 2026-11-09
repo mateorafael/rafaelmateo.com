@@ -6,13 +6,13 @@ export const site = {
   /** Full SEO title for the home page. */
   seoTitle: 'Rafael Mateo | Engineer, Analyst & Builder',
   description:
-    'Rafael Mateo is a Dominican-American AI and full-stack engineer with a background in math. Founder of Mateo & Co., S.R.L. and creator of DoctoresRD.',
+    'Rafael Mateo is a Dominican-American AI and full-stack engineer with a background in math. He works independently and is the creator of DoctoresRD.',
   language: 'en',
   ogImage: '/og-image.png',
   author: {
     name: 'Rafael Mateo',
     avatar: '/img/rafael-mateo-400.webp',
-    bio: 'Founder of Mateo & Co., S.R.L. Engineer, analyst and builder. Studied at the City University of New York (CUNY).',
+    bio: 'Independent engineer, analyst and builder. Studied at the City University of New York (CUNY).',
     twitterHandle: '@rafaelmateo',
   },
   // No public email on purpose. Contact is WhatsApp (link in src/i18n/dict.ts, contact.whatsappHref,

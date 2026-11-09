@@ -28,7 +28,7 @@ const en = {
   meta: {
     title: 'Rafael Mateo | Engineer, Analyst & Builder',
     description:
-      'Rafael Mateo is a Dominican-American AI and full-stack engineer with a background in math. Founder of Mateo & Co., S.R.L. and creator of DoctoresRD.',
+      'Rafael Mateo is a Dominican-American AI and full-stack engineer with a background in math. He works independently and is the creator of DoctoresRD.',
   },
   a11y: {
     skip: 'Skip to main content',
@@ -77,7 +77,7 @@ const en = {
     cmd: 'cat about.md',
     p1: "Hi, I'm Rafael. I live where math, data and software overlap. I like taking a messy problem, finding the structure hiding inside it, and turning that into something that actually works.",
     p2: "Creating things genuinely makes me happy. Building something from nothing and watching it run for the first time is still my favorite feeling in the world, and it never gets old.",
-    p3: 'These days I run my own company, Mateo & Co., S.R.L., and do a bit of everything for clients: websites, web apps and AI integrations, plus my own products in between.',
+    p3: 'These days I work independently: I build websites, web apps and AI integrations for clients, plus my own products in between.',
     timelineTitle: 'experience',
     timelineCmd: 'git log --career',
     educationTitle: 'education',
@@ -90,10 +90,10 @@ const en = {
   },
   timeline: {
     now: 'now',
-    mateo: {
-      org: 'Mateo & Co., S.R.L.',
-      role: 'Founder',
-      desc: 'My own company. I build websites, web apps and AI integrations for clients, end to end, from the first idea to launch.',
+    independent: {
+      org: 'Independent',
+      role: 'Builder',
+      desc: 'I build websites, web apps and AI integrations for clients, end to end, from the first idea to launch.',
     },
     spacexai: {
       org: 'SpaceXAI',
@@ -216,7 +216,7 @@ const en = {
     response: '# I read everything that lands here.',
   },
   footer: {
-    copy: 'Rafael Mateo · Built with ❤ and 創造 · Mateo & Co., S.R.L.',
+    copy: 'Rafael Mateo · Built with ❤ and 創造',
     keys: 'keys: [1] projects [2] about [3] skills [4] contact · [esc] close',
     top: 'back to top',
     rabbit: 'follow the white rabbit.',
@@ -232,7 +232,7 @@ const es: Shape<Dict> = {
   meta: {
     title: 'Rafael Mateo | Ingeniero, Analista y Creador',
     description:
-      'Rafael Mateo es un ingeniero de IA y full-stack dominico-americano, con base en matemáticas. Fundador de Mateo & Co., S.R.L. y creador de DoctoresRD.',
+      'Rafael Mateo es un ingeniero de IA y full-stack dominico-americano, con base en matemáticas. Trabaja de forma independiente y es el creador de DoctoresRD.',
   },
   a11y: {
     skip: 'Saltar al contenido',
@@ -281,7 +281,7 @@ const es: Shape<Dict> = {
     cmd: 'cat sobre-mi.md',
     p1: 'Hola, soy Rafael. Me muevo justo donde se cruzan las matemáticas, los datos y el software: me encanta agarrar un problema enredado, encontrarle la estructura que tiene escondida y convertir eso en algo que de verdad funcione.',
     p2: 'Crear cosas me hace genuinamente feliz. Construir algo desde cero y verlo funcionar por primera vez sigue siendo mi sensación favorita en el mundo; nunca pasa de moda.',
-    p3: 'Hoy en día tengo mi propia empresa, Mateo & Co., S.R.L., y hago un poco de todo para clientes: sitios web, aplicaciones web, integraciones de IA… y, entre medio, mis propios productos.',
+    p3: 'Hoy en día trabajo de forma independiente: hago páginas web, web apps e integraciones de IA para clientes, y entre medio mis propios productos.',
     timelineTitle: 'experiencia',
     timelineCmd: 'git log --carrera',
     educationTitle: 'formación',
@@ -294,10 +294,10 @@ const es: Shape<Dict> = {
   },
   timeline: {
     now: 'actual',
-    mateo: {
-      org: 'Mateo & Co., S.R.L.',
-      role: 'Fundador',
-      desc: 'Mi propia empresa. Desarrollo sitios web, aplicaciones web e integraciones de IA para clientes, de principio a fin: desde la primera idea hasta el lanzamiento.',
+    independent: {
+      org: 'Independiente',
+      role: 'Creador',
+      desc: 'Hago páginas web, web apps e integraciones de IA para clientes, de principio a fin: desde la primera idea hasta el lanzamiento.',
     },
     spacexai: {
       org: 'SpaceXAI',
@@ -420,7 +420,7 @@ const es: Shape<Dict> = {
     response: '# Leo todo lo que llega aquí.',
   },
   footer: {
-    copy: 'Rafael Mateo · Hecho con ❤ y 創造 · Mateo & Co., S.R.L.',
+    copy: 'Rafael Mateo · Hecho con ❤ y 創造',
     keys: 'teclas: [1] proyectos [2] sobre mí [3] habilidades [4] contacto · [esc] cerrar',
     top: 'volver arriba',
     rabbit: 'sigue al conejo blanco.',

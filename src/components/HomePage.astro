@@ -36,13 +36,13 @@ const photo = `${ORIGIN}/img/rafael-mateo-722.jpg`;
 const locale = lang === 'es' ? 'es_DO' : 'en_US';
 const altLocale = lang === 'es' ? 'en_US' : 'es_DO';
 
-// Structured data: one @graph tying the site, this profile page, the person, the company and
-// DoctoresRD together. Education is stated in the description on purpose (not alumniOf, which
+// Structured data: one @graph tying the site, this profile page, the person and
+// his projects together. Education is stated in the description on purpose (not alumniOf, which
 // implies a degree). It only says where he studied: no major, minor or degree.
 const personDescription =
   lang === 'es'
-    ? 'Ingeniero de IA y full-stack dominico-americano, con base en matemáticas. Fundador de Mateo & Co., S.R.L. (sitios web, aplicaciones web e integraciones de IA para clientes) y creador de DoctoresRD. Estudió en la City University of New York (CUNY).'
-    : 'Dominican-American AI and full-stack engineer with a background in math. Founder of Mateo & Co., S.R.L. (websites, web apps and AI integrations for clients) and creator of DoctoresRD. Studied at the City University of New York (CUNY).';
+    ? 'Ingeniero de IA y full-stack dominico-americano, con base en matemáticas. Trabaja de forma independiente (páginas web, web apps e integraciones de IA para clientes) y es el creador de DoctoresRD. Estudió en la City University of New York (CUNY).'
+    : 'Dominican-American AI and full-stack engineer with a background in math. Works independently (websites, web apps and AI integrations for clients) and is the creator of DoctoresRD. Studied at the City University of New York (CUNY).';
 const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -76,8 +76,7 @@ const jsonLd = {
       url: urls.en,
       image: { '@type': 'ImageObject', '@id': `${ORIGIN}/#photo`, url: photo, contentUrl: photo, width: 722, height: 722, caption: 'Rafael Mateo' },
       description: personDescription,
-      jobTitle: lang === 'es' ? 'Fundador' : 'Founder',
-      worksFor: { '@id': `${ORIGIN}/#mateo-co` },
+      jobTitle: lang === 'es' ? 'Ingeniero' : 'Engineer',
       knowsAbout: [
         'Artificial intelligence', 'Machine learning', 'Large language models', 'Full-stack web development',
         'TypeScript', 'React', 'Node.js', 'Rust', 'PostgreSQL', 'Mathematics',
@@ -85,14 +84,6 @@ const jsonLd = {
       ],
       knowsLanguage: ['en', 'es'],
       sameAs: site.social.map((s) => s.url),
-    },
-    {
-      '@type': 'Organization',
-      '@id': `${ORIGIN}/#mateo-co`,
-      name: 'Mateo & Co., S.R.L.',
-      alternateName: 'Mateo & Co.',
-      description: lang === 'es' ? 'Empresa de ingeniería de software: sitios web, aplicaciones web e integraciones de IA para clientes.' : 'Software engineering company: websites, web apps and AI integrations for clients.',
-      founder: { '@id': `${ORIGIN}/#person` },
     },
     {
       '@type': 'SoftwareApplication',
@@ -103,7 +94,6 @@ const jsonLd = {
       operatingSystem: 'Web',
       description: tr('projects.items.doctoresrd.summary'),
       creator: { '@id': `${ORIGIN}/#person` },
-      publisher: { '@id': `${ORIGIN}/#mateo-co` },
     },
     {
       '@type': 'SoftwareApplication',
@@ -114,7 +104,6 @@ const jsonLd = {
       operatingSystem: 'Web',
       description: tr('projects.items.meta-analyze-papers.summary'),
       creator: { '@id': `${ORIGIN}/#person` },
-      publisher: { '@id': `${ORIGIN}/#mateo-co` },
     },
     {
       '@type': 'SoftwareApplication',
@@ -127,7 +116,6 @@ const jsonLd = {
       description: tr('projects.items.cajitard.summary'),
       image: `${ORIGIN}/img/cajitard-800.jpg`,
       creator: { '@id': `${ORIGIN}/#person` },
-      publisher: { '@id': `${ORIGIN}/#mateo-co` },
     },
     {
       '@type': 'VideoGame',
