@@ -1,0 +1,113 @@
+---
+/**
+ * Click-to-reveal project or client card. The face is a button; the panel
+ * holds the description, optional stack or "inspired by" tags, links, and
+ * a close control. The card itself never navigates away.
+ *
+ * Open/close behaviour is in src/scripts/home.ts (initCards). Sounds are
+ * wired from `.card--product` and `data-project` in src/scripts/sfx.ts.
+ *
+ * The `after-desc` slot is for extra panel copy (the CajitaRD sentence on
+ * a client card) so this component stays generic.
+ */
+import { useT } from '../../i18n';
+import { accentVars, type Accent, type KeyArt, type Logo } from '../../data/types';
+
+interface Props extends Accent {
+  id: string;
+  name: string;
+  /** First path segment in the window title, e.g. `projects` or `clients`. */
+  folder: string;
+  /** Prefix for element ids (`p` for projects, `c` for clients) so they stay unique. */
+  idPrefix: string;
+  /** Dotted i18n prefix for this item, e.g. `projects.items.cajitard`. */
+  itemKey: string;
+  logo?: Logo;
+  image?: KeyArt;
+  /** Extra plate class (e.g. `plate--client`). */
+  plateClass?: string;
+  status?: 'in-development';
+  tech?: string[];
+  inspiredBy?: string[];
+  liveUrl?: string;
+  githubUrl?: string;
+  githubPrivate?: boolean;
+}
+
+const p = Astro.props;
+const tr = useT(Astro);
+const k = (f: string) => `${p.itemKey}.${f}`;
+const srcset = (list: [string, number][]) => list.map(([u, w]) => `${u} ${w}w`).join(', ');
+const artSizes = '(max-width: 900px) 88vw, 540px';
+const btnId = `${p.idPrefix}-${p.id}-btn`;
+const panelId = `${p.idPrefix}-${p.id}-panel`;
+---
+<article class="card card--product" data-project={p.id} style={accentVars(p)}>
+  <div class="win__bar">
+    <span class="win__title"><span class="win__dot" aria-hidden="true"></span>~/{p.folder}/{p.id}</span>
+    <span class="win__ctrl" aria-hidden="true"><i></i><i></i><i></i></span>
+  </div>
+  <h3 class="card__h">
+    <button type="button" class="card__toggle" id={btnId} aria-expanded="false" aria-controls={panelId}>
+      {p.image ? (
+        <span class="plate plate--art">
+          <picture>
+            <source type="image/avif" srcset={srcset(p.image.avif)} sizes={artSizes} />
+            <source type="image/webp" srcset={srcset(p.image.webp)} sizes={artSizes} />
+            <img src={p.image.jpg} width={p.image.width} height={p.image.height} alt={tr(k('logoAlt'))} data-i18n-attr={`alt:${k('logoAlt')}`} loading="lazy" decoding="async" style={p.image.focus ? `object-position:${p.image.focus}` : undefined} />
+          </picture>
+          <span class="plate__scan" aria-hidden="true"></span>
+        </span>
+      ) : p.logo && (
+        <span class={`plate plate--product${p.plateClass ? ` ${p.plateClass}` : ''}${p.logo.plate ? ' plate--own' : ''}`} style={p.logo.plate ? `--plate:${p.logo.plate}` : undefined}>
+          <picture>
+            {p.logo.avif && <source type="image/avif" srcset={p.logo.avif} />}
+            <source type="image/webp" srcset={p.logo.webp} />
+            <img src={p.logo.png} width={p.logo.width} height={p.logo.height} alt={tr(k('logoAlt'))} data-i18n-attr={`alt:${k('logoAlt')}`} loading="lazy" decoding="async" />
+          </picture>
+        </span>
+      )}
+      <span class="card__name">{p.name}{p.status === 'in-development' && (
+        <span class="badge-dev"><span class="badge-dev__dot" aria-hidden="true"></span><span data-i18n="card.statusDev">{tr('card.statusDev')}</span></span>
+      )}</span>
+      <span class="card__teaser" data-i18n={k('summary')}>{tr(k('summary'))}</span>
+      <span class="card__hint" aria-hidden="true" data-i18n="card.open">{tr('card.open')}</span>
+    </button>
+  </h3>
+  <div class="card__panel" id={panelId} role="region" aria-labelledby={btnId} hidden>
+    <div class="card__panel-inner">
+      <p class="prompt"><span class="ps1">$</span> cat {p.id}/README.md</p>
+      <p class="card__desc" data-i18n={k('description')}>{tr(k('description'))}</p>
+      <slot name="after-desc" />
+      {p.tech && p.tech.length > 0 && (
+        <div class="card__stack">
+          <p class="card__stack-label"><span aria-hidden="true"># </span><span data-i18n="card.techLabel">{tr('card.techLabel')}</span></p>
+          <ul class="tags">{p.tech.map((t) => <li class="tag">{t}</li>)}</ul>
+        </div>
+      )}
+      {p.inspiredBy && p.inspiredBy.length > 0 && (
+        <div class="card__stack">
+          <p class="card__stack-label"><span aria-hidden="true"># </span><span data-i18n="card.inspiredLabel">{tr('card.inspiredLabel')}</span></p>
+          <ul class="tags">{p.inspiredBy.map((t) => <li class="tag">{t}</li>)}</ul>
+        </div>
+      )}
+      <div class="card__links">
+        {!p.liveUrl && <span class="card__soon" data-i18n="card.comingSoon">{tr('card.comingSoon')}</span>}
+        {p.liveUrl && (
+          <a class="btn btn--accent" href={p.liveUrl} target="_blank" rel="noopener noreferrer">
+            <span aria-hidden="true">▶</span> <span data-i18n="card.live">{tr('card.live')}</span> <span aria-hidden="true">↗</span>
+          </a>
+        )}
+        {p.githubUrl && (
+          <a class="btn btn--ghost" href={p.githubUrl} target="_blank" rel="noopener noreferrer">
+            <span aria-hidden="true">&lt;/&gt;</span> <span data-i18n="card.github">{tr('card.github')}</span>
+            {p.githubPrivate && <small class="btn__note">(<span data-i18n="card.githubPrivate">{tr('card.githubPrivate')}</span>)</small>}
+          </a>
+        )}
+        <button type="button" class="card__close" data-close={p.id}>
+          <span data-i18n="card.close">{tr('card.close')}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</article>

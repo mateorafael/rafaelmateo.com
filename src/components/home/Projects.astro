@@ -1,134 +1,40 @@
 ---
+/**
+ * ~/projects: the product carousel (DoctoresRD, Meta Analyze Papers, CajitaRD, HeartCORE).
+ * Card copy lives in src/data/projects.ts and is merged into the dictionary.
+ */
 import SectionHead from './SectionHead.astro';
+import Carousel from './Carousel.astro';
+import ProductCard from './ProductCard.astro';
 import { projects } from '../../data/projects';
 import { useT } from '../../i18n';
 import { jp } from '../../i18n/dict';
-const k = (id: string, f: string) => `projects.items.${id}.${f}`;
 const tr = useT(Astro);
-// Per-card accent as CSS variables: --accent (hex), --accent-rgb (for rgba glows), --accent-2 (light text).
-const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ');
-const accentVars = (p: (typeof projects)[number]) =>
-  `--accent:${p.accent};--accent-rgb:${rgb(p.accent)};--accent-2:${p.accent2 ?? p.accent}` +
-  (p.onAccent ? `;--on-accent:${p.onAccent}` : '') + (p.onAccent2 ? `;--on-accent-2:${p.onAccent2}` : '');
-const srcset = (list: [string, number][]) => list.map(([u, w]) => `${u} ${w}w`).join(', ');
-const artSizes = '(max-width: 900px) 88vw, 540px';
 ---
 <section class="section" id="projects" aria-labelledby="projects-title" data-section>
   <SectionHead n={1} id="projects" titleKey="projects.title" jp={jp.projects} />
   <p class="prompt section__cmd"><span class="ps1">rafael@mateo:~$</span> <span data-i18n="projects.cmd">{tr('projects.cmd')}</span></p>
-
-  <!-- Horizontal carousel: scroll-snap track + terminal-style controls (src/scripts/home.ts → initCarousel).
-       Controls hide automatically when every card fits in view. -->
-  <div class="carousel" data-carousel>
-  <div class="carousel__head">
-    <p class="carousel__pos" aria-live="polite"><span class="dim" aria-hidden="true">[</span><span data-pos>1/{projects.length}</span><span class="dim" aria-hidden="true">]</span></p>
-    <div class="carousel__dots" role="group" data-i18n-attr="aria-label:projects.carousel" aria-label={tr('projects.carousel')}>
-      {projects.map((p, i) => (
-        <button type="button" class="carousel__dot" data-dot={i} aria-label={`${tr('projects.goTo')} ${i + 1}: ${p.name}`}></button>
-      ))}
-    </div>
-    <span class="carousel__hint dim" data-i18n="projects.swipe">{tr('projects.swipe')}</span>
-    <div class="carousel__nav">
-      <button type="button" class="carousel__btn" data-prev data-i18n-attr="aria-label:projects.prevLabel" aria-label={tr('projects.prevLabel')}><span aria-hidden="true">[ ◀ </span><span class="carousel__word" data-i18n="projects.prev">{tr('projects.prev')}</span><span aria-hidden="true"> ]</span></button>
-      <button type="button" class="carousel__btn" data-next data-i18n-attr="aria-label:projects.nextLabel" aria-label={tr('projects.nextLabel')}><span aria-hidden="true">[ </span><span class="carousel__word" data-i18n="projects.next">{tr('projects.next')}</span><span aria-hidden="true"> ▶ ]</span></button>
-    </div>
-  </div>
-  <div class="projects" data-track tabindex="0" role="region" aria-roledescription="carousel" data-i18n-attr="aria-label:projects.carousel" aria-label={tr('projects.carousel')}>
-    {projects.map((p) =>
-      p.kind === 'company' ? (
-        /* Company card: purely informational. No link, no handler, no button semantics. */
-        <article class="card card--company reveal" aria-labelledby={`p-${p.id}-name`} style={accentVars(p)}>
-          <div class="win__bar">
-            <span class="win__title"><span class="win__dot" aria-hidden="true"></span>~/projects/{p.id}</span>
-            <span class="win__ctrl" aria-hidden="true"><i></i><i></i><i></i></span>
-          </div>
-          <div class="card__body">
-            {p.logo && (
-              <div class="plate plate--company">
-                <picture>
-                  <source type="image/webp" srcset={p.logo.webp} />
-                  <img src={p.logo.png} width={p.logo.width} height={p.logo.height} alt={tr(k(p.id, 'logoAlt'))} data-i18n-attr={`alt:${k(p.id, 'logoAlt')}`} loading="lazy" decoding="async" />
-                </picture>
-              </div>
-            )}
-            <h3 class="card__name" id={`p-${p.id}-name`}>{p.name}</h3>
-            <p class="card__label" data-i18n="projects.companyLabel">{tr('projects.companyLabel')}</p>
-            <p class="card__desc" data-i18n={k(p.id, 'description')}>{tr(k(p.id, 'description'))}</p>
-          </div>
-        </article>
-      ) : (
-        /* Product card: collapsed by default; the toggle reveals details. The card never links out itself. */
-        <article class="card card--product reveal" data-project={p.id} style={accentVars(p)}>
-          <div class="win__bar">
-            <span class="win__title"><span class="win__dot" aria-hidden="true"></span>~/projects/{p.id}</span>
-            <span class="win__ctrl" aria-hidden="true"><i></i><i></i><i></i></span>
-          </div>
-          <h3 class="card__h">
-            <button type="button" class="card__toggle" id={`p-${p.id}-btn`} aria-expanded="false" aria-controls={`p-${p.id}-panel`}>
-              {p.image ? (
-                <span class="plate plate--art">
-                  <picture>
-                    <source type="image/avif" srcset={srcset(p.image.avif)} sizes={artSizes} />
-                    <source type="image/webp" srcset={srcset(p.image.webp)} sizes={artSizes} />
-                    <img src={p.image.jpg} width={p.image.width} height={p.image.height} alt={tr(k(p.id, 'logoAlt'))} data-i18n-attr={`alt:${k(p.id, 'logoAlt')}`} loading="lazy" decoding="async" style={p.image.focus ? `object-position:${p.image.focus}` : undefined} />
-                  </picture>
-                  <span class="plate__scan" aria-hidden="true"></span>
-                </span>
-              ) : p.logo && (
-                <span class={`plate plate--product${p.logo.plate ? ' plate--own' : ''}`} style={p.logo.plate ? `--plate:${p.logo.plate}` : undefined}>
-                  <picture>
-                    {p.logo.avif && <source type="image/avif" srcset={p.logo.avif} />}
-                    <source type="image/webp" srcset={p.logo.webp} />
-                    <img src={p.logo.png} width={p.logo.width} height={p.logo.height} alt={tr(k(p.id, 'logoAlt'))} data-i18n-attr={`alt:${k(p.id, 'logoAlt')}`} loading="lazy" decoding="async" />
-                  </picture>
-                </span>
-              )}
-              <span class="card__name">{p.name}{p.status === 'in-development' && (
-                <span class="badge-dev"><span class="badge-dev__dot" aria-hidden="true"></span><span data-i18n="projects.statusDev">{tr('projects.statusDev')}</span></span>
-              )}</span>
-              <span class="card__teaser" data-i18n={k(p.id, 'summary')}>{tr(k(p.id, 'summary'))}</span>
-              <span class="card__hint" aria-hidden="true" data-i18n="projects.open">{tr('projects.open')}</span>
-            </button>
-          </h3>
-          <div class="card__panel" id={`p-${p.id}-panel`} role="region" aria-labelledby={`p-${p.id}-btn`} hidden>
-            <div class="card__panel-inner">
-              <p class="prompt"><span class="ps1">$</span> cat {p.id}/README.md</p>
-              <p class="card__desc" data-i18n={k(p.id, 'description')}>{tr(k(p.id, 'description'))}</p>
-              {p.tech.length > 0 && (
-                <div class="card__stack">
-                  <p class="card__stack-label"><span aria-hidden="true"># </span><span data-i18n="projects.techLabel">{tr('projects.techLabel')}</span></p>
-                  <ul class="tags">{p.tech.map((t) => <li class="tag">{t}</li>)}</ul>
-                </div>
-              )}
-              {p.inspiredBy && p.inspiredBy.length > 0 && (
-                <div class="card__stack">
-                  <p class="card__stack-label"><span aria-hidden="true"># </span><span data-i18n="projects.inspiredLabel">{tr('projects.inspiredLabel')}</span></p>
-                  <ul class="tags">{p.inspiredBy.map((t) => <li class="tag">{t}</li>)}</ul>
-                </div>
-              )}
-              <div class="card__links">
-                {!p.liveUrl && <span class="card__soon" data-i18n="projects.comingSoon">{tr('projects.comingSoon')}</span>}
-                {p.liveUrl && (
-                  <a class="btn btn--accent" href={p.liveUrl} target="_blank" rel="noopener noreferrer">
-                    <span aria-hidden="true">▶</span> <span data-i18n="projects.live">{tr('projects.live')}</span> <span aria-hidden="true">↗</span>
-                  </a>
-                )}
-                {p.githubUrl && (
-                  <a class="btn btn--ghost" href={p.githubUrl} target="_blank" rel="noopener noreferrer">
-                    <span aria-hidden="true">&lt;/&gt;</span> <span data-i18n="projects.github">{tr('projects.github')}</span>
-                    {p.githubPrivate && <small class="btn__note">(<span data-i18n="projects.githubPrivate">{tr('projects.githubPrivate')}</span>)</small>}
-                  </a>
-                )}
-                <button type="button" class="card__close" data-close={p.id}>
-                  <span data-i18n="projects.close">{tr('projects.close')}</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </article>
-      ),
-    )}
-  </div>
-  </div>
-  <p class="projects__more"><span class="dim" aria-hidden="true">#</span> <span data-i18n="projects.more">{tr('projects.more')}</span></p>
+  <Carousel prefix="projects" names={projects.map((p) => p.name)} moreKey="projects.more">
+    {projects.map((p) => (
+      <ProductCard
+        id={p.id}
+        name={p.name}
+        folder="projects"
+        idPrefix="p"
+        itemKey={`projects.items.${p.id}`}
+        logo={p.logo}
+        image={p.image}
+        status={p.status}
+        tech={p.tech}
+        inspiredBy={p.inspiredBy}
+        liveUrl={p.liveUrl}
+        githubUrl={p.githubUrl}
+        githubPrivate={p.githubPrivate}
+        accent={p.accent}
+        accent2={p.accent2}
+        onAccent={p.onAccent}
+        onAccent2={p.onAccent2}
+      />
+    ))}
+  </Carousel>
 </section>

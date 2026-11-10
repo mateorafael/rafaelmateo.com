@@ -1,0 +1,42 @@
+---
+/**
+ * Horizontal scroll-snap carousel chrome used by Projects and Happy Clients:
+ * position readout, dots, swipe hint, prev/next, and the scroll track.
+ *
+ * Behaviour lives in src/scripts/home.ts (initCarousel). Controls hide when
+ * every card fits in view (the `.is-static` class). `data-go-key` tells the
+ * script which i18n key to use when it rewrites dot labels on a language switch.
+ */
+import { useT } from '../../i18n';
+
+interface Props {
+  /** Dictionary prefix: `projects` or `clients`. */
+  prefix: 'projects' | 'clients';
+  names: string[];
+  moreKey: string;
+}
+
+const { prefix, names, moreKey } = Astro.props;
+const tr = useT(Astro);
+const goTo = `${prefix}.goTo`;
+const label = `${prefix}.carousel`;
+---
+<div class="carousel" data-carousel data-go-key={goTo}>
+  <div class="carousel__head">
+    <p class="carousel__pos" aria-live="polite"><span class="dim" aria-hidden="true">[</span><span data-pos>1/{names.length}</span><span class="dim" aria-hidden="true">]</span></p>
+    <div class="carousel__dots" role="group" data-i18n-attr={`aria-label:${label}`} aria-label={tr(label)}>
+      {names.map((name, i) => (
+        <button type="button" class="carousel__dot" data-dot={i} aria-label={`${tr(goTo)} ${i + 1}: ${name}`}></button>
+      ))}
+    </div>
+    <span class="carousel__hint dim" data-i18n="carousel.swipe">{tr('carousel.swipe')}</span>
+    <div class="carousel__nav">
+      <button type="button" class="carousel__btn" data-prev data-i18n-attr={`aria-label:${prefix}.prevLabel`} aria-label={tr(`${prefix}.prevLabel`)}><span aria-hidden="true">[ ◀ </span><span class="carousel__word" data-i18n="carousel.prev">{tr('carousel.prev')}</span><span aria-hidden="true"> ]</span></button>
+      <button type="button" class="carousel__btn" data-next data-i18n-attr={`aria-label:${prefix}.nextLabel`} aria-label={tr(`${prefix}.nextLabel`)}><span aria-hidden="true">[ </span><span class="carousel__word" data-i18n="carousel.next">{tr('carousel.next')}</span><span aria-hidden="true"> ▶ ]</span></button>
+    </div>
+  </div>
+  <div class="carousel__track" data-track tabindex="0" role="region" aria-roledescription="carousel" data-i18n-attr={`aria-label:${label}`} aria-label={tr(label)}>
+    <slot />
+  </div>
+</div>
+<p class="carousel__more"><span class="dim" aria-hidden="true">#</span> <span data-i18n={moreKey}>{tr(moreKey)}</span></p>

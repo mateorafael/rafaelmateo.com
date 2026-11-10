@@ -1,69 +1,38 @@
 /**
  * Projects shown in ~/projects. Adding a project = adding one object to this array.
  *
- * kind:
- *   'company'  → informational card, never clickable (no link, no handler, no hover-lift)
- *   'product'  → collapsed card; click to reveal description, stack and links
- *
  * A card face shows either a `logo` (on a plate) or an `image` (key art, cover-cropped).
  * Optional extras: `status: 'in-development'` (badge on the face), `inspiredBy` (tags row
  * instead of a stack), and without `liveUrl` a disabled "[ coming soon ]" label.
  *
  * Text fields are bilingual ({ en, es }) and get merged into the i18n dictionary under
  * `projects.items.<id>.*`, so the language switch updates them too.
- * Only list technologies you have verified (see README → "Projects").
+ * Only list technologies you have verified (see README, "Projects").
  */
-export type L10n = { en: string; es: string };
+import type { Accent, KeyArt, L10n, Logo } from './types';
+
+export type { L10n };
 
 export type Project = {
   id: string;
-  kind: 'company' | 'product';
   name: string;
-  /** Logo in /public (prefer a transparent WebP + PNG fallback with the same base name). */
-  logo?: {
-    webp: string;
-    png: string;
-    /** Optional AVIF (served first). */
-    avif?: string;
-    width: number;
-    height: number;
-    /** Optional CSS background for the plate (a brand colour behind a transparent logo). */
-    plate?: string;
-    alt: L10n;
-  };
-  /** Key art instead of a logo: AVIF + WebP srcsets (widths in px) and a JPG fallback. */
-  image?: {
-    avif: [string, number][];
-    webp: [string, number][];
-    jpg: string;
-    width: number;
-    height: number;
-    /** CSS object-position for the cover crop (keep the important part visible). */
-    focus?: string;
-    alt: L10n;
-  };
+  logo?: Logo;
+  image?: KeyArt;
   status?: 'in-development';
-  /** Shown as an "inspired by" tag row (e.g. when the tech stack isn't public). */
+  /** Shown as an "inspired by" tag row (e.g. when the tech stack is not public). */
   inspiredBy?: string[];
   summary: L10n; // teaser, visible when collapsed
-  description: L10n; // revealed on open (always visible for 'company')
+  description: L10n; // revealed on open
   tech: string[];
   githubUrl?: string;
   /** true if the repo is private; the link is still shown but marked as private. */
   githubPrivate?: boolean;
   liveUrl?: string;
-  /** Accent color for glows / borders, and a lighter variant for small text on dark. */
-  accent: string;
-  accent2?: string;
-  /** Text colour on the accent button (default white) and on its accent2 hover (default white). */
-  onAccent?: string;
-  onAccent2?: string;
-};
+} & Accent;
 
 export const projects: Project[] = [
   {
     id: 'doctoresrd',
-    kind: 'product',
     name: 'DoctoresRD',
     logo: {
       webp: '/img/doctoresrd-logo-dark.webp',
@@ -103,7 +72,6 @@ export const projects: Project[] = [
   },
   {
     id: 'meta-analyze-papers',
-    kind: 'product',
     name: 'Meta Analyze Papers',
     logo: {
       avif: '/img/meta-analyze-papers-logo.avif',
@@ -138,7 +106,6 @@ export const projects: Project[] = [
   },
   {
     id: 'cajitard',
-    kind: 'product',
     name: 'CajitaRD',
     image: {
       avif: [['/img/cajitard-560.avif', 560], ['/img/cajitard-1168.avif', 1168]],
@@ -170,7 +137,6 @@ export const projects: Project[] = [
   },
   {
     id: 'heartcore',
-    kind: 'product',
     name: 'HeartCORE',
     image: {
       avif: [['/img/heartcore-560.avif', 560], ['/img/heartcore-1168.avif', 1168]],

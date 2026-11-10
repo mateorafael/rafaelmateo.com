@@ -6,28 +6,16 @@
  * `clients.items.<id>.*`. Only state facts verified from the client's site
  * or provided by Rafael.
  */
-export type L10n = { en: string; es: string };
+import type { Accent, L10n, Logo } from './types';
 
 export type Client = {
   id: string;
   name: string;
-  logo?: {
-    webp: string;
-    png: string;
-    avif?: string;
-    width: number;
-    height: number;
-    plate?: string;
-    alt: L10n;
-  };
+  logo?: Logo;
   summary: L10n;
   description: L10n;
   liveUrl: string;
-  accent: string;
-  accent2?: string;
-  onAccent?: string;
-  onAccent2?: string;
-};
+} & Accent;
 
 export const clients: Client[] = [
   {
