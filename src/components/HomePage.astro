@@ -124,13 +124,14 @@ const jsonLd = {
       name: 'Mala Noche No!',
       url: 'https://malanocheno.grok.me/',
       description: lang === 'es'
-        ? 'Carta de cócteles de Mala Noche No!, un bar en Santo Domingo. Sitio hecho por Rafael Mateo; el POS es CajitaRD.'
-        : 'Cocktail menu for Mala Noche No!, a bar in Santo Domingo. Website by Rafael Mateo; the POS is CajitaRD.',
+        ? 'Carta de cócteles de Mala Noche No!, un bar en Santiago de los Caballeros. Sitio hecho por Rafael Mateo; el POS es CajitaRD.'
+        : 'Cocktail menu for Mala Noche No!, a bar in Santiago de los Caballeros. Website by Rafael Mateo; the POS is CajitaRD.',
       creator: { '@id': `${ORIGIN}/#person` },
       about: {
         '@type': 'BarOrPub',
         name: 'Mala Noche No!',
-        address: { '@type': 'PostalAddress', addressLocality: 'Santo Domingo', addressCountry: 'DO' },
+        address: { '@type': 'PostalAddress', addressLocality: 'Santiago de los Caballeros', addressRegion: 'Santiago', addressCountry: 'DO' },
+        areaServed: 'Santiago de los Caballeros',
       },
     },
     {

@@ -118,7 +118,7 @@ automatically, so the language switch covers it too.
 
 `src/data/clients.ts` is the list for the Happy Clients section (`#clients`), placed right after
 Projects. Cards use the same click-to-reveal carousel pattern, with "Check it out" / "Míralo"
-pointing at the client's site. The first entry is Mala Noche No! (a bar in Santo Domingo): their
+pointing at the client's site. The first entry is Mala Noche No! (a bar in Santiago de los Caballeros): their
 logo and ink / cream / gold colours come from https://malanocheno.grok.me, and the card notes that
 the website is by Rafael and that they use CajitaRD as their POS (linked to https://cajitard.grok.me).
 
@@ -158,7 +158,7 @@ Goal: searching "Rafael Mateo" should surface this site. What's in place:
 - JSON-LD `@graph` in `HomePage.astro`: `WebSite`, `ProfilePage` → `Person` (jobTitle,
   knowsAbout, sameAs X + GitHub, photo), `SoftwareApplication` (DoctoresRD; Meta Analyze Papers as
   `ResearchApplication`; CajitaRD as `BusinessApplication`), `WebSite` for the Mala Noche No! client
-  site (a `BarOrPub` in Santo Domingo) and `VideoGame` (HeartCORE, `creativeWorkStatus: 'In development'`, no url). Education is only mentioned as studying at the City University of New York (CUNY), plus a line about how it shaped his thinking (no major, minor or degree, no `alumniOf`). No email on purpose.
+  site (a `BarOrPub` in Santiago de los Caballeros) and `VideoGame` (HeartCORE, `creativeWorkStatus: 'In development'`, no url). Education is only mentioned as studying at the City University of New York (CUNY), plus a line about how it shaped his thinking (no major, minor or degree, no `alumniOf`). No email on purpose.
 - Open Graph `profile` + Twitter card (`@rafaelmateo`), absolute 1200×630 image.
 - Photo files and alt text carry the name (`rafael-mateo-*`).
 - **IndexNow:** key file `public/ec14ddd109a7c4f31cf8dc7ac4cc2de6.txt`. After a production deploy run

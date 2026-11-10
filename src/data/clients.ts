@@ -46,12 +46,12 @@ export const clients: Client[] = [
       },
     },
     summary: {
-      en: 'Website by Rafael · POS: CajitaRD',
-      es: 'Página web de Rafael · POS: CajitaRD',
+      en: 'Digital cocktail menu by Rafael · POS: CajitaRD',
+      es: 'Carta de cócteles digital, de Rafael · POS: CajitaRD',
     },
     description: {
-      en: 'Mala Noche No! is a bar in Santo Domingo. Their site is a cocktail menu: house drinks, classics and frozen.',
-      es: 'Mala Noche No! es un bar en Santo Domingo. Su página es una carta de cócteles: de la casa, clásicos y frozen.',
+      en: 'Mala Noche No! is a bar in Santiago, the night in a glass. I built their digital cocktail menu so guests open it on their phone, search for a drink, browse house cocktails, classics, sangrías and frozen, and order at the bar. It is bilingual, and each drink has a photo of how it is served, from La Mala Punch to Paloma Fizz.',
+      es: 'Mala Noche No! es un bar en Santiago: la noche, en un vaso. Yo les armé una carta de cócteles digital para abrirla en el celular, buscar un trago, ver los de la casa, los clásicos, las sangrías y los frozen, y pedirlo en la barra. Está en español y en inglés, y cada trago lleva foto de cómo se presenta, desde La Mala Punch hasta el Paloma Fizz.',
     },
     liveUrl: 'https://malanocheno.grok.me/',
     accent: '#e3b23c',

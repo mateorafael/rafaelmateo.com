@@ -223,8 +223,8 @@ const en = {
     goTo: 'Go to client',
     swipe: '← → or swipe',
     more: 'more coming soon.',
-    posBefore: 'I built the website, and they use ',
-    posAfter: ' as their POS.',
+    posBefore: 'They run their sales on ',
+    posAfter: ', my POS, which works offline, calculates ITBIS automatically and prints receipts over Bluetooth.',
   },
   contact: {
     title: 'contact',
@@ -445,8 +445,8 @@ const es: Shape<Dict> = {
     goTo: 'Ir al cliente',
     swipe: '← → o desliza',
     more: 'pronto habrá más.',
-    posBefore: 'Yo les hice el sitio, y usan ',
-    posAfter: ' como punto de venta.',
+    posBefore: 'Las ventas las corren con ',
+    posAfter: ', mi punto de venta: funciona sin internet, calcula el ITBIS solo y saca los recibos por Bluetooth.',
   },
   contact: {
     title: 'contacto',
