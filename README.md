@@ -12,15 +12,20 @@ npm install
 npm run dev       # http://localhost:4321
 npm run build     # static output in dist/
 npm run preview   # serve dist/ locally
+npm run check     # astro check (TypeScript, including .astro files)
+npm test          # Playwright tests (builds and previews dist/ unless a server is already up)
+npm run format    # Prettier (optional; not run automatically)
 ```
 
-Requires Node 20.3+.
+Requires Node 22.12 or later (see `.nvmrc`).
 
 **Deploy:** Vercel project `rafaelmateo-com` (settings pinned in `vercel.json`: Astro, `npm run build`, `dist/`,
 clean URLs, trailing slashes (`/es/`; Vercel adds the slash first, which is why redirect sources end in `{/}?`), and 308 redirects to `/` for old blog paths: `/archive`, `/rss.xml`, `/feed`, `/series/*`, `/tag/*`,
 `/newsletter`, etc.).
 - Push to `main` → **production** (rafaelmateo.com).
 - Push any other branch → preview deployment. Use this to review changes first.
+
+GitHub Actions (`.github/workflows/ci.yml`) runs `npm ci`, `astro check`, the build and the Playwright tests on every push and pull request. It does not deploy; Vercel handles previews and production.
 
 ## Where things live
 
@@ -33,12 +38,38 @@ clean URLs, trailing slashes (`/es/`; Vercel adds the slash first, which is why 
 | Contact CTA (WhatsApp `wa.me` link + prefilled greeting, EN/ES) | `contact.whatsappHref` in `src/i18n/dict.ts` |
 | Home page (head, SEO meta, JSON-LD, i18n script) | `src/components/HomePage.astro`, rendered by `src/pages/index.astro` (EN, `/`) and `src/pages/es/index.astro` (ES, `/es/`) |
 | Home page sections | `src/components/home/*.astro` |
-| Client behaviour (rain, intro gate, music, decode, keys, cards) | `src/scripts/home.ts` |
+| Shared carousel and click-to-reveal card | `src/components/home/Carousel.astro`, `ProductCard.astro` |
+| Shared card types | `src/data/types.ts` |
+| Client behaviour (rain, intro gate, music, decode, keys, cards, carousels) | `src/scripts/home.ts` |
+| Playwright tests | `tests/`, config in `playwright.config.ts` |
+| CI (check, build, test; no deploy) | `.github/workflows/ci.yml` |
 | Background music | `public/audio/bgm.ogg` (Opus 96 kbps) + `bgm.m4a` (AAC 112 kbps fallback), loudness-normalized to -16 LUFS |
 | Fonts (self-hosted woff2) | `public/fonts/`, declared in `src/styles/fonts.css`, preloaded in `src/components/Head.astro` |
 | Styles | `src/styles/tokens.css` (colors/fonts), `home.css` (home; the 404 page has its own small inline styles) |
 | Processed images | `public/img/` (photo `rafael-mateo-*` AVIF/WebP/JPG, 2× EDSR upscale with a subtle phosphor duotone; DoctoresRD logo; Mala Noche No! logo `mala-noche-no-logo` AVIF/WebP/PNG; Meta Analyze Papers transparent wordmark `meta-analyze-papers-logo` AVIF/WebP/PNG; HeartCORE key art `heartcore-*` AVIF/WebP 560+1168, JPG 800) |
 | OG image / favicons / manifest | `public/og-image.png`, `public/favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-192.png`, `icon-512*.png`, `site.webmanifest` |
+
+## Testing and CI
+
+Playwright tests live in `tests/` and cover language detection, section order and keyboard shortcuts,
+the Projects carousel (including the HeartCORE and Meta Analyze Papers cards), synthesized sound
+effects, typewriter text hover, mobile audio unlock, and the footer rabbit. They expect a built site
+served by `astro preview` (the Playwright config starts that server, and builds first when you are
+not already running one).
+
+```bash
+npm run check
+npm run build
+npm test
+```
+
+`.github/workflows/ci.yml` runs the same three steps on every push and pull request, on Node 22.12,
+and does not deploy.
+
+There is no ESLint config. The current `eslint-plugin-astro` line requires ESLint 10, which (along
+with `typescript-eslint` 8.72) pulls in a moderate `minimatch` advisory, so linting was left out to
+keep `npm audit` at zero. Prettier is available as `npm run format` if you want to format a change;
+it is not applied automatically, so existing files are not mass-rewritten.
 
 ## Contact
 
@@ -58,7 +89,7 @@ description, canonical and `hreflang` alternates. Components get the page langua
 The EN/ES buttons are real links to `/` and `/es/` (crawlers and new tabs get the server-rendered page).
 A plain click switches instantly in place (no reload, the intro gate isn't shown again), updates the URL
 with `history.pushState`, the canonical and `<html lang>`, and saves the choice in `localStorage`
-(`lang`). Back/forward re-apply the language of the URL. A saved choice wins on later visits; on a first
+(`langChoice`). Back/forward re-apply the language of the URL. A saved choice wins on later visits; on a first
 visit to `/` a Spanish browser (`es*`) switches to Spanish client-side. Nothing ever redirects on the
 server, so bots always see the page for the URL they asked for.
 
@@ -73,7 +104,6 @@ Add one object to the `projects` array in `src/data/projects.ts`:
 ```ts
 {
   id: 'my-app',                 // also used in the window title (~/projects/my-app)
-  kind: 'product',              // 'product' = click to reveal; 'company' = informational, never clickable
   name: 'My App',
   logo: { webp: '/img/my-app.webp', png: '/img/my-app.png', width: 800, height: 200,
           alt: { en: 'My App logo', es: 'Logo de My App' } },
@@ -106,8 +136,9 @@ Optional fields:
 - `githubUrl` is optional: leave it out until a repo exists and no GitHub link is shown.
 
 Current order: DoctoresRD, Meta Analyze Papers (forest green `#2f6b4f` + cream; the cream wordmark was
-lifted off its green background into a transparent logo and sits on a CSS forest-green plate), HeartCORE (a game in
-development; crimson `#c1121f` with steel). Live products come before the in-development game.
+lifted off its green background into a transparent logo and sits on a CSS forest-green plate), CajitaRD
+(a Dominican POS; terracotta `#c45c26` + cream), HeartCORE (a game in development; crimson `#c1121f`
+with steel). Live products come before the in-development game.
 
 Put a transparent logo (WebP + PNG fallback) or the key-art set in `public/img/`. Projects show in a horizontal carousel
 (scroll-snap, swipe, ◀/▶ buttons, ←/→ when the track is focused, dots plus a `[n/total]` indicator). When every
@@ -216,7 +247,7 @@ panel's scan or any hover sound, stays silent while scrolling, and never stacks 
 
 **Scroll ticks** follow the distance scrolled: one tick per `SCROLL_STEP_PX` (75 px; 100 px on touch),
 capped at `SCROLL_MAX_PER_SEC` (14/s; 10/s on touch), with slight random pitch and a pitch that rises up to
-+25% with scroll speed. The smooth scroll from the 1-4 keys and in-page nav/anchor links is silent
++25% with scroll speed. The smooth scroll from the 1-5 keys and in-page nav/anchor links is silent
 except for the section blip. Hovers caused by content sliding under a still pointer while scrolling
 stay silent.
 
@@ -242,7 +273,7 @@ rAF loop reads `scrollY` in addition to `scroll` events (some mobile browsers fi
 
 ## Keyboard & accessibility
 
-`1`-`4` jump to projects / about / skills / contact (page order: hero, projects, about, skills, contact). `Esc` closes an open project card. Focus rings are
+`1`-`5` jump to projects / clients / about / skills / contact (page order: hero, projects, clients, about, skills, contact). `Esc` closes an open project or client card. Focus rings are
 visible on everything. With `prefers-reduced-motion`, the rain is drawn once as a static frame and the
 glitch, decode, reveal and gate animations are replaced by quick fades.
 
