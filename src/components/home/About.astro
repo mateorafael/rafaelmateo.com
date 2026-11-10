@@ -1,4 +1,8 @@
 ---
+/**
+ * ~/about: bio, timeline, education and interest tiles. Copy lives in the
+ * dictionary under `timeline.<id>`, `about.*` and `interests.<id>`.
+ */
 import Window from './Window.astro';
 import SectionHead from './SectionHead.astro';
 import PixelIcon from './PixelIcon.astro';
@@ -30,7 +34,7 @@ const tr = useT(Astro);
       <p class="prompt"><span class="ps1">$</span> <span data-i18n="about.timelineCmd">{tr('about.timelineCmd')}</span></p>
       <h3 class="sr-only" data-i18n="about.timelineTitle">{tr('about.timelineTitle')}</h3>
       <ol class="timeline">
-        {timeline.map((id, i) => (
+        {timeline.map((id) => (
           <li class="tl">
             <span class="tl__node" aria-hidden="true">{current.has(id) ? '◆' : '◇'}</span>
             <div class="tl__body">

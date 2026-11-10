@@ -1,4 +1,4 @@
-/* "Follow the white rabbit": the pixel rabbit in the footer lane (markup: Rabbit.astro).
+/** "Follow the white rabbit": the pixel rabbit in the footer lane (markup: Rabbit.astro).
  *  - Hops left → right slowly (one crossing takes 18-25 s), stops now and then to sit and twitch
  *    its ears/nose, runs off the right edge and comes back after a short random pause.
  *  - Leaves a faint trail of green glyphs where it lands.

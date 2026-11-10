@@ -318,6 +318,11 @@ export function soundFor(el: Element): SoundName | null {
  *  smoothly so the output can never exceed LIMIT_DB + ~1 dB (≈ -3 dBFS). Unlike a
  *  DynamicsCompressorNode it adds no make-up gain or lookahead, so normal levels are untouched. */
 let curveCache: Float32Array | null = null;
+/**
+ * Soft-knee waveshaper curve for the SFX limiter. Linear below `LIMIT_DB - 2`
+ * (about -4 dBFS), then a tanh knee that never exceeds `LIMIT_DB + 1`
+ * (about -1 dBFS). Built once and reused.
+ */
 function limiterCurve() {
   if (curveCache) return curveCache;
   const n = 4096, c = new Float32Array(n);
@@ -329,6 +334,10 @@ function limiterCurve() {
   }
   return (curveCache = c);
 }
+/**
+ * Master SFX bus: gain (`MASTER`) into a static limiter, then the destination.
+ * Raising MASTER cannot clip past the ceiling.
+ */
 export function makeBus(ctx: BaseAudioContext, dest: AudioNode = ctx.destination) {
   const g = ctx.createGain();
   g.gain.value = MASTER;
@@ -339,7 +348,7 @@ export function makeBus(ctx: BaseAudioContext, dest: AudioNode = ctx.destination
   g.connect(pre).connect(lim).connect(dest);
   return g;
 }
-/** Render one sound into a bus from makeBus (any (Offline)AudioContext). Returns its length in seconds. */
+/** Render one named sound into a bus from `makeBus`. Returns its length in seconds. */
 export function render(ctx: BaseAudioContext, bus: AudioNode, name: SoundName, t = ctx.currentTime, r = Math.random, k = 1) {
   return SOUNDS[name]({ ctx, out: bus, t: t + 0.005, r, k });
 }
@@ -359,7 +368,8 @@ export function initSfx(opts: { enabled: () => boolean; duck?: (ms: number) => v
 
   const unlock = () => {
     if (ctx || !armed) return;
-    const AC = window.AudioContext || (window as any).webkitAudioContext;
+    // Safari still prefixes the constructor; the unprefixed name is used everywhere else.
+    const AC = window.AudioContext || window.webkitAudioContext;
     if (AC) { ctx = new AC(); bus = makeBus(ctx); }
   };
   // Mobile browsers only start/resume audio inside a real user gesture (click, touchend,
@@ -372,7 +382,7 @@ export function initSfx(opts: { enabled: () => boolean; duck?: (ms: number) => v
     if (!armed || (!force && !opts.enabled())) return;
     unlock();
     if (!ctx) return;
-    try { const s = (navigator as any).audioSession; if (s && s.type !== 'playback') s.type = 'playback'; } catch {}
+    try { const session = navigator.audioSession; if (session && session.type !== 'playback') session.type = 'playback'; } catch {}
     if (ctx.state !== 'running') {
       ctx.resume().catch(() => {});
       try {
@@ -434,9 +444,16 @@ export function initSfx(opts: { enabled: () => boolean; duck?: (ms: number) => v
     return b;
   };
   const caretAt = (x: number, y: number): [Node, number] | null => {
-    const d = document as any;
-    if (d.caretPositionFromPoint) { const c = d.caretPositionFromPoint(x, y); return c ? [c.offsetNode, c.offset] : null; }
-    if (d.caretRangeFromPoint) { const r = d.caretRangeFromPoint(x, y); return r ? [r.startContainer, r.startOffset] : null; }
+    if (document.caretPositionFromPoint) {
+      const c = document.caretPositionFromPoint(x, y);
+      return c ? [c.offsetNode, c.offset] : null;
+    }
+    // Safari: caretRangeFromPoint is the only API; the standard method above is missing.
+    const rangeFromPoint = document.caretRangeFromPoint?.bind(document);
+    if (rangeFromPoint) {
+      const r = rangeFromPoint(x, y);
+      return r ? [r.startContainer, r.startOffset] : null;
+    }
     return null;
   };
   const range = document.createRange();

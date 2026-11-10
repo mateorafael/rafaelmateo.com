@@ -1,7 +1,10 @@
 ---
-// Intro gate ("Enter the Matrix"). Overlay only: the page renders underneath and stays in the
-// HTML for crawlers. Hidden by default; the inline script in index.astro adds html.gating
-// before first paint (so no-JS visitors never see it). Behaviour: initGate in src/scripts/home.ts.
+/**
+ * Intro gate ("Enter the Matrix"). Overlay only: the page renders underneath
+ * and stays in the HTML for crawlers. Hidden by default; the inline script
+ * in HomePage.astro adds `html.gating` before first paint, so no-JS visitors
+ * never see it. Behaviour lives in `initGate` in src/scripts/home.ts.
+ */
 import { useT } from '../../i18n';
 import { jp } from '../../i18n/dict';
 const tr = useT(Astro);

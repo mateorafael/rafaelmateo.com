@@ -1,5 +1,8 @@
 ---
-// Section heading: "[n] ~/name" with prompt prefix and a Japanese sub-label.
+/**
+ * Section heading: "[n] ~/name" with a prompt-style number and a decorative
+ * Japanese sub-label. The title is the section's accessible name (`id`-title).
+ */
 import { useT } from '../../i18n';
 interface Props { n: number; id: string; titleKey: string; jp: string }
 const { n, id, titleKey, jp } = Astro.props;

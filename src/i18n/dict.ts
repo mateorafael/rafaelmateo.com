@@ -6,8 +6,9 @@
  *   `data-i18n="dot.path"`; the client script swaps text instantly on language change.
  * - Japanese decorative text is NOT here on purpose: it is identical in both languages
  *   and lives in `jp` below.
- * - Project copy (names, summaries, descriptions) lives in `src/data/projects.ts` and is
- *   merged into this dictionary under `projects.items.<id>` by `getDict()`.
+ * - Project and client copy lives in `src/data/projects.ts` and `src/data/clients.ts`, and
+ *   is merged under `projects.items.<id>` / `clients.items.<id>` by `getDict()`.
+ * - Shared card and carousel strings live under `card` and `carousel`.
  */
 
 /** Decorative Japanese text: same in both languages, never main content. */

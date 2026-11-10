@@ -1,4 +1,7 @@
-// /sitemap.xml: both language versions of the home page, with hreflang alternates.
+/**
+ * /sitemap.xml: both language versions of the home page, with hreflang
+ * alternates and a lastmod date (the build date).
+ */
 import { site } from '../data/site';
 
 export function GET() {

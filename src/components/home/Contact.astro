@@ -1,12 +1,15 @@
 ---
+/**
+ * ~/contact: GitHub, X, and the WhatsApp CTA. There is no email address on
+ * purpose. The prefilled greeting follows the language switch; the number
+ * lives only in the wa.me link, never as visible text.
+ */
 import Window from './Window.astro';
 import SectionHead from './SectionHead.astro';
 import PixelIcon from './PixelIcon.astro';
 import { site } from '../../data/site';
 import { useT } from '../../i18n';
 import { jp } from '../../i18n/dict';
-// No email address on purpose. The main call to action is WhatsApp (wa.me link; the number is
-// never shown as visible text). The prefilled greeting follows the language switch.
 const tr = useT(Astro);
 ---
 <section class="section" id="contact" aria-labelledby="contact-title" data-section>

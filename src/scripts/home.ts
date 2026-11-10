@@ -12,8 +12,17 @@
 import { initSfx, type Sfx } from './sfx';
 import { initRabbit } from './rabbit';
 
-declare global {
-  interface Window { __setLang?: (lang: string, push?: boolean, save?: boolean) => void; __i18n?: any }
+/**
+ * Look up a dotted key (`a11y.musicOn`, `gate.mute`) in the dictionary
+ * HomePage.astro stashes on `window.__i18n`.
+ */
+function i18nLookup(lang: string | undefined, key: string): string | undefined {
+  const root = lang ? window.__i18n?.[lang] : undefined;
+  const v = key.split('.').reduce<I18nNode | undefined>((o, x) => {
+    if (o && typeof o === 'object' && x in o) return o[x];
+    return undefined;
+  }, root);
+  return typeof v === 'string' ? v : undefined;
 }
 
 const root = document.documentElement;
@@ -269,7 +278,7 @@ function startRainField(canvas: HTMLCanvasElement) {
   addEventListener('resize', () => { clearTimeout(rt); rt = window.setTimeout(resize, 150); });
   document.addEventListener('visibilitychange', () => (document.hidden ? pause() : play()));
   document.fonts?.load(`16px DotGothic16`, 'ｱ').then(buildAtlas).catch(() => {});
-  if (debug) (window as any).__rainField = { debug, get state() { return { px, py, ps, bs, box: box?.className, cols: cols.length }; } };
+  if (debug) window.__rainField = { debug, get state() { return { px, py, ps, bs, box: box?.className, cols: cols.length }; } };
 }
 
 function startRainClassic(canvas: HTMLCanvasElement) {
@@ -377,6 +386,11 @@ function runHeroIntro() {
 }
 
 /* ---------------------------------------------------- lang + clock -- */
+/**
+ * Wire the EN/ES links so a plain click switches language in place (no reload,
+ * no intro gate) and updates the URL. Modifier-clicks and middle-clicks keep
+ * their normal "open the other language in a new tab" behaviour.
+ */
 function initLang() {
   // EN/ES are real links (/ and /es/), so crawlers and new tabs get the server-rendered page.
   // A plain click switches instantly instead (no reload, no intro gate) and updates the URL.
@@ -442,6 +456,11 @@ function initSpy() {
 }
 
 /* -------------------------------------------------- project cards -- */
+/**
+ * Click-to-reveal cards (Projects and Happy Clients). The face is a button
+ * (`aria-expanded`); Esc or the close control shuts the open panel and
+ * returns focus. Open/close sounds come from the SFX system.
+ */
 function initCards() {
   const cards = document.querySelectorAll<HTMLElement>('.card--product');
   const setOpen = (card: HTMLElement, open: boolean, focusBack = false) => {
@@ -487,7 +506,7 @@ function initMusic(): Music {
   const VOLUME = 0.35;
   const KEY = 'music';
   const label = btn.querySelector<HTMLElement>('.music__label')!;
-  const tr = (k: string): string => window.__i18n?.[root.lang]?.a11y?.[k] ?? window.__i18n?.en?.a11y?.[k] ?? k;
+  const tr = (k: string): string => i18nLookup(root.lang, `a11y.${k}`) ?? i18nLookup('en', `a11y.${k}`) ?? k;
   let state: 'off' | 'pending' | 'playing' = 'off';
   let fade = 0;
   let resumeOnShow = false;
@@ -577,7 +596,7 @@ function initGate(music: Music, sfx: Sfx, onEnter: () => void) {
     if (!altBtn) return;
     const k = altKey();
     altBtn.dataset.i18n = k;
-    altBtn.textContent = k.split('.').reduce((o: any, x) => o?.[x], window.__i18n?.[root.lang]) ?? altBtn.textContent;
+    altBtn.textContent = i18nLookup(root.lang, k) ?? altBtn.textContent;
   };
   syncAlt();
   document.addEventListener('langchange', syncAlt);
@@ -689,6 +708,12 @@ function initGate(music: Music, sfx: Sfx, onEnter: () => void) {
 }
 
 /* ------------------------------------------------------- carousel -- */
+/**
+ * Scroll-snap carousel chrome. Runs once per `[data-carousel]` so Projects
+ * and Happy Clients share the same behaviour. Controls hide when every
+ * card fits (`is-static`). The position readout uses an en dash when more
+ * than one card is in view ("3–4/4"); that is existing on-screen copy.
+ */
 function initCarousel() {
   document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((root) => {
     const track = root.querySelector<HTMLElement>('[data-track]')!;

@@ -1,4 +1,4 @@
-/* Design tokens shared by the home page and the blog/archive layout. */
+/* Design tokens (color, typography, spacing) used by the home page and the 404 page. */
 :root {
   --bg: #060a08;
   --bg-2: #0a100d;

@@ -1,3 +1,4 @@
+/** Astro locals: the language of the page currently being rendered. */
 /// <reference types="astro/client" />
 declare namespace App {
   interface Locals {

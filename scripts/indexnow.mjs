@@ -1,3 +1,4 @@
+/** Ping IndexNow (Bing/Yandex) with / and /es/ after a production deploy. */
 // Ping IndexNow (Bing, Yandex, Seznam, Naver...) after a production deploy:
 //   npm run indexnow
 // The key file public/<key>.txt must already be live at https://rafaelmateo.com/<key>.txt.

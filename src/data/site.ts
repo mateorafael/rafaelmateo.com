@@ -1,5 +1,7 @@
-// Site-wide settings (used by SEO tags and the sitemap).
-// UI copy for the home page lives in src/i18n/dict.ts.
+/**
+ * Site-wide settings used by SEO tags, the sitemap, and the contact list.
+ * UI copy for the home page lives in src/i18n/dict.ts.
+ */
 export const site = {
   url: 'https://rafaelmateo.com',
   title: 'Rafael Mateo',

@@ -241,6 +241,7 @@ html.entering .bar { animation: bar-in 0.5s steps(5, end) 0.75s forwards; }
 .portrait--fallback .portrait__fallback { display: grid; }
 
 /* ------------------------------------------------------------ sections -- */
+/* Shared section chrome: wrap, numbered heading, prompt line. */
 .wrap { max-width: 1240px; margin: 0 auto; padding: 0 28px; }
 .section { padding: 64px 0 40px; }
 .shead { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; }
@@ -253,7 +254,8 @@ html.entering .bar { animation: bar-in 0.5s steps(5, end) 0.75s forwards; }
 .section__cmd { margin-top: -10px; }
 .mini { font-family: var(--f-vt); font-size: 19px; color: var(--green); margin: 18px 0 6px; }
 
-/* about tiling */
+/* ------------------------------------------------------------ about -- */
+/* Bio, timeline, education and interests in a 12-column tile grid. */
 .tiles { display: grid; gap: 18px; }
 .tiles--about { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-areas: 'bio bio bio bio bio bio bio tl tl tl tl tl' 'edu edu edu edu edu int int int int int int int'; }
 .t-bio { grid-area: bio; }
@@ -281,7 +283,8 @@ html.entering .bar { animation: bar-in 0.5s steps(5, end) 0.75s forwards; }
 .pixicon .pa { fill: var(--orange); }
 .pixicon { filter: drop-shadow(0 0 4px rgba(0, 255, 156, 0.4)); }
 
-/* skills */
+/* ------------------------------------------------------------ skills -- */
+/* Skill groups as "packages" in a 3-column grid (2, then 1, on smaller screens). */
 .pkgs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 32px; }
 @media (max-width: 1000px) { .pkgs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .pkgs { grid-template-columns: 1fr; gap: 20px; } }
@@ -291,8 +294,8 @@ html.entering .bar { animation: bar-in 0.5s steps(5, end) 0.75s forwards; }
 .pkg__tick { color: var(--green); flex: none; }
 .pkgs__foot { margin: 22px 0 0; font-size: 12.5px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 12px; }
 
-/* ------------------------------------------------------------ projects -- */
-/* carousel */
+/* ------------------------------------------------ projects + clients -- */
+/* Shared carousel and click-to-reveal card styles (Projects and Happy Clients). */
 .carousel { --gap: 20px; --per: 2; position: relative; }
 .carousel__head { display: flex; align-items: center; gap: 14px; min-height: 34px; margin-bottom: 12px; font: 400 17px/1 var(--f-vt); }
 .carousel__pos { margin: 0; color: var(--text); min-width: 52px; }
