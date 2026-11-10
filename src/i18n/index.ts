@@ -1,5 +1,6 @@
 import { dict, type Dict, type Lang } from './dict';
 import { projects } from '../data/projects';
+import { clients } from '../data/clients';
 
 /** Full dictionary for one language, with project copy merged in. */
 export function getDict(lang: Lang) {
@@ -7,7 +8,11 @@ export function getDict(lang: Lang) {
   for (const p of projects) {
     items[p.id] = { name: p.name, summary: p.summary[lang], description: p.description[lang], logoAlt: (p.image ?? p.logo)?.alt[lang] ?? p.name };
   }
-  return { ...(dict[lang] as Dict), projects: { ...dict[lang].projects, items } };
+  const clientItems: Record<string, { name: string; summary: string; description: string; logoAlt: string }> = {};
+  for (const c of clients) {
+    clientItems[c.id] = { name: c.name, summary: c.summary[lang], description: c.description[lang], logoAlt: c.logo?.alt[lang] ?? c.name };
+  }
+  return { ...(dict[lang] as Dict), projects: { ...dict[lang].projects, items }, clients: { ...dict[lang].clients, items: clientItems } };
 }
 
 /** Look up a dotted key ("hero.tagline", "skills.groups.ai.items.0"). Throws at build time on typos. */

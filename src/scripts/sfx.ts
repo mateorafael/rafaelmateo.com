@@ -28,7 +28,7 @@ const SCROLL_STEP_PX = 75; // one detent tick per this many px scrolled (mouse/t
 const SCROLL_STEP_TOUCH_PX = 100; // touch scrolling: fewer ticks (and the brighter scrollTickTouch sound)
 const SCROLL_MAX_PER_SEC = 14; // touch: SCROLL_MAX_PER_SEC_TOUCH
 const SCROLL_MAX_PER_SEC_TOUCH = 10;
-const SECTIONS = ['projects', 'about', 'skills', 'contact']; // "section lock" blip when one becomes active
+const SECTIONS = ['projects', 'clients', 'about', 'skills', 'contact']; // "section lock" blip when one becomes active
 const QUIET_AFTER_ARM_MS = 2000;
 // Typewriter text hover
 const TEXT_BLOCKS = 'p, h1, h2, h3, h4, li, dd, dt, figcaption, .prompt, .lead'; // readable text containers

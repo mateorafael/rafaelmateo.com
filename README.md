@@ -1,6 +1,6 @@
 # rafaelmateo.com
 
-Personal site of Rafael Mateo (independent engineer: websites, web apps and AI integrations for clients): a single-page portfolio with a cyber / terminal / pixel / Japanese look,
+Personal site of Rafael Mateo (independent engineer: websites, web apps and AI integrations for clients): a single-page portfolio with a cyber / terminal / pixel / Japanese look, a Happy Clients section,
 built as a static [Astro](https://astro.build) site. No UI framework. The only runtime JS is one small
 bundled script plus two inline snippets (i18n and the pre-paint language check). Fonts are self-hosted. The Matrix rain is a
 hand-rolled `<canvas>`.
@@ -28,6 +28,7 @@ clean URLs, trailing slashes (`/es/`; Vercel adds the slash first, which is why 
 | --- | --- |
 | All UI copy, EN + ES | `src/i18n/dict.ts` |
 | Projects (cards in `~/projects`) | `src/data/projects.ts` |
+| Happy Clients (cards in `~/clients`) | `src/data/clients.ts` |
 | Site settings, social links (GitHub, X), SEO defaults | `src/data/site.ts` |
 | Contact CTA (WhatsApp `wa.me` link + prefilled greeting, EN/ES) | `contact.whatsappHref` in `src/i18n/dict.ts` |
 | Home page (head, SEO meta, JSON-LD, i18n script) | `src/components/HomePage.astro`, rendered by `src/pages/index.astro` (EN, `/`) and `src/pages/es/index.astro` (ES, `/es/`) |
@@ -36,7 +37,7 @@ clean URLs, trailing slashes (`/es/`; Vercel adds the slash first, which is why 
 | Background music | `public/audio/bgm.ogg` (Opus 96 kbps) + `bgm.m4a` (AAC 112 kbps fallback), loudness-normalized to -16 LUFS |
 | Fonts (self-hosted woff2) | `public/fonts/`, declared in `src/styles/fonts.css`, preloaded in `src/components/Head.astro` |
 | Styles | `src/styles/tokens.css` (colors/fonts), `home.css` (home; the 404 page has its own small inline styles) |
-| Processed images | `public/img/` (photo `rafael-mateo-*` AVIF/WebP/JPG, 2× EDSR upscale with a subtle phosphor duotone; DoctoresRD logo; Meta Analyze Papers transparent wordmark `meta-analyze-papers-logo` AVIF/WebP/PNG; HeartCORE key art `heartcore-*` AVIF/WebP 560+1168, JPG 800) |
+| Processed images | `public/img/` (photo `rafael-mateo-*` AVIF/WebP/JPG, 2× EDSR upscale with a subtle phosphor duotone; DoctoresRD logo; Mala Noche No! logo `mala-noche-no-logo` AVIF/WebP/PNG; Meta Analyze Papers transparent wordmark `meta-analyze-papers-logo` AVIF/WebP/PNG; HeartCORE key art `heartcore-*` AVIF/WebP 560+1168, JPG 800) |
 | OG image / favicons / manifest | `public/og-image.png`, `public/favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-192.png`, `icon-512*.png`, `site.webmanifest` |
 
 ## Contact
@@ -113,7 +114,15 @@ Put a transparent logo (WebP + PNG fallback) or the key-art set in `public/img/`
 card fits on screen, the controls hide themselves, so nothing needs configuring as the list grows. The text is merged into the i18n dictionary
 automatically, so the language switch covers it too.
 
-## White rabbit
+## Happy Clients
+
+`src/data/clients.ts` is the list for the Happy Clients section (`#clients`), placed right after
+Projects. Cards use the same click-to-reveal carousel pattern, with "Check it out" / "Míralo"
+pointing at the client's site. The first entry is Mala Noche No! (a bar in Santo Domingo): their
+logo and ink / cream / gold colours come from https://malanocheno.grok.me, and the card notes that
+the website is by Rafael and that they use CajitaRD as their POS (linked to https://cajitard.grok.me).
+
+
 
 A small pixel rabbit ("follow the white rabbit") hops across a 40px lane sitting on the footer's top border
 (34px on phones), in the empty margin above it, so it never covers footer text. The sprite is hand-drawn pixel
@@ -147,8 +156,9 @@ Goal: searching "Rafael Mateo" should surface this site. What's in place:
   naming DoctoresRD, AI, full-stack and math, and a real `<h1>` with "Rafael Mateo".
 - Canonical + `hreflang` en / es / x-default on both pages; same alternates in the sitemap.
 - JSON-LD `@graph` in `HomePage.astro`: `WebSite`, `ProfilePage` → `Person` (jobTitle,
-  knowsAbout, sameAs X + GitHub, photo), `SoftwareApplication`
-  (DoctoresRD; Meta Analyze Papers as `ResearchApplication`) and `VideoGame` (HeartCORE, `creativeWorkStatus: 'In development'`, no url). Education is only mentioned as studying at the City University of New York (CUNY), plus a line about how it shaped his thinking (no major, minor or degree, no `alumniOf`). No email on purpose.
+  knowsAbout, sameAs X + GitHub, photo), `SoftwareApplication` (DoctoresRD; Meta Analyze Papers as
+  `ResearchApplication`; CajitaRD as `BusinessApplication`), `WebSite` for the Mala Noche No! client
+  site (a `BarOrPub` in Santo Domingo) and `VideoGame` (HeartCORE, `creativeWorkStatus: 'In development'`, no url). Education is only mentioned as studying at the City University of New York (CUNY), plus a line about how it shaped his thinking (no major, minor or degree, no `alumniOf`). No email on purpose.
 - Open Graph `profile` + Twitter card (`@rafaelmateo`), absolute 1200×630 image.
 - Photo files and alt text carry the name (`rafael-mateo-*`).
 - **IndexNow:** key file `public/ec14ddd109a7c4f31cf8dc7ac4cc2de6.txt`. After a production deploy run
@@ -190,7 +200,7 @@ Hovering things plays short synthesized blips (Web Audio API, no audio files), a
 | Gate button press / click | `hum` (power-up) / `startup` (layered with the music fade-in) |
 | Scrolling (wheel, trackpad, keys, scrollbar) | `scrollTick`: soft detent click, ~8 dB under the hover sounds |
 | Scrolling on touch screens | `scrollTickTouch`: brighter detent (2-5 kHz, for phone speakers), ~6 dB louder than `scrollTick` |
-| A new section (projects / about / skills / contact) reaches mid-screen | `lock`: tiny double blip |
+| A new section (projects / clients / about / skills / contact) reaches mid-screen | `lock`: tiny double blip |
 | Moving the mouse across plain text | `clack` (typewriter key), `thunk` (spacebar, on gaps between words), `ding` (carriage return, moving to another line) |
 
 **Typewriter text hover** (desktop only): on `pointermove` (one check per animation frame),

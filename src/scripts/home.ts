@@ -4,7 +4,7 @@
  *  - Intro gate ("Enter the Matrix") that starts the background music + falling-rain transition
  *  - Background music toggle in the status bar (remembers the visitor's choice)
  *  - Hero name decode/scramble
- *  - Language toggle, clock, keyboard shortcuts 1-4, active-workspace tracking
+ *  - Language toggle, clock, keyboard shortcuts 1-5, active-workspace tracking
  *  - DoctoresRD-style expandable project cards (aria-expanded, Esc to close)
  *  - Reveal-on-scroll for panels
  *  - Synthesized hover/click sound effects (src/scripts/sfx.ts), only while the music is on
@@ -404,7 +404,7 @@ function initClock() {
 }
 
 /* ---------------------------------------------- navigation + keys -- */
-const sectionIds = ['projects', 'about', 'skills', 'contact'];
+const sectionIds = ['projects', 'clients', 'about', 'skills', 'contact'];
 function go(id: string) {
   const el = document.getElementById(id);
   if (!el) return;
@@ -421,7 +421,7 @@ function initKeys() {
     const t = e.target as HTMLElement;
     if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
     const n = Number(e.key);
-    if (n >= 1 && n <= 4) { e.preventDefault(); go(sectionIds[n - 1]); }
+    if (n >= 1 && n <= sectionIds.length) { e.preventDefault(); go(sectionIds[n - 1]); }
   });
   document.querySelectorAll<HTMLAnchorElement>('a[data-ws]').forEach((a) =>
     a.addEventListener('click', (e) => { e.preventDefault(); go(a.dataset.ws!); }),
@@ -732,7 +732,10 @@ function initCarousel() {
     // Dot labels follow the language switch.
     const label = (lang: string) => dots.forEach((d, i) => {
       const name = cards[i]?.querySelector('.card__name')?.textContent?.trim() || '';
-      d.setAttribute('aria-label', `${window.__i18n?.[lang]?.projects?.goTo ?? 'Go to project'} ${i + 1}: ${name}`);
+      const goKey = (root.dataset.goKey ?? 'projects.goTo').split('.');
+      const dict = window.__i18n?.[lang] as Record<string, Record<string, string>> | undefined;
+      const go = dict?.[goKey[0]]?.[goKey[1]] ?? 'Go to';
+      d.setAttribute('aria-label', `${go} ${i + 1}: ${name}`);
     });
     document.addEventListener('langchange', (e) => label((e as CustomEvent).detail));
     label(root.ownerDocument.documentElement.lang);

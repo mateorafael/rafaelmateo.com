@@ -310,20 +310,20 @@ html.entering .bar { animation: bar-in 0.5s steps(5, end) 0.75s forwards; }
 .carousel__btn:disabled { color: var(--faint); border-color: var(--line); cursor: default; opacity: 0.6; }
 /* everything fits → no controls at all */
 .carousel.is-static .carousel__head { display: none; }
-.projects {
+.projects, .clients {
   display: flex; gap: var(--gap); align-items: flex-start;
   overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-behavior: smooth; scroll-padding-inline: 4px;
   scrollbar-width: none; padding: 4px 4px 8px; margin: -4px -4px 0;
 }
-.projects::-webkit-scrollbar { display: none; }
-.projects:focus-visible { outline-offset: 2px; }
-.projects > .card { flex: 0 0 calc((100% - (var(--per) - 1) * var(--gap)) / var(--per)); scroll-snap-align: start; min-width: 0; }
+.projects::-webkit-scrollbar, .clients::-webkit-scrollbar { display: none; }
+.projects:focus-visible, .clients:focus-visible { outline-offset: 2px; }
+.projects > .card, .clients > .card { flex: 0 0 calc((100% - (var(--per) - 1) * var(--gap)) / var(--per)); scroll-snap-align: start; min-width: 0; }
 /* edge fade when more cards are off-screen */
-.carousel.can-next .projects { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent); }
-.carousel.can-prev .projects { -webkit-mask-image: linear-gradient(90deg, transparent, #000 48px); mask-image: linear-gradient(90deg, transparent, #000 48px); }
-.carousel.can-prev.can-next .projects { -webkit-mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent); }
+.carousel.can-next .projects, .carousel.can-next .clients { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent); }
+.carousel.can-prev .projects, .carousel.can-prev .clients { -webkit-mask-image: linear-gradient(90deg, transparent, #000 48px); mask-image: linear-gradient(90deg, transparent, #000 48px); }
+.carousel.can-prev.can-next .projects, .carousel.can-prev.can-next .clients { -webkit-mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent); }
 @media (max-width: 600px) { .carousel__word { display: none; } .carousel__head { gap: 10px; } .carousel__btn { min-width: 44px; min-height: 40px; } }
-@media (max-width: 900px) { .carousel { --per: 1; --gap: 14px; } .projects > .card { flex-basis: 88%; } .carousel__hint { display: none; } }
+@media (max-width: 900px) { .carousel { --per: 1; --gap: 14px; } .projects > .card, .clients > .card { flex-basis: 88%; } .carousel__hint { display: none; } }
 .card { position: relative; background: var(--panel); border: 1px solid var(--line-2); }
 .card::before, .card::after { content: ''; position: absolute; width: 10px; height: 10px; border: 2px solid var(--accent, var(--green)); pointer-events: none; }
 .card::before { top: -2px; left: -2px; border-right: 0; border-bottom: 0; }
@@ -366,6 +366,12 @@ html.entering .bar { animation: bar-in 0.5s steps(5, end) 0.75s forwards; }
    a faint cream sheen on hover instead of a glow */
 .plate--own { background: radial-gradient(ellipse at 50% 45%, rgba(239, 231, 211, 0.06), transparent 70%), var(--plate); border-color: rgba(var(--accent-rgb), 0.55); }
 .plate--own img { width: min(100%, 340px); filter: none; }
+.plate--client img { width: min(100%, 240px); filter: none; }
+.card__toggle:hover .plate--client img, .card.is-open .plate--client img { filter: drop-shadow(0 0 12px rgba(var(--accent-rgb), 0.35)); }
+.card__pos { margin-top: 0.7em; }
+.card__pos a { color: var(--accent-2); text-decoration: underline; text-underline-offset: 2px; }
+.card__pos a:hover { color: var(--accent); }
+
 .card__toggle:hover .plate--own img, .card.is-open .plate--own img { filter: drop-shadow(0 0 8px rgba(239, 231, 211, 0.18)); }
 .card__toggle:hover .plate--own, .card.is-open .plate--own { border-color: rgba(239, 231, 211, 0.35); }
 /* key-art plate (HeartCORE): cover crop at the art's own ratio, steel frame, faint crimson grade + scanlines */
@@ -505,7 +511,7 @@ html.entering .bar { animation: bar-in 0.5s steps(5, end) 0.75s forwards; }
 @keyframes hero-in-photo { from { opacity: 0; transform: translateY(10px) scale(0.98); } }
 .js .reveal { opacity: 0; transform: translateY(14px); transition: opacity 0.6s ease, transform 0.6s ease; }
 .js .reveal.is-in { opacity: 1; transform: none; }
-.js .projects .reveal { transform: none; }
+.js .projects .reveal, .js .clients .reveal { transform: none; }
 .js .tiles .reveal:nth-child(2) { transition-delay: 0.08s; }
 .js .tiles .reveal:nth-child(3) { transition-delay: 0.12s; }
 .js .tiles .reveal:nth-child(4) { transition-delay: 0.16s; }
@@ -573,7 +579,7 @@ html.entering .bar { animation: bar-in 0.5s steps(5, end) 0.75s forwards; }
   .lang__sep { display: none; }
   .music__label { display: none; }
 }
-/* 360px phones: four 44px workspaces + EN/ES + music don't fit next to the "R" logo; the footer has "back to top" */
+/* 360px phones: five 44px workspaces + EN/ES + music don't fit next to the "R" logo; the footer has "back to top" */
 @media (max-width: 385px) {
   .bar__brand { display: none; }
 }

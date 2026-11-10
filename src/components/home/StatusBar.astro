@@ -1,11 +1,12 @@
 ---
-// Sticky WM-style status bar: workspaces 1-4 (left), music toggle + language switch + clock (right).
+// Sticky WM-style status bar: workspaces 1-5 (left), music toggle + language switch + clock (right).
 import { useT, pageLang } from '../../i18n';
 const ws = [
   { n: 1, id: 'projects', key: 'nav.projects' },
-  { n: 2, id: 'about', key: 'nav.about' },
-  { n: 3, id: 'skills', key: 'nav.skills' },
-  { n: 4, id: 'contact', key: 'nav.contact' },
+  { n: 2, id: 'clients', key: 'nav.clients' },
+  { n: 3, id: 'about', key: 'nav.about' },
+  { n: 4, id: 'skills', key: 'nav.skills' },
+  { n: 5, id: 'contact', key: 'nav.contact' },
 ];
 const tr = useT(Astro);
 const lang = pageLang(Astro);

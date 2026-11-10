@@ -13,6 +13,7 @@ import Hero from './home/Hero.astro';
 import About from './home/About.astro';
 import Skills from './home/Skills.astro';
 import Projects from './home/Projects.astro';
+import Clients from './home/Clients.astro';
 import Contact from './home/Contact.astro';
 import SiteFooter from './home/SiteFooter.astro';
 import HintBar from './home/HintBar.astro';
@@ -118,6 +119,21 @@ const jsonLd = {
       creator: { '@id': `${ORIGIN}/#person` },
     },
     {
+      '@type': 'WebSite',
+      '@id': `${ORIGIN}/#mala-noche-no`,
+      name: 'Mala Noche No!',
+      url: 'https://malanocheno.grok.me/',
+      description: lang === 'es'
+        ? 'Carta de cócteles de Mala Noche No!, un bar en Santo Domingo. Sitio hecho por Rafael Mateo; el POS es CajitaRD.'
+        : 'Cocktail menu for Mala Noche No!, a bar in Santo Domingo. Website by Rafael Mateo; the POS is CajitaRD.',
+      creator: { '@id': `${ORIGIN}/#person` },
+      about: {
+        '@type': 'BarOrPub',
+        name: 'Mala Noche No!',
+        address: { '@type': 'PostalAddress', addressLocality: 'Santo Domingo', addressCountry: 'DO' },
+      },
+    },
+    {
       '@type': 'VideoGame',
       '@id': `${ORIGIN}/#heartcore`,
       name: 'HeartCORE',
@@ -210,6 +226,7 @@ const i18n = JSON.stringify({ en: getDict('en'), es: getDict('es') });
       <Hero />
       <div class="wrap">
         <Projects />
+        <Clients />
         <About />
         <Skills />
         <Contact />

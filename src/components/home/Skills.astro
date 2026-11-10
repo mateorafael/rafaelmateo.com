@@ -10,7 +10,7 @@ const groups = ['ai', 'fullstack', 'math', 'data', 'cloud', 'systems'] as const;
 const total = groups.reduce((n, g) => n + dict[lang].skills.groups[g].items.length, 0);
 ---
 <section class="section" id="skills" aria-labelledby="skills-title" data-section>
-  <SectionHead n={3} id="skills" titleKey="skills.title" jp={jp.skills} />
+  <SectionHead n={4} id="skills" titleKey="skills.title" jp={jp.skills} />
   <Window title="~/skills" jp={jp.skills} class="reveal">
     <p class="prompt"><span class="ps1">rafael@mateo:~$</span> <span data-i18n="skills.cmd">{tr('skills.cmd')}</span></p>
     <div class="pkgs">
