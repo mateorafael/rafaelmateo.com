@@ -47,7 +47,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs `npm ci`, `astro check`, the bu
 | Background music | `public/audio/bgm.ogg` (Opus 96 kbps) + `bgm.m4a` (AAC 112 kbps fallback), loudness-normalized to -16 LUFS |
 | Fonts (self-hosted woff2) | `public/fonts/`, declared in `src/styles/fonts.css`, preloaded in `src/components/Head.astro` |
 | Styles | `src/styles/tokens.css` (colors/fonts), `home.css` (home; the 404 page has its own small inline styles) |
-| Processed images | `public/img/` (photo `rafael-mateo-*` AVIF/WebP/JPG, 2× EDSR upscale with a subtle phosphor duotone; DoctoresRD logo; Meta Analyze Papers transparent wordmark `meta-analyze-papers-logo` AVIF/WebP/PNG; HeartCORE key art `heartcore-*` AVIF/WebP 560+1168, JPG 800) |
+| Processed images | `public/img/` (photo `rafael-mateo-*` AVIF/WebP/JPG headshot; DoctoresRD logo; Meta Analyze Papers transparent wordmark `meta-analyze-papers-logo` AVIF/WebP/PNG; HeartCORE key art `heartcore-*` AVIF/WebP 560+1168, JPG 800) |
 | OG image / favicons / manifest | `public/og-image.png`, `public/favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-192.png`, `icon-512*.png`, `site.webmanifest` |
 
 ## Testing and CI
