@@ -530,6 +530,7 @@ html.entering .bar { animation: bar-in 0.5s steps(5, end) 0.75s forwards; }
 .foot__keys { font-family: var(--f-vt); font-size: 16px; }
 .foot__links a { color: var(--muted); }
 .foot__links a:hover { color: var(--green); }
+.foot__sep { color: var(--green-dim); margin: 0 6px; }
 
 /* white rabbit: own 40px lane sitting on the footer's top border (inside the empty margin above it),
    clipped so it never overflows; positioned with transforms only (no layout shift). See rabbit.ts. */

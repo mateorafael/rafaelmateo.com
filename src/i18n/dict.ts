@@ -151,6 +151,7 @@ const en = {
           'PostgreSQL & Prisma',
           'Auth & payments integrations',
           'Testing with Playwright',
+          'ServiceNow development',
         ],
       },
       math: {
@@ -377,6 +378,7 @@ const es: Shape<Dict> = {
           'PostgreSQL y Prisma',
           'Integraciones de autenticación y pagos',
           'Pruebas con Playwright',
+          'Desarrollo en ServiceNow',
         ],
       },
       math: {

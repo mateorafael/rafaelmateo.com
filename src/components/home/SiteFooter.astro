@@ -1,6 +1,6 @@
 ---
 /**
- * Site footer: copyright line, key legend, and the white-rabbit lane.
+ * Site footer: copyright line, key legend, GitHub profile link, and the white-rabbit lane.
  * The year is computed at build time.
  */
 import { useT } from '../../i18n';
@@ -15,6 +15,8 @@ const tr = useT(Astro);
   <p class="foot__copy">© <span id="year">{year}</span> <span data-i18n="footer.copy">{tr('footer.copy')}</span></p>
   <p class="foot__keys" data-i18n="footer.keys">{tr('footer.keys')}</p>
   <p class="foot__links">
+    <a href="https://github.com/mateorafael" target="_blank" rel="noopener noreferrer">GitHub</a>
+    <span class="foot__sep" aria-hidden="true">·</span>
     <a href="#top" data-i18n="footer.top">{tr('footer.top')}</a>
   </p>
 </footer>
