@@ -243,8 +243,8 @@ html.entering .bar { animation: bar-in 0.5s steps(5, end) 0.75s forwards; }
 /* ------------------------------------------------------------ sections -- */
 /* Shared section chrome: wrap, numbered heading, prompt line. */
 .wrap { max-width: 1240px; margin: 0 auto; padding: 0 28px; }
-.section { padding: 64px 0 40px; }
-.shead { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; }
+.section { padding: 40px 0 24px; }
+.shead { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
 .shead__n { font-family: var(--f-vt); font-size: 18px; color: var(--green); }
 .shead__title { font-family: var(--f-pixel); font-size: clamp(17px, 1.6vw, 21px); color: #eafff4; letter-spacing: 0.04em; text-shadow: 0 0 14px rgba(0, 255, 156, 0.25); }
 .shead__title:focus { outline: none; }
@@ -294,8 +294,8 @@ html.entering .bar { animation: bar-in 0.5s steps(5, end) 0.75s forwards; }
 .pkg__tick { color: var(--green); flex: none; }
 .pkgs__foot { margin: 22px 0 0; font-size: 12.5px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 12px; }
 
-/* ------------------------------------------------ projects + clients -- */
-/* Shared carousel and click-to-reveal card styles (Projects and Happy Clients). */
+/* ------------------------------------------------------------ projects -- */
+/* Carousel and click-to-reveal card styles. */
 .carousel { --gap: 20px; --per: 2; position: relative; }
 .carousel__head { display: flex; align-items: center; gap: 14px; min-height: 34px; margin-bottom: 12px; font: 400 17px/1 var(--f-vt); }
 .carousel__pos { margin: 0; color: var(--text); min-width: 52px; }
@@ -321,6 +321,36 @@ html.entering .bar { animation: bar-in 0.5s steps(5, end) 0.75s forwards; }
 .carousel__track::-webkit-scrollbar { display: none; }
 .carousel__track:focus-visible { outline-offset: 2px; }
 .carousel__track > .card { flex: 0 0 calc((100% - (var(--per) - 1) * var(--gap)) / var(--per)); scroll-snap-align: start; min-width: 0; }
+/* Matrix transition. initCarousel sets --ph (how far the track is from the nearest snap point, -0.5..0.5)
+   and --amt (0..1) while it moves, and adds .is-fx until it settles: the cards tip back in 3D depth,
+   glow and split into magenta/cyan phosphor fringes, and a scanline + code-rain sheet sweeps across.
+   Everything is driven by the scroll position, so buttons, dots, arrow keys and swipes all look the same. */
+.carousel { --ph: 0; --amt: 0; }
+.carousel__stage { position: relative; }
+.carousel__fx { display: none; }
+.carousel.is-fx .carousel__track { perspective: 1100px; perspective-origin: 50% 35%; }
+.carousel.is-fx .carousel__track > .card {
+  transform: rotateY(calc(var(--ph) * -42deg)) translateZ(calc(var(--amt) * -90px));
+  opacity: calc(1 - var(--amt) * 0.3);
+  box-shadow: 0 0 calc(var(--amt) * 34px) rgba(0, 255, 156, calc(var(--amt) * 0.45));
+}
+.carousel.is-fx .card__name, .carousel.is-fx .card__teaser {
+  text-shadow: calc(var(--amt) * 4px) 0 rgba(255, 43, 214, 0.8), calc(var(--amt) * -4px) 0 rgba(0, 229, 255, 0.8);
+}
+.carousel.is-fx .carousel__fx {
+  display: block; position: absolute; inset: 0; z-index: 3; pointer-events: none; mix-blend-mode: screen;
+  opacity: calc(var(--amt) * 1.2);
+  background:
+    linear-gradient(90deg, transparent calc(50% + var(--ph) * 120% - 14%), rgba(0, 255, 156, 0.4) calc(50% + var(--ph) * 120%), transparent calc(50% + var(--ph) * 120% + 14%)),
+    repeating-linear-gradient(90deg, rgba(0, 255, 156, 0.22) 0 1px, transparent 1px 17px),
+    repeating-linear-gradient(0deg, rgba(0, 255, 156, 0.16) 0 1px, transparent 1px 3px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .carousel.is-fx .carousel__track { perspective: none; }
+  .carousel.is-fx .carousel__track > .card { transform: none; opacity: 1; box-shadow: none; }
+  .carousel.is-fx .card__name, .carousel.is-fx .card__teaser { text-shadow: none; }
+  .carousel.is-fx .carousel__fx { display: none; }
+}
 /* edge fade when more cards are off-screen */
 .carousel.can-next .carousel__track { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent); }
 .carousel.can-prev .carousel__track { -webkit-mask-image: linear-gradient(90deg, transparent, #000 48px); mask-image: linear-gradient(90deg, transparent, #000 48px); }
@@ -364,11 +394,6 @@ html.entering .bar { animation: bar-in 0.5s steps(5, end) 0.75s forwards; }
    a faint cream sheen on hover instead of a glow */
 .plate--own { background: radial-gradient(ellipse at 50% 45%, rgba(239, 231, 211, 0.06), transparent 70%), var(--plate); border-color: rgba(var(--accent-rgb), 0.55); }
 .plate--own img { width: min(100%, 340px); filter: none; }
-.plate--client img { width: min(100%, 240px); filter: none; }
-.card__toggle:hover .plate--client img, .card.is-open .plate--client img { filter: drop-shadow(0 0 12px rgba(var(--accent-rgb), 0.35)); }
-.card__pos { margin-top: 0.7em; }
-.card__pos a { color: var(--accent-2); text-decoration: underline; text-underline-offset: 2px; }
-.card__pos a:hover { color: var(--accent); }
 
 .card__toggle:hover .plate--own img, .card.is-open .plate--own img { filter: drop-shadow(0 0 8px rgba(239, 231, 211, 0.18)); }
 .card__toggle:hover .plate--own, .card.is-open .plate--own { border-color: rgba(239, 231, 211, 0.35); }
@@ -420,21 +445,57 @@ html.entering .bar { animation: bar-in 0.5s steps(5, end) 0.75s forwards; }
 .contact__row dt { color: var(--muted); }
 .contact__row dt::after { content: ' →'; color: var(--faint); }
 .contact__row a { word-break: break-word; }
-.contact__cta { margin: 0 0 12px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-.contact__cta .btn { justify-content: center; }
-.contact__cta .pixicon { filter: none; }
-.btn--primary .pixicon .pp { fill: currentColor; }
-/* WhatsApp is the primary contact CTA; WhatsApp green on hover instead of the orange */
-.btn--wa .pixicon { width: 20px; height: 20px; }
-.btn--wa:hover { color: #001a0e; background: #25d366; border-color: #25d366; box-shadow: 0 0 18px rgba(37, 211, 102, 0.45); }
-
-@media (max-width: 420px) {
-  .contact__cta .btn { flex: 1 1 100%; }
+/* intake form: terminal-style fields that match the windows above */
+.cform { display: grid; gap: 16px; margin: 0 0 18px; max-width: 640px; }
+.cform__legend { margin: 0 0 -4px; }
+.cform__field { display: grid; gap: 6px; min-width: 0; }
+.cform__field label { font: 400 17px/1.1 var(--f-vt); letter-spacing: 0.04em; color: var(--muted); }
+.cform input:not([type='hidden']), .cform textarea {
+  width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 0; appearance: none;
+  font: 400 16px/1.4 var(--f-mono); color: var(--text); caret-color: var(--green);
+  background: rgba(0, 255, 156, 0.04); border: 1px solid var(--line-2);
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+.cform textarea { resize: vertical; min-height: 128px; }
+.cform ::placeholder { color: var(--faint); opacity: 1; }
+.cform input:hover, .cform textarea:hover { border-color: var(--line-strong); }
+.cform input:focus-visible, .cform textarea:focus-visible { outline: none; border-color: var(--green); background: rgba(0, 255, 156, 0.07); box-shadow: var(--glow); }
+.cform [aria-invalid='true'] { border-color: var(--orange-2); }
+.cform__err { margin: 0; font-size: 13px; color: var(--orange-2); }
+.cform__err[hidden], .cform__msg[hidden] { display: none; }
+.cform__trap { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+.cform__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.cform__send { justify-content: center; }
+.cform__send:disabled { opacity: 0.6; cursor: progress; }
+.cform__status { min-width: 0; flex: 1 1 220px; }
+.cform__msg { margin: 0; font-size: 14px; line-height: 1.45; }
+.cform__msg--ok { color: var(--green); }
+.cform__msg--bad { color: var(--orange-2); }
+@media (max-width: 420px) { .cform__send { flex: 1 1 100%; } }
+/* the Matrix spoon: sits in the empty right side of the window on desktop, under the form on small screens */
+.contact .win__body { position: relative; }
+.spoon {
+  position: absolute; right: 36px; top: 150px; width: min(36%, 400px); margin: 0; padding: 8px 0 4px;
+  display: grid; justify-items: center; gap: 6px; cursor: grab; user-select: none; -webkit-user-select: none;
+  -webkit-touch-callout: none; touch-action: pan-y; -webkit-tap-highlight-color: transparent;
+}
+.spoon.is-held { cursor: grabbing; }
+.spoon:focus-visible { outline: 1px dashed var(--green); outline-offset: 6px; }
+.spoon__art { width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 0 8px rgba(0, 255, 156, 0.28)); transition: filter 0.25s; }
+.spoon:hover .spoon__art, .spoon.is-held .spoon__art, .spoon:focus-visible .spoon__art { filter: drop-shadow(0 0 14px rgba(0, 255, 156, 0.55)); }
+.spoon__body { stroke: var(--green); stroke-width: 1; stroke-linejoin: round; }
+.spoon__shine { stroke: rgba(255, 255, 255, 0.55); stroke-width: 1.4; stroke-linecap: round; }
+.spoon__ghost { opacity: 0; mix-blend-mode: screen; }
+.spoon__ghost--a { fill: rgba(255, 43, 214, 0.55); }
+.spoon__ghost--b { fill: rgba(0, 229, 255, 0.55); }
+.spoon__hint { margin: 0; font-size: 12.5px; text-align: center; max-width: 34ch; }
+@media (max-width: 1100px) {
+  .spoon { position: relative; right: auto; top: auto; width: min(100%, 360px); margin: 6px auto 18px; }
 }
 .contact__note { font-size: 13px; margin: 0; }
 
 /* ------------------------------------------------------------- footer -- */
-.foot { text-align: center; padding: 48px 20px calc(36px + var(--hint-h)); border-top: 1px solid var(--line); margin-top: 48px; background: rgba(5, 9, 7, 0.7); font-size: 13px; color: var(--muted); }
+.foot { text-align: center; padding: 48px 20px calc(36px + var(--hint-h)); border-top: 1px solid var(--line); margin-top: 44px; background: rgba(5, 9, 7, 0.7); font-size: 13px; color: var(--muted); }
 .foot p { margin: 0 0 8px; }
 .foot__jp { color: var(--green-dim); font-size: 14px; letter-spacing: 0.4em; margin-bottom: 14px !important; }
 .foot__copy { color: var(--text); }
@@ -560,7 +621,7 @@ html.entering .bar { animation: bar-in 0.5s steps(5, end) 0.75s forwards; }
   .hero__name { font-size: clamp(1.9rem, 10.2vw, 2.8rem); }
   body { font-size: 14px; }
   .hero__tagline { font-size: 21px; }
-  .section { padding: 48px 0 24px; }
+  .section { padding: 32px 0 16px; }
   .shead__jp { display: none; }
   .contact__row { grid-template-columns: 1fr; gap: 0; }
   .contact .win__body { padding: 20px 16px; }

@@ -1,14 +1,11 @@
 ---
 /**
- * Click-to-reveal project or client card. The face is a button; the panel
+ * Click-to-reveal project card. The face is a button; the panel
  * holds the description, optional stack or "inspired by" tags, links, and
  * a close control. The card itself never navigates away.
  *
  * Open/close behaviour is in src/scripts/home.ts (initCards). Sounds are
  * wired from `.card--product` and `data-project` in src/scripts/sfx.ts.
- *
- * The `after-desc` slot is for extra panel copy (the CajitaRD sentence on
- * a client card) so this component stays generic.
  */
 import { useT } from '../../i18n';
 import { accentVars, type Accent, type KeyArt, type Logo } from '../../data/types';
@@ -16,15 +13,15 @@ import { accentVars, type Accent, type KeyArt, type Logo } from '../../data/type
 interface Props extends Accent {
   id: string;
   name: string;
-  /** First path segment in the window title, e.g. `projects` or `clients`. */
+  /** First path segment in the window title, e.g. `projects`. */
   folder: string;
-  /** Prefix for element ids (`p` for projects, `c` for clients) so they stay unique. */
+  /** Prefix for element ids (`p` for projects) so they stay unique. */
   idPrefix: string;
   /** Dotted i18n prefix for this item, e.g. `projects.items.cajitard`. */
   itemKey: string;
   logo?: Logo;
   image?: KeyArt;
-  /** Extra plate class (e.g. `plate--client`). */
+  /** Extra plate class. */
   plateClass?: string;
   status?: 'in-development';
   tech?: string[];
@@ -78,7 +75,6 @@ const panelId = `${p.idPrefix}-${p.id}-panel`;
     <div class="card__panel-inner">
       <p class="prompt"><span class="ps1">$</span> cat {p.id}/README.md</p>
       <p class="card__desc" data-i18n={k('description')}>{tr(k('description'))}</p>
-      <slot name="after-desc" />
       {p.tech && p.tech.length > 0 && (
         <div class="card__stack">
           <p class="card__stack-label"><span aria-hidden="true"># </span><span data-i18n="card.techLabel">{tr('card.techLabel')}</span></p>

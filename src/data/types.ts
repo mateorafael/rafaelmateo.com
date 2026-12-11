@@ -1,6 +1,6 @@
 /**
- * Shared shapes for project and client cards (logo, key art, bilingual text, accents).
- * Kept here so Projects, Clients and the shared card component agree on one type.
+ * Shared shapes for project cards (logo, key art, bilingual text, accents).
+ * Kept here so Projects and the shared card component agree on one type.
  */
 
 /** A string in both site languages. */

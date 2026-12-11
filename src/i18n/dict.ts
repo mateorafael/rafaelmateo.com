@@ -6,8 +6,8 @@
  *   `data-i18n="dot.path"`; the client script swaps text instantly on language change.
  * - Japanese decorative text is NOT here on purpose: it is identical in both languages
  *   and lives in `jp` below.
- * - Project and client copy lives in `src/data/projects.ts` and `src/data/clients.ts`, and
- *   is merged under `projects.items.<id>` / `clients.items.<id>` by `getDict()`.
+ * - Project copy lives in `src/data/projects.ts` and is merged under `projects.items.<id>`
+ *   by `getDict()`.
  * - Shared card and carousel strings live under `card` and `carousel`.
  */
 
@@ -18,7 +18,6 @@ export const jp = {
   ai: '人工知能',
   bio: '生物学',
   projects: 'プロジェクト',
-  clients: 'お客様',
   skills: 'スキル',
   contact: '連絡',
   about: '私について',
@@ -30,7 +29,7 @@ const en = {
   meta: {
     title: 'Rafael Mateo | Engineer, Analyst & Builder',
     description:
-      'Rafael Mateo is a Dominican-American AI and full-stack engineer with a background in math. He works independently and is the creator of DoctoresRD.',
+      'Rafael Mateo is a Dominican-American AI and full-stack engineer with a background in math. He works at Cybermoon S.R.L., a software company, and is the creator of DoctoresRD.',
   },
   a11y: {
     skip: 'Skip to main content',
@@ -44,7 +43,7 @@ const en = {
     musicOn: 'on',
     musicOff: 'off',
   },
-  nav: { projects: 'projects', clients: 'clients', about: 'about', skills: 'skills', contact: 'contact' },
+  nav: { projects: 'projects', about: 'about', skills: 'skills', contact: 'contact' },
   boot: {
     l1: '> initializing rafael.os …',
     l2: '> loading modules: math · data · ai · 創造',
@@ -71,7 +70,6 @@ const en = {
     about: 'about',
     skills: 'skills',
     projects: 'projects',
-    clients: 'clients',
     contact: 'contact',
     lang: 'EN/ES top-right',
   },
@@ -80,7 +78,7 @@ const en = {
     cmd: 'cat about.md',
     p1: "Hi, I'm Rafael. I live where math, data and software overlap. I like taking a messy problem, finding the structure hiding inside it, and turning that into something that actually works.",
     p2: "Creating things genuinely makes me happy. Building something from nothing and watching it run for the first time is still my favorite feeling in the world, and it never gets old.",
-    p3: 'These days I work independently: I build websites, web apps and AI integrations for clients, plus my own products in between.',
+    p3: 'These days I work at Cybermoon S.R.L., a software company with software products like doctoresrd.com.',
     timelineTitle: 'experience',
     timelineCmd: 'git log --career',
     educationTitle: 'education',
@@ -93,10 +91,10 @@ const en = {
   },
   timeline: {
     now: 'now',
-    independent: {
-      org: 'Independent',
+    cybermoon: {
+      org: 'Cybermoon S.R.L.',
       role: 'Builder',
-      desc: 'I build websites, web apps and AI integrations for clients, end to end, from the first idea to launch.',
+      desc: 'A software company with software products like doctoresrd.com.',
     },
     spacexai: {
       org: 'SpaceXAI',
@@ -213,28 +211,37 @@ const en = {
     nextLabel: 'Next projects',
     goTo: 'Go to project',
   },
-  clients: {
-    title: 'Happy Clients',
-    cmd: 'ls -la ~/clients',
-    carousel: 'Happy Clients carousel',
-    prevLabel: 'Previous clients',
-    nextLabel: 'Next clients',
-    goTo: 'Go to client',
-    more: 'more coming soon.',
-    posBefore: 'They run their sales on ',
-    posAfter: ', my POS, which works offline, calculates ITBIS automatically and prints receipts over Bluetooth.',
-  },
   contact: {
     title: 'contact',
-    intro: "Got an idea, a project or just want to talk math, data or AI? Message me on WhatsApp.",
-    whatsapp: 'WhatsApp',
-    whatsappLabel: 'Message me on WhatsApp (opens in a new tab)',
-    whatsappHref: 'https://wa.me/18495818823?text=Hi%20Rafael',
+    intro: 'Got an idea, a project or just want to talk math, data or AI? Send me a message and I will get back to you.',
+    form: {
+      legend: 'new-message',
+      name: 'Name',
+      namePh: 'Your name',
+      email: 'Email',
+      emailPh: 'you@example.com',
+      company: 'Company or project (optional)',
+      companyPh: 'Where you work or what you are building',
+      message: 'Message',
+      messagePh: 'Tell me about your idea or project',
+      trap: 'Leave this field empty',
+      send: 'Send message',
+      sending: 'Sending…',
+      sent: 'Message sent. Thank you, I will get back to you.',
+      error: 'Something went wrong and your message was not sent. Please try again in a moment.',
+      errName: 'Please enter your name.',
+      errEmail: 'Please enter a valid email address.',
+      errMessage: 'Please write a message.',
+    },
+    spoon: {
+      label: 'Matrix spoon. Press and hold to bend it.',
+      hint: '# hold to bend it. there is no spoon.',
+    },
     response: '# I read everything that lands here.',
   },
   footer: {
     copy: 'Rafael Mateo · Built with ❤ and 創造',
-    keys: 'keys: [1] projects [2] clients [3] about [4] skills [5] contact · [esc] close',
+    keys: 'keys: [1] projects [2] about [3] skills [4] contact · [esc] close',
     top: 'back to top',
     rabbit: 'follow the white rabbit.',
   },
@@ -249,7 +256,7 @@ const es: Shape<Dict> = {
   meta: {
     title: 'Rafael Mateo | Ingeniero, Analista y Creador',
     description:
-      'Rafael Mateo es un ingeniero de IA y full-stack dominico-americano, con base en matemáticas. Trabaja de forma independiente y es el creador de DoctoresRD.',
+      'Rafael Mateo es un ingeniero de IA y full-stack dominico-americano, con base en matemáticas. Trabaja en Cybermoon S.R.L., una empresa de software, y es el creador de DoctoresRD.',
   },
   a11y: {
     skip: 'Saltar al contenido',
@@ -263,7 +270,7 @@ const es: Shape<Dict> = {
     musicOn: 'on',
     musicOff: 'off',
   },
-  nav: { projects: 'proyectos', clients: 'clientes', about: 'sobre mí', skills: 'habilidades', contact: 'contacto' },
+  nav: { projects: 'proyectos', about: 'sobre mí', skills: 'habilidades', contact: 'contacto' },
   boot: {
     l1: '> iniciando rafael.os …',
     l2: '> cargando módulos: mate · datos · ia · 創造',
@@ -290,7 +297,6 @@ const es: Shape<Dict> = {
     about: 'sobre mí',
     skills: 'habilidades',
     projects: 'proyectos',
-    clients: 'clientes',
     contact: 'contacto',
     lang: 'EN/ES arriba a la derecha',
   },
@@ -299,7 +305,7 @@ const es: Shape<Dict> = {
     cmd: 'cat sobre-mi.md',
     p1: 'Hola, soy Rafael. Me muevo justo donde se cruzan las matemáticas, los datos y el software: me encanta agarrar un problema enredado, encontrarle la estructura que tiene escondida y convertir eso en algo que de verdad funcione.',
     p2: 'Crear cosas me hace genuinamente feliz. Construir algo desde cero y verlo funcionar por primera vez sigue siendo mi sensación favorita en el mundo; nunca pasa de moda.',
-    p3: 'Hoy en día trabajo de forma independiente: hago páginas web, web apps e integraciones de IA para clientes, y entre medio mis propios productos.',
+    p3: 'Hoy en día trabajo en Cybermoon S.R.L., una empresa de software con productos de software como doctoresrd.com.',
     timelineTitle: 'experiencia',
     timelineCmd: 'git log --carrera',
     educationTitle: 'formación',
@@ -312,10 +318,10 @@ const es: Shape<Dict> = {
   },
   timeline: {
     now: 'actual',
-    independent: {
-      org: 'Independiente',
+    cybermoon: {
+      org: 'Cybermoon S.R.L.',
       role: 'Creador',
-      desc: 'Hago páginas web, web apps e integraciones de IA para clientes, de principio a fin: desde la primera idea hasta el lanzamiento.',
+      desc: 'Una empresa de software con productos de software como doctoresrd.com.',
     },
     spacexai: {
       org: 'SpaceXAI',
@@ -432,28 +438,37 @@ const es: Shape<Dict> = {
     nextLabel: 'Proyectos siguientes',
     goTo: 'Ir al proyecto',
   },
-  clients: {
-    title: 'Clientes felices',
-    cmd: 'ls -la ~/clientes',
-    carousel: 'Carrusel de clientes felices',
-    prevLabel: 'Clientes anteriores',
-    nextLabel: 'Clientes siguientes',
-    goTo: 'Ir al cliente',
-    more: 'pronto habrá más.',
-    posBefore: 'Las ventas las corren con ',
-    posAfter: ', mi punto de venta: funciona sin internet, calcula el ITBIS solo y saca los recibos por Bluetooth.',
-  },
   contact: {
     title: 'contacto',
-    intro: '¿Tienes una idea, un proyecto o simplemente quieres hablar de matemáticas, datos o IA? Escríbeme por WhatsApp.',
-    whatsapp: 'WhatsApp',
-    whatsappLabel: 'Escríbeme por WhatsApp (se abre en una pestaña nueva)',
-    whatsappHref: 'https://wa.me/18495818823?text=Hola%20Rafael',
+    intro: '¿Tienes una idea, un proyecto o simplemente quieres hablar de matemáticas, datos o IA? Envíame un mensaje y te respondo.',
+    form: {
+      legend: 'nuevo-mensaje',
+      name: 'Nombre',
+      namePh: 'Tu nombre',
+      email: 'Correo electrónico',
+      emailPh: 'tu@ejemplo.com',
+      company: 'Empresa o proyecto (opcional)',
+      companyPh: 'Dónde trabajas o qué estás construyendo',
+      message: 'Mensaje',
+      messagePh: 'Cuéntame sobre tu idea o proyecto',
+      trap: 'Deja este campo vacío',
+      send: 'Enviar mensaje',
+      sending: 'Enviando…',
+      sent: 'Mensaje enviado. Gracias, te respondo.',
+      error: 'Algo salió mal y tu mensaje no se envió. Inténtalo de nuevo en un momento.',
+      errName: 'Escribe tu nombre.',
+      errEmail: 'Escribe un correo electrónico válido.',
+      errMessage: 'Escribe un mensaje.',
+    },
+    spoon: {
+      label: 'Cuchara de Matrix. Mantén pulsado para doblarla.',
+      hint: '# mantén pulsado para doblarla. no existe la cuchara.',
+    },
     response: '# Leo todo lo que llega aquí.',
   },
   footer: {
     copy: 'Rafael Mateo · Hecho con ❤ y 創造',
-    keys: 'teclas: [1] proyectos [2] clientes [3] sobre mí [4] habilidades [5] contacto · [esc] cerrar',
+    keys: 'teclas: [1] proyectos [2] sobre mí [3] habilidades [4] contacto · [esc] cerrar',
     top: 'volver arriba',
     rabbit: 'sigue al conejo blanco.',
   },

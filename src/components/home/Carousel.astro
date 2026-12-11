@@ -1,17 +1,18 @@
 ---
 /**
- * Horizontal scroll-snap carousel chrome used by Projects and Happy Clients:
+ * Horizontal scroll-snap carousel chrome used by Projects:
  * position readout, dots, swipe hint, prev/next, and the scroll track.
  *
- * Behaviour lives in src/scripts/home.ts (initCarousel). Controls hide when
+ * Behaviour lives in src/scripts/home.ts (initCarousel), including the Matrix transition
+ * (3D tilt, phosphor glitch, scanline sheet and name decode; styles under "Matrix transition" in home.css). Controls hide when
  * every card fits in view (the `.is-static` class). `data-go-key` tells the
  * script which i18n key to use when it rewrites dot labels on a language switch.
  */
 import { useT } from '../../i18n';
 
 interface Props {
-  /** Dictionary prefix: `projects` or `clients`. */
-  prefix: 'projects' | 'clients';
+  /** Dictionary prefix (`projects`). */
+  prefix: 'projects';
   names: string[];
   moreKey: string;
 }
@@ -35,8 +36,11 @@ const label = `${prefix}.carousel`;
       <button type="button" class="carousel__btn" data-next data-i18n-attr={`aria-label:${prefix}.nextLabel`} aria-label={tr(`${prefix}.nextLabel`)}><span aria-hidden="true">[ </span><span class="carousel__word" data-i18n="carousel.next">{tr('carousel.next')}</span><span aria-hidden="true"> ▶ ]</span></button>
     </div>
   </div>
+  <div class="carousel__stage">
   <div class="carousel__track" data-track tabindex="0" role="region" aria-roledescription="carousel" data-i18n-attr={`aria-label:${label}`} aria-label={tr(label)}>
     <slot />
+  </div>
+  <span class="carousel__fx" aria-hidden="true"></span>
   </div>
 </div>
 <p class="carousel__more"><span class="dim" aria-hidden="true">#</span> <span data-i18n={moreKey}>{tr(moreKey)}</span></p>

@@ -4,13 +4,15 @@
  *  - Intro gate ("Enter the Matrix") that starts the background music + falling-rain transition
  *  - Background music toggle in the status bar (remembers the visitor's choice)
  *  - Hero name decode/scramble
- *  - Language toggle, clock, keyboard shortcuts 1-5, active-workspace tracking
+ *  - Language toggle, clock, keyboard shortcuts 1-4, active-workspace tracking
  *  - DoctoresRD-style expandable project cards (aria-expanded, Esc to close)
+ *  - The Matrix spoon in Contact (hold to bend it; src/scripts/spoon.ts)
  *  - Reveal-on-scroll for panels
  *  - Synthesized hover/click sound effects (src/scripts/sfx.ts), only while the music is on
  */
 import { initSfx, type Sfx } from './sfx';
 import { initRabbit } from './rabbit';
+import { initSpoon } from './spoon';
 
 /**
  * Look up a dotted key (`a11y.musicOn`, `gate.mute`) in the dictionary
@@ -418,7 +420,7 @@ function initClock() {
 }
 
 /* ---------------------------------------------- navigation + keys -- */
-const sectionIds = ['projects', 'clients', 'about', 'skills', 'contact'];
+const sectionIds = ['projects', 'about', 'skills', 'contact'];
 function go(id: string) {
   const el = document.getElementById(id);
   if (!el) return;
@@ -457,7 +459,7 @@ function initSpy() {
 
 /* -------------------------------------------------- project cards -- */
 /**
- * Click-to-reveal cards (Projects and Happy Clients). The face is a button
+ * Click-to-reveal project cards. The face is a button
  * (`aria-expanded`); Esc or the close control shuts the open panel and
  * returns focus. Open/close sounds come from the SFX system.
  */
@@ -709,8 +711,7 @@ function initGate(music: Music, sfx: Sfx, onEnter: () => void) {
 
 /* ------------------------------------------------------- carousel -- */
 /**
- * Scroll-snap carousel chrome. Runs once per `[data-carousel]` so Projects
- * and Happy Clients share the same behaviour. Controls hide when every
+ * Scroll-snap carousel chrome and its Matrix transition. Runs once per `[data-carousel]`. Controls hide when every
  * card fits (`is-static`). The position readout uses an en dash when more
  * than one card is in view ("3–4/4"); that is existing on-screen copy.
  */
@@ -729,6 +730,42 @@ function initCarousel() {
       track.scrollTo({ left: c.offsetLeft - cards[0].offsetLeft, behavior: reduced() ? 'auto' : 'smooth' });
     };
     const first = () => Math.round(track.scrollLeft / Math.max(1, step()));
+    // Matrix transition: decode (scramble, then resolve) the project names that scroll into view.
+    const glyphs = '01ABCDEF#$%&*+=<>/?';
+    const decode = (card: HTMLElement) => {
+      const el = card.querySelector<HTMLElement>('.card__name');
+      const node = el && [...el.childNodes].find((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim());
+      if (!node || !node.textContent) return;
+      const final = node.textContent;
+      const t0 = performance.now();
+      const dur = 520;
+      const tick = () => {
+        const p = Math.min(1, (performance.now() - t0) / dur);
+        node.textContent = [...final].map((ch, i) => (ch === ' ' || p >= 0.25 + (i / final.length) * 0.75 ? ch : glyphs[(Math.random() * glyphs.length) | 0])).join('');
+        if (p < 1) requestAnimationFrame(tick); else node.textContent = final;
+      };
+      tick();
+    };
+    let lastRange: [number, number] | null = null;
+    let fxOff = 0;
+    const effect = (f: number, l: number) => {
+      const max = track.scrollWidth - track.clientWidth;
+      if (reduced() || max <= 2) { root.classList.remove('is-fx'); return; }
+      const base = cards[0].offsetLeft;
+      const snaps = cards.map((c) => Math.min(max, c.offsetLeft - base));
+      const near = snaps.reduce((a, b) => (Math.abs(b - track.scrollLeft) < Math.abs(a - track.scrollLeft) ? b : a));
+      const ph = Math.max(-0.5, Math.min(0.5, (track.scrollLeft - near) / Math.max(1, step())));
+      const amt = Math.min(1, Math.abs(ph) * 2);
+      root.style.setProperty('--ph', ph.toFixed(3));
+      root.style.setProperty('--amt', amt.toFixed(3));
+      if (amt > 0.002) root.classList.add('is-fx');
+      clearTimeout(fxOff);
+      fxOff = window.setTimeout(() => { root.classList.remove('is-fx'); root.style.setProperty('--amt', '0'); }, 140);
+      if (lastRange && (f !== lastRange[0] || l !== lastRange[1])) {
+        for (let i = f; i < l; i++) if (i < lastRange[0] || i >= lastRange[1]) decode(cards[i]);
+      }
+      lastRange = [f, l];
+    };
     const update = () => {
       const max = track.scrollWidth - track.clientWidth;
       const fits = max <= 2;
@@ -740,6 +777,7 @@ function initCarousel() {
       root.classList.toggle('can-next', !fits && track.scrollLeft < max - 2);
       prev.disabled = fits || track.scrollLeft <= 2;
       next.disabled = fits || track.scrollLeft >= max - 2;
+      effect(f, l);
       pos.textContent = l - f > 1 ? `${f + 1}–${l}/${cards.length}` : `${f + 1}/${cards.length}`;
       dots.forEach((d, i) => { const on = i >= f && i < l; d.classList.toggle('is-on', on); d.setAttribute('aria-current', on ? 'true' : 'false'); });
     };
@@ -747,6 +785,7 @@ function initCarousel() {
     next.addEventListener('click', () => scrollToIndex(first() + 1));
     dots.forEach((d, i) => d.addEventListener('click', () => scrollToIndex(i)));
     track.addEventListener('keydown', (e) => {
+      if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); scrollToIndex(e.key === 'Home' ? 0 : cards.length - 1); return; }
       if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
       e.preventDefault();
       scrollToIndex(first() + (e.key === 'ArrowRight' ? 1 : -1));
@@ -768,6 +807,68 @@ function initCarousel() {
   });
 }
 
+/* ------------------------------------------------- contact form -- */
+/**
+ * Intake form: validates in the browser, posts JSON to /api/contact (which emails Rafael
+ * server-side) and shows a sending / sent / error state. Texts come from the dictionary
+ * (contact.form.*), so they follow the language switch.
+ */
+function initContactForm() {
+  const form = document.getElementById('contact-form') as HTMLFormElement | null;
+  if (!form) return;
+  const send = form.querySelector<HTMLButtonElement>('.cform__send')!;
+  const label = form.querySelector<HTMLElement>('.cform__send-label')!;
+  const sent = document.getElementById('cform-sent')!;
+  const failed = document.getElementById('cform-error')!;
+  const required = ['name', 'email', 'message'] as const;
+  const emailOk = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+  const field = (n: string) => form.elements.namedItem(n) as HTMLInputElement | HTMLTextAreaElement;
+  const flag = (n: string, bad: boolean) => {
+    field(n).setAttribute('aria-invalid', String(bad));
+    document.getElementById('err-' + n)!.hidden = !bad;
+  };
+  const setLabel = (key: string) => {
+    label.dataset.i18n = key;
+    label.textContent = i18nLookup(root.dataset.lang || root.lang, key) ?? label.textContent;
+  };
+  required.forEach((n) => field(n).addEventListener('input', () => { if (field(n).getAttribute('aria-invalid') === 'true') flag(n, false); }));
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    sent.hidden = true; failed.hidden = true;
+    let firstBad: HTMLElement | null = null;
+    for (const n of required) {
+      const v = field(n).value.trim();
+      const bad = n === 'email' ? !emailOk(v) : !v;
+      flag(n, bad);
+      if (bad && !firstBad) firstBad = field(n);
+    }
+    if (firstBad) { firstBad.focus(); return; }
+    send.disabled = true; form.setAttribute('aria-busy', 'true'); setLabel('contact.form.sending');
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          name: field('name').value.trim(),
+          email: field('email').value.trim(),
+          company: field('company').value.trim(),
+          message: field('message').value.trim(),
+          website: field('website').value,
+          lang: root.dataset.lang || root.lang,
+        }),
+      });
+      if (!res.ok) throw new Error('send failed');
+      form.reset();
+      sent.hidden = false;
+    } catch {
+      failed.hidden = false;
+    } finally {
+      send.disabled = false; form.removeAttribute('aria-busy'); setLabel('contact.form.send');
+    }
+  });
+}
+
 /* --------------------------------------------------------- reveal -- */
 function initReveal() {
   const els = document.querySelectorAll<HTMLElement>('.reveal');
@@ -786,7 +887,7 @@ initLang();
 const music = initMusic();
 const sfx = initSfx({ enabled: music.on, duck: music.duck });
 initGate(music, sfx, () => { startRain(); runHeroIntro(); });
-const later = [initClock, initKeys, initSpy, initCards, initCarousel, initReveal, () => initRabbit(sfx, reduceMQ)];
+const later = [initClock, initKeys, initSpy, initCards, initCarousel, initContactForm, () => initSpoon(reduced), initReveal, () => initRabbit(sfx, reduceMQ)];
 const runLater = () => { const fn = later.shift(); if (!fn) return; fn(); setTimeout(runLater, 0); };
 setTimeout(runLater, 0);
 export {};

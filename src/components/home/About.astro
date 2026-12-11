@@ -9,8 +9,8 @@ import PixelIcon from './PixelIcon.astro';
 import { useT } from '../../i18n';
 import { jp } from '../../i18n/dict';
 // Newest first. Copy lives in the dictionary under timeline.<id>.
-const timeline = ['independent', 'spacexai', 'jabil', 'cchmc', 'ms'];
-const current = new Set(['independent']); // roles marked [now]
+const timeline = ['cybermoon', 'spacexai', 'jabil', 'cchmc', 'ms'];
+const current = new Set(['cybermoon']); // roles marked [now]
 const interests = [
   { id: 'math', jp: jp.math },
   { id: 'bio', jp: jp.bio },
@@ -20,7 +20,7 @@ const interests = [
 const tr = useT(Astro);
 ---
 <section class="section" id="about" aria-labelledby="about-title" data-section>
-  <SectionHead n={3} id="about" titleKey="about.title" jp={jp.about} />
+  <SectionHead n={2} id="about" titleKey="about.title" jp={jp.about} />
   <div class="tiles tiles--about">
     <Window title="~/about" jp={jp.about} class="t-bio reveal">
       <p class="prompt"><span class="ps1">$</span> <span data-i18n="about.cmd">{tr('about.cmd')}</span></p>

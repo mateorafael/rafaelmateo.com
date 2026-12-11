@@ -15,7 +15,7 @@ const cases: [string, string][] = [
   ['.timeline > li', 'tick'],
   ['.card--product[data-project=doctoresrd]', 'glitchBright'],
   ['.card--product[data-project=heartcore]', 'glitchHeavy'],
-  ['.btn--wa', 'chirp'],
+  ['.cform__send', 'chirp'],
   ['.contact__list a', 'chirp'],
 ];
 
@@ -256,9 +256,9 @@ test.describe('sound effects', () => {
       (n) => n !== 'lock' && typeof n === 'string' && !String(n).startsWith('scrollTick') && !['clack', 'thunk', 'ding'].includes(String(n)),
     );
     expect(tile, 'touch tap on tile: silent').toEqual([]);
-    await p.locator('.btn--wa').scrollIntoViewIfNeeded();
-    await p.evaluate(() => document.querySelector('.btn--wa')!.addEventListener('click', (e) => e.preventDefault()));
-    await p.locator('.btn--wa').tap();
+    await p.locator('.cform__send').scrollIntoViewIfNeeded();
+    await p.evaluate(() => document.querySelector('.cform__send')!.addEventListener('click', (e) => e.preventDefault()));
+    await p.locator('.cform__send').tap();
     await p.waitForTimeout(200);
     const press = (await takeLog(p)).filter(
       (n) => n !== 'lock' && typeof n === 'string' && !String(n).startsWith('scrollTick') && !['clack', 'thunk', 'ding'].includes(String(n)),

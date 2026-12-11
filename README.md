@@ -1,6 +1,6 @@
 # rafaelmateo.com
 
-Personal site of Rafael Mateo (independent engineer: websites, web apps and AI integrations for clients): a single-page portfolio with a cyber / terminal / pixel / Japanese look, a Happy Clients section,
+Personal site of Rafael Mateo (engineer at Cybermoon S.R.L., a software company): a single-page portfolio with a cyber / terminal / pixel / Japanese look and an email intake form,
 built as a static [Astro](https://astro.build) site. No UI framework. The only runtime JS is one small
 bundled script plus two inline snippets (i18n and the pre-paint language check). Fonts are self-hosted. The Matrix rain is a
 hand-rolled `<canvas>`.
@@ -33,9 +33,10 @@ GitHub Actions (`.github/workflows/ci.yml`) runs `npm ci`, `astro check`, the bu
 | --- | --- |
 | All UI copy, EN + ES | `src/i18n/dict.ts` |
 | Projects (cards in `~/projects`) | `src/data/projects.ts` |
-| Happy Clients (cards in `~/clients`) | `src/data/clients.ts` |
+| Contact intake form (markup, texts) | `src/components/home/Contact.astro`, `contact.*` in `src/i18n/dict.ts`; behaviour `initContactForm` in `src/scripts/home.ts` |
+| Contact email endpoint (Vercel Function) | `api/contact.ts` |
+| Matrix spoon (hold to bend) | `src/scripts/spoon.ts`, markup in `Contact.astro` |
 | Site settings, social links (GitHub, X), SEO defaults | `src/data/site.ts` |
-| Contact CTA (WhatsApp `wa.me` link + prefilled greeting, EN/ES) | `contact.whatsappHref` in `src/i18n/dict.ts` |
 | Home page (head, SEO meta, JSON-LD, i18n script) | `src/components/HomePage.astro`, rendered by `src/pages/index.astro` (EN, `/`) and `src/pages/es/index.astro` (ES, `/es/`) |
 | Home page sections | `src/components/home/*.astro` |
 | Shared carousel and click-to-reveal card | `src/components/home/Carousel.astro`, `ProductCard.astro` |
@@ -46,7 +47,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs `npm ci`, `astro check`, the bu
 | Background music | `public/audio/bgm.ogg` (Opus 96 kbps) + `bgm.m4a` (AAC 112 kbps fallback), loudness-normalized to -16 LUFS |
 | Fonts (self-hosted woff2) | `public/fonts/`, declared in `src/styles/fonts.css`, preloaded in `src/components/Head.astro` |
 | Styles | `src/styles/tokens.css` (colors/fonts), `home.css` (home; the 404 page has its own small inline styles) |
-| Processed images | `public/img/` (photo `rafael-mateo-*` AVIF/WebP/JPG, 2× EDSR upscale with a subtle phosphor duotone; DoctoresRD logo; Mala Noche No! logo `mala-noche-no-logo` AVIF/WebP/PNG; Meta Analyze Papers transparent wordmark `meta-analyze-papers-logo` AVIF/WebP/PNG; HeartCORE key art `heartcore-*` AVIF/WebP 560+1168, JPG 800) |
+| Processed images | `public/img/` (photo `rafael-mateo-*` AVIF/WebP/JPG, 2× EDSR upscale with a subtle phosphor duotone; DoctoresRD logo; Meta Analyze Papers transparent wordmark `meta-analyze-papers-logo` AVIF/WebP/PNG; HeartCORE key art `heartcore-*` AVIF/WebP 560+1168, JPG 800) |
 | OG image / favicons / manifest | `public/og-image.png`, `public/favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-192.png`, `icon-512*.png`, `site.webmanifest` |
 
 ## Testing and CI
@@ -73,10 +74,23 @@ it is not applied automatically, so existing files are not mass-rewritten.
 
 ## Contact
 
-There is no public email address anywhere on the site (page, JSON-LD) on purpose. The contact
-section lists GitHub and X, and its main button opens WhatsApp in a new tab with a short prefilled
-greeting in the current language ("Hi Rafael" / "Hola Rafael"). The phone number only lives in the link,
-never as visible text.
+There is no public email address anywhere on the site (page, JSON-LD, client JS) on purpose, and no
+WhatsApp link. The Contact section lists GitHub and X and has an intake form (name, email, optional
+company or project, message). The form posts JSON to `/api/contact` (`api/contact.ts`, a Vercel Function), which
+emails Rafael through [Resend](https://resend.com) (free plan) with `reply_to` set to the visitor.
+Protections: a hidden honeypot field (bots that fill it are answered "ok" and dropped), same-site Origin
+check, length limits and a one-line subject. The form shows sending / sent / error states in EN and ES.
+
+Vercel project environment variables:
+
+| Variable | Needed | What it is |
+| --- | --- | --- |
+| `RESEND_API_KEY` | yes | Resend API key. Until it is set the endpoint answers 503 and the form shows its error message. |
+| `CONTACT_TO` | no | Destination inbox (defaults to the one in `api/contact.ts`). |
+| `CONTACT_FROM` | no | Sender. Default is Resend's shared test sender `onboarding@resend.dev`, which only delivers to the address the Resend account was created with (that is the intended inbox). Use a verified domain to change it. |
+
+Tests: `tests/contact-form.spec.ts` (the form, with the endpoint mocked) and `tests/contact-api.spec.ts`
+(the function itself, with Resend mocked).
 
 ## Edit translations
 
@@ -145,25 +159,6 @@ Put a transparent logo (WebP + PNG fallback) or the key-art set in `public/img/`
 card fits on screen, the controls hide themselves, so nothing needs configuring as the list grows. The text is merged into the i18n dictionary
 automatically, so the language switch covers it too.
 
-## Happy Clients
-
-`src/data/clients.ts` is the list for the Happy Clients section (`#clients`), placed right after
-Projects. Cards use the same click-to-reveal carousel pattern, with "Check it out" / "Míralo"
-pointing at the client's site. The first entry is Mala Noche No! (a bar in Santiago de los Caballeros): their
-logo and ink / cream / gold colours come from https://malanocheno.grok.me, and the card notes that
-the website is by Rafael and that they use CajitaRD as their POS (linked to https://cajitard.grok.me).
-
-
-
-A small pixel rabbit ("follow the white rabbit") hops across a 40px lane sitting on the footer's top border
-(34px on phones), in the empty margin above it, so it never covers footer text. The sprite is hand-drawn pixel
-maps in `src/data/rabbit.ts` (16×12, 7 frames: sit, ear twitch, nose twitch, 4-frame run), turned into crisp
-SVG paths by `src/components/home/Rabbit.astro`; the motion lives in `src/scripts/rabbit.ts`. It takes 18-25 s
-to cross, stops now and then to sit and twitch, leaves a faint trail of green glyphs and comes back after a
-short pause. It only animates while the footer is on screen; with reduced motion it just sits there. Hover it
-(mouse) or tap it: it dashes off with the `hop` sound (only when sound is on) and
-"follow the white rabbit." / "sigue al conejo blanco." (`footer.rabbit`) shows briefly. The lane is `aria-hidden`.
-
 ## Language detection
 
 `/` is English and `/es/` Spanish, both fully static (crawlers see both, with hreflang; no server redirects). An inline
@@ -188,8 +183,7 @@ Goal: searching "Rafael Mateo" should surface this site. What's in place:
 - Canonical + `hreflang` en / es / x-default on both pages; same alternates in the sitemap.
 - JSON-LD `@graph` in `HomePage.astro`: `WebSite`, `ProfilePage` → `Person` (jobTitle,
   knowsAbout, sameAs X + GitHub, photo), `SoftwareApplication` (DoctoresRD; Meta Analyze Papers as
-  `ResearchApplication`; CajitaRD as `BusinessApplication`), `WebSite` for the Mala Noche No! client
-  site (a `BarOrPub` in Santiago de los Caballeros) and `VideoGame` (HeartCORE, `creativeWorkStatus: 'In development'`, no url). Education is only mentioned as studying at the City University of New York (CUNY), plus a line about how it shaped his thinking (no major, minor or degree, no `alumniOf`). No email on purpose.
+  `ResearchApplication`; CajitaRD as `BusinessApplication`), `worksFor` Cybermoon S.R.L. on the Person, and `VideoGame` (HeartCORE, `creativeWorkStatus: 'In development'`, no url). Education is only mentioned as studying at the City University of New York (CUNY), plus a line about how it shaped his thinking (no major, minor or degree, no `alumniOf`). No email on purpose.
 - Open Graph `profile` + Twitter card (`@rafaelmateo`), absolute 1200×630 image.
 - Photo files and alt text carry the name (`rafael-mateo-*`).
 - **IndexNow:** key file `public/ec14ddd109a7c4f31cf8dc7ac4cc2de6.txt`. After a production deploy run
@@ -219,7 +213,7 @@ Hovering things plays short synthesized blips (Web Audio API, no audio files), a
 | Hover target | Sound |
 | --- | --- |
 | Status-bar workspaces, hint bar, brand, footer link | `blip`: short high square chirp |
-| Buttons (hero CTAs, WhatsApp, project links, carousel arrows/dots, EN/ES, music toggle, contact links) | `chirp`: two-tone digital chirp |
+| Buttons (hero CTAs, contact form button, project links, carousel arrows/dots, EN/ES, music toggle, contact links) | `chirp`: two-tone digital chirp |
 | Panels / windows (`.win`: hero, about, experience, education, interests, skills, contact) | `scan`: low filtered-noise sweep + tiny click |
 | Project card: DoctoresRD (default) | `glitchBright` (fast square steps + crushed noise); others fall back to `glitchCalm` |
 | Project card: Meta Analyze Papers | `glitchPaper` (soft paper shuffle, clean ascending sine arpeggio, small chime) |
@@ -231,7 +225,7 @@ Hovering things plays short synthesized blips (Web Audio API, no audio files), a
 | Gate button press / click | `hum` (power-up) / `startup` (layered with the music fade-in) |
 | Scrolling (wheel, trackpad, keys, scrollbar) | `scrollTick`: soft detent click, ~8 dB under the hover sounds |
 | Scrolling on touch screens | `scrollTickTouch`: brighter detent (2-5 kHz, for phone speakers), ~6 dB louder than `scrollTick` |
-| A new section (projects / clients / about / skills / contact) reaches mid-screen | `lock`: tiny double blip |
+| A new section (projects / about / skills / contact) reaches mid-screen | `lock`: tiny double blip |
 | Moving the mouse across plain text | `clack` (typewriter key), `thunk` (spacebar, on gaps between words), `ding` (carriage return, moving to another line) |
 
 **Typewriter text hover** (desktop only): on `pointermove` (one check per animation frame),
@@ -271,9 +265,24 @@ after tab switches, screen lock and calls), with a 1-sample silent buffer as the
 on older iOS the playing music `<audio>` element does the same job. During touch drags and momentum, a
 rAF loop reads `scrollY` in addition to `scroll` events (some mobile browsers fire them sparsely).
 
+## Projects carousel: Matrix transition
+
+The carousel keeps native scroll-snap (swipe, buttons, dots, ←/→, Home/End all just scroll). While the track
+is between two snap points, `initCarousel` sets `--ph` / `--amt` on the carousel and adds `.is-fx`: cards tip in 3D
+depth, glow and split into magenta / cyan fringes, and a scanline + code-rain sheet sweeps across (CSS under
+"Matrix transition" in `home.css`). Project names scramble and decode as they scroll into view. It switches
+itself off at rest and with `prefers-reduced-motion`.
+
+## Matrix spoon
+
+`src/scripts/spoon.ts`: an SVG spoon whose outline is computed from a bendable spine. Press and hold it (mouse,
+touch, or Space/Enter) and it bends at the neck with a liquid ripple; release and it springs back with a small
+overshoot. With reduced motion it snaps between the two shapes. It lives in the empty right side of the Contact
+window on desktop and under the form on small screens.
+
 ## Keyboard & accessibility
 
-`1`-`5` jump to projects / clients / about / skills / contact (page order: hero, projects, clients, about, skills, contact). `Esc` closes an open project or client card. Focus rings are
+`1`-`4` jump to projects / about / skills / contact (page order: hero, projects, about, skills, contact). `Esc` closes an open project card. The spoon in Contact bends while you hold Space or Enter on it. Focus rings are
 visible on everything. With `prefers-reduced-motion`, the rain is drawn once as a static frame and the
 glitch, decode, reveal and gate animations are replaced by quick fades.
 

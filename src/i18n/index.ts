@@ -1,12 +1,11 @@
 /**
  * Build-time i18n helpers. `getDict(lang)` is the full dictionary for one
- * language, with project and client item copy merged in from the data files.
+ * language, with project item copy merged in from the data files.
  * Components use `useT(Astro)` so the HTML is server-rendered in the page
  * language; `data-i18n` attributes let the client switch instantly.
  */
 import { dict, type Dict, type Lang } from './dict';
 import { projects } from '../data/projects';
-import { clients } from '../data/clients';
 
 type ItemCopy = { name: string; summary: string; description: string; logoAlt: string };
 
@@ -22,15 +21,12 @@ function itemCopy(
   };
 }
 
-/** Full dictionary for one language, with project and client copy merged in. */
+/** Full dictionary for one language, with project copy merged in. */
 export function getDict(lang: Lang) {
   const items: Record<string, ItemCopy> = {};
   for (const p of projects) items[p.id] = itemCopy(lang, p);
-  const clientItems: Record<string, ItemCopy> = {};
-  for (const c of clients) clientItems[c.id] = itemCopy(lang, c);
-  return { ...dict[lang], projects: { ...dict[lang].projects, items }, clients: { ...dict[lang].clients, items: clientItems } } as Dict & {
+  return { ...dict[lang], projects: { ...dict[lang].projects, items } } as Dict & {
     projects: Dict['projects'] & { items: Record<string, ItemCopy> };
-    clients: Dict['clients'] & { items: Record<string, ItemCopy> };
   };
 }
 
