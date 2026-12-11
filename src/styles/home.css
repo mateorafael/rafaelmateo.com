@@ -481,13 +481,13 @@ html.entering .bar { animation: bar-in 0.5s steps(5, end) 0.75s forwards; }
 }
 
 /* the Matrix spoon: stands upright in the open space above Projects */
-.spoonstage { position: relative; display: grid; justify-items: center; padding: 28px 0 0; }
+.spoonstage { position: relative; display: grid; justify-items: center; padding: 0; }
 .spoonstage::before {
   content: ''; position: absolute; left: 50%; top: 40px; width: min(520px, 90%); height: 340px; transform: translateX(-50%); pointer-events: none;
   background: radial-gradient(ellipse at 50% 45%, rgba(0, 255, 156, calc(0.07 + var(--tn, 0) * 0.16)), transparent 68%);
 }
 .spoon {
-  --tn: 0; position: relative; width: min(215px, 56vw); display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 4px; padding: 6px 18px 4px;
+  --tn: 0; position: relative; width: min(215px, 56vw); display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 0 18px;
   cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: pan-y; -webkit-tap-highlight-color: transparent;
 }
 .spoon.is-held { cursor: grabbing; }
@@ -505,8 +505,10 @@ html.entering .bar { animation: bar-in 0.5s steps(5, end) 0.75s forwards; }
 .spoon__ghost--b { fill: rgba(0, 229, 255, 0.6); }
 .spoon__cracks { stroke: #d9fff0; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: 0; filter: drop-shadow(0 0 3px #00ff9c); }
 .spoon__ring { fill: none; stroke: #bfffe3; stroke-width: 1.6; opacity: 0; filter: drop-shadow(0 0 6px #00ff9c); }
-.spoon__hint { margin: 0; font-size: 12.5px; text-align: center; width: max-content; max-width: min(300px, 86vw); justify-self: center; }
-@media (max-width: 600px) { .spoon { width: min(165px, 48vw); } .spoonstage { padding-top: 16px; } }
+/* desktop: the hero is a full screen with its content centred, so pull the spoon up into the empty space under it */
+@media (min-width: 901px) { .spoonstage { margin-top: clamp(-300px, calc(276px - 50svh), -24px); } }
+@media (max-width: 900px) { .spoonstage { margin-top: -30px; } }
+@media (max-width: 600px) { .spoon { width: min(165px, 48vw); } .spoonstage { margin-top: -46px; } }
 @media (prefers-reduced-motion: reduce) { .spoon__art { transition: none; } }
 .contact__note { font-size: 13px; margin: 0; }
 

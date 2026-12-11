@@ -127,9 +127,21 @@ test.describe('Matrix spoon', () => {
       // copy
       const spoon = p.locator('[data-spoon]');
       expect(await spoon.getAttribute('aria-label')).toBe(lang === 'es' ? 'Cuchara de Matrix. Mantén pulsado para doblar la realidad.' : 'Matrix spoon. Press and hold to bend reality.');
-      const hint = (await p.locator('.spoon__hint').textContent()) ?? '';
-      expect(hint).toContain(lang === 'es' ? 'no existe la cuchara' : 'there is no spoon');
-      expect(hint.includes('—')).toBe(false);
+      // no visible caption around the spoon: the stage holds only the spoon, and it has no text
+      expect(await p.locator('.spoon__hint').count()).toBe(0);
+      expect(((await p.locator('.spoonstage').textContent()) ?? '').trim()).toBe('');
+      const body = (await p.locator('body').textContent()) ?? '';
+      expect(body.includes('there is no spoon') || body.includes('no existe la cuchara')).toBe(false);
+      // sits snugly between the hero content and the Projects heading
+      const near = await p.evaluate(() => {
+        const hero = document.querySelector('.hero__grid')!.getBoundingClientRect().bottom;
+        const b = (document.querySelector('.spoon__body:not(.spoon__ghost)') as unknown as SVGGraphicsElement).getBoundingClientRect();
+        const head = document.querySelector('#projects .shead')!.getBoundingClientRect().top;
+        return { above: Math.round(b.top - hero), below: Math.round(head - b.bottom) };
+      });
+      expect(near.above, 'gap hero -> spoon ' + JSON.stringify(near)).toBeGreaterThan(8);
+      expect(near.above, 'gap hero -> spoon ' + JSON.stringify(near)).toBeLessThanOrEqual((p.viewportSize()!.width < 600 ? 56 : 90));
+      expect(near.below, 'gap spoon -> Projects ' + JSON.stringify(near)).toBeLessThanOrEqual((p.viewportSize()!.width < 600 ? 40 : 64));
 
       // geometry: vertical, bowl on top (widest part in the upper part), handle straight down, centred on the axis
       const pts = nums((await bodyD(p))!);

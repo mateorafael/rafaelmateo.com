@@ -237,7 +237,6 @@ const en = {
   },
   spoon: {
     label: 'Matrix spoon. Press and hold to bend reality.',
-    hint: '# press and hold. there is no spoon.',
   },
   footer: {
     copy: 'Rafael Mateo · Built with ❤ and 創造',
@@ -464,7 +463,6 @@ const es: Shape<Dict> = {
   },
   spoon: {
     label: 'Cuchara de Matrix. Mantén pulsado para doblar la realidad.',
-    hint: '# mantén pulsado. no existe la cuchara.',
   },
   footer: {
     copy: 'Rafael Mateo · Hecho con ❤ y 創造',
