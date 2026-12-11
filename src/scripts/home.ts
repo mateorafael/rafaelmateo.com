@@ -12,6 +12,7 @@
  */
 import { initSfx, type Sfx } from './sfx';
 import { initRabbit } from './rabbit';
+import { initFight } from './fight';
 import { initSpoon } from './spoon';
 
 /**
@@ -887,7 +888,7 @@ initLang();
 const music = initMusic();
 const sfx = initSfx({ enabled: music.on, duck: music.duck });
 initGate(music, sfx, () => { startRain(); runHeroIntro(); });
-const later = [initClock, initKeys, initSpy, initCards, initCarousel, initContactForm, () => initSpoon(reduced), initReveal, () => initRabbit(sfx, reduceMQ)];
+const later = [initClock, initKeys, initSpy, initCards, initCarousel, initContactForm, () => initSpoon(reduced), initReveal, () => initRabbit(sfx, reduceMQ), () => initFight(reduceMQ)];
 const runLater = () => { const fn = later.shift(); if (!fn) return; fn(); setTimeout(runLater, 0); };
 setTimeout(runLater, 0);
 export {};

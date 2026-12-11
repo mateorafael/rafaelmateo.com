@@ -1,0 +1,55 @@
+---
+/**
+ * Hero rooftop fight: two original pixel fighters (a coated hacker and a suited agent) trade blows on
+ * the top edges of the two hero windows and leap across the gap, left -> right -> left, in a loop.
+ * Purely decorative: aria-hidden, nothing focusable, pointer-events: none, absolutely positioned
+ * (zero layout shift). Animated by src/scripts/fight.ts; static standoff under reduced motion.
+ */
+import { runnerFrames, agentFrames, fightPalette, sparkRows, FIGHT_W, FIGHT_H, type FightFrame } from '../../data/fight';
+
+const px = (rows: readonly string[], ch: string) =>
+  rows.flatMap((r, y) => [...r].map((c, x) => (c === ch ? 'M' + x + ' ' + y + 'h1v1h-1z' : ''))).join('');
+// Rim light: every empty cell touching the figure (not below the feet, so they stand on the border).
+const rim = (rows: readonly string[]) => {
+  const on = (x: number, y: number) => y >= 0 && y < rows.length && x >= 0 && x < rows[y].length && rows[y][x] !== '.';
+  let d = '';
+  for (let y = -1; y < rows.length; y++)
+    for (let x = -1; x <= FIGHT_W; x++)
+      if (!on(x, y) && (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1))) d += 'M' + x + ' ' + y + 'h1v1h-1z';
+  return d;
+};
+type Pal = Record<string, string>;
+const build = (frames: Record<FightFrame, readonly string[]>, pal: Pal) =>
+  (Object.keys(frames) as FightFrame[]).map((name) => ({
+    name,
+    rim: rim(frames[name]),
+    parts: Object.entries(pal).filter(([k]) => k !== 'rim').map(([k, fill]) => ({ fill, d: px(frames[name], k) })).filter((p) => p.d),
+  }));
+const fighters = [
+  { who: 'runner', rimFill: fightPalette.runner.rim, frames: build(runnerFrames, fightPalette.runner) },
+  { who: 'agent', rimFill: fightPalette.agent.rim, frames: build(agentFrames, fightPalette.agent) },
+];
+const vb = '-1 -1 ' + (FIGHT_W + 2) + ' ' + (FIGHT_H + 1);
+---
+<div class="hfight" aria-hidden="true">
+  {fighters.map((f) => (
+    <div class={'hfight__f hfight__f--' + f.who} data-f="idle">
+      <svg viewBox={vb} shape-rendering="crispEdges" focusable="false">
+        {f.frames.map((fr) => (
+          <g class={'ff' + (fr.name === 'idle' ? ' on' : '')} data-frame={fr.name}>
+            <path d={fr.rim} fill={f.rimFill} />
+            {fr.parts.map((p) => <path d={p.d} fill={p.fill} />)}
+          </g>
+        ))}
+      </svg>
+    </div>
+  ))}
+  {[0, 1].map(() => (
+    <div class="hfight__spark">
+      <svg viewBox="0 0 7 7" shape-rendering="crispEdges" focusable="false">
+        <path d={px(sparkRows, 'g')} fill="#00ff9c" />
+        <path d={px(sparkRows, 'w')} fill="#f4fff9" />
+      </svg>
+    </div>
+  ))}
+</div>

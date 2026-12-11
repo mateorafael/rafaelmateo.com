@@ -5,6 +5,7 @@
  */
 import { useT } from '../../i18n';
 import { jp } from '../../i18n/dict';
+import HeroFight from './HeroFight.astro';
 const tr = useT(Astro);
 ---
 <section class="hero" id="top" aria-labelledby="hero-name">
@@ -65,5 +66,6 @@ const tr = useT(Astro);
       </div>
       <figcaption class="portrait__cap" aria-hidden="true"><span class="ps1">$</span> cat rafael.jpg <span class="dim">| phosphor --scanlines</span></figcaption>
     </figure>
+    <HeroFight />
   </div>
 </section>
