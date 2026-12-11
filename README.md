@@ -35,7 +35,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs `npm ci`, `astro check`, the bu
 | Projects (cards in `~/projects`) | `src/data/projects.ts` |
 | Contact intake form (markup, texts) | `src/components/home/Contact.astro`, `contact.*` in `src/i18n/dict.ts`; behaviour `initContactForm` in `src/scripts/home.ts` |
 | Contact email endpoint (Vercel Function) | `api/contact.ts` |
-| Matrix spoon (hold to bend) | `src/scripts/spoon.ts`, markup in `Contact.astro` |
+| Matrix spoon (hold to bend) | `src/scripts/spoon.ts`, markup in `src/components/home/Spoon.astro` (above Projects) |
 | Site settings, social links (GitHub, X), SEO defaults | `src/data/site.ts` |
 | Home page (head, SEO meta, JSON-LD, i18n script) | `src/components/HomePage.astro`, rendered by `src/pages/index.astro` (EN, `/`) and `src/pages/es/index.astro` (ES, `/es/`) |
 | Home page sections | `src/components/home/*.astro` |
@@ -275,14 +275,16 @@ itself off at rest and with `prefers-reduced-motion`.
 
 ## Matrix spoon
 
-`src/scripts/spoon.ts`: an SVG spoon whose outline is computed from a bendable spine. Press and hold it (mouse,
-touch, or Space/Enter) and it bends at the neck with a liquid ripple; release and it springs back with a small
-overshoot. With reduced motion it snaps between the two shapes. It lives in the empty right side of the Contact
-window on desktop and under the form on small screens.
+`src/scripts/spoon.ts`: a vertical SVG spoon (bowl on top, handle down) whose outline is computed from a bendable 3D spine.
+It stands above the Projects section (`Spoon.astro`, a plain block, not a locked section). Press and hold it (mouse, touch,
+or Space/Enter): first it shakes harder and harder with a cracking, chromatic shimmer, as if reality resists (about
+0.8 s, `data-phase="tension"`); then it breaks into a slow circular bend (`data-phase="orbit"`) that only keeps moving for
+as long as it is held. Release stops the circle at once and it springs back upright (`release`, then `idle`). With reduced
+motion there is no shake or circle: it shows one clean static bend while held and returns on release.
 
 ## Keyboard & accessibility
 
-`1`-`4` jump to projects / about / skills / contact (page order: hero, projects, about, skills, contact). `Esc` closes an open project card. The spoon in Contact bends while you hold Space or Enter on it. Focus rings are
+`1`-`4` jump to projects / about / skills / contact (page order: hero, projects, about, skills, contact). `Esc` closes an open project card. The spoon above Projects bends while you hold Space or Enter on it. Focus rings are
 visible on everything. With `prefers-reduced-motion`, the rain is drawn once as a static frame and the
 glitch, decode, reveal and gate animations are replaced by quick fades.
 

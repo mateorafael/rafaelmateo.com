@@ -10,9 +10,7 @@ import SectionHead from './SectionHead.astro';
 import { site } from '../../data/site';
 import { useT } from '../../i18n';
 import { jp } from '../../i18n/dict';
-import { spoonPaths } from '../../scripts/spoon';
 const tr = useT(Astro);
-const rest = spoonPaths(0);
 const fields = [
   { id: 'name', type: 'text', autocomplete: 'name', required: true, maxlength: 100 },
   { id: 'email', type: 'email', autocomplete: 'email', required: true, maxlength: 254 },
@@ -22,6 +20,8 @@ const fields = [
 <section class="section" id="contact" aria-labelledby="contact-title" data-section>
   <SectionHead n={4} id="contact" titleKey="contact.title" jp={jp.contact} />
   <Window title="~/contact" jp={jp.contact} class="contact reveal">
+    <div class="contact__grid">
+    <div class="contact__side">
     <p class="prompt"><span class="ps1">rafael@mateo:~$</span> contact --rafael</p>
     <p class="contact__intro" data-i18n="contact.intro">{tr('contact.intro')}</p>
     <dl class="contact__list">
@@ -32,6 +32,7 @@ const fields = [
         </div>
       ))}
     </dl>
+    </div>
     <form class="cform" id="contact-form" method="post" action="/api/contact" novalidate>
       <p class="prompt cform__legend"><span class="ps1">$</span> <span data-i18n="contact.form.legend">{tr('contact.form.legend')}</span></p>
       {fields.map((f) => (
@@ -68,22 +69,6 @@ const fields = [
         </div>
       </div>
     </form>
-    <!-- The Matrix spoon: press and hold (mouse, touch, or Space/Enter) to bend it, release to let it spring back. -->
-    <div class="spoon" data-spoon role="button" tabindex="0" aria-pressed="false" data-i18n-attr="aria-label:contact.spoon.label" aria-label={tr('contact.spoon.label')}>
-      <svg class="spoon__art" viewBox="0 -30 380 250" aria-hidden="true" focusable="false">
-        <defs>
-          <linearGradient id="spoon-metal" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#e9fff4" />
-            <stop offset="0.45" stop-color="#8fc8aa" />
-            <stop offset="1" stop-color="#17382b" />
-          </linearGradient>
-        </defs>
-        <path class="spoon__ghost spoon__ghost--a" data-spoon-body data-spoon-ghost-a d={rest.body} />
-        <path class="spoon__ghost spoon__ghost--b" data-spoon-body data-spoon-ghost-b d={rest.body} />
-        <path class="spoon__body" data-spoon-body d={rest.body} fill="url(#spoon-metal)" />
-        <path class="spoon__shine" data-spoon-shine d={rest.shine} fill="none" />
-      </svg>
-      <p class="spoon__hint dim" data-i18n="contact.spoon.hint">{tr('contact.spoon.hint')}</p>
     </div>
     <p class="dim contact__note" data-i18n="contact.response">{tr('contact.response')}</p>
   </Window>

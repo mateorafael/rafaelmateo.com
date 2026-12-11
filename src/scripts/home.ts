@@ -6,7 +6,7 @@
  *  - Hero name decode/scramble
  *  - Language toggle, clock, keyboard shortcuts 1-4, active-workspace tracking
  *  - DoctoresRD-style expandable project cards (aria-expanded, Esc to close)
- *  - The Matrix spoon in Contact (hold to bend it; src/scripts/spoon.ts)
+ *  - The Matrix spoon above Projects (hold: it trembles, then slowly circles; src/scripts/spoon.ts)
  *  - Reveal-on-scroll for panels
  *  - Synthesized hover/click sound effects (src/scripts/sfx.ts), only while the music is on
  */

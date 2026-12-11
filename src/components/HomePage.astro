@@ -12,6 +12,7 @@ import Gate from './home/Gate.astro';
 import Hero from './home/Hero.astro';
 import About from './home/About.astro';
 import Skills from './home/Skills.astro';
+import Spoon from './home/Spoon.astro';
 import Projects from './home/Projects.astro';
 import Contact from './home/Contact.astro';
 import SiteFooter from './home/SiteFooter.astro';
@@ -213,6 +214,7 @@ const i18n = JSON.stringify({ en: getDict('en'), es: getDict('es') });
     <main id="main">
       <Hero />
       <div class="wrap">
+        <Spoon />
         <Projects />
         <About />
         <Skills />

@@ -233,11 +233,11 @@ const en = {
       errEmail: 'Please enter a valid email address.',
       errMessage: 'Please write a message.',
     },
-    spoon: {
-      label: 'Matrix spoon. Press and hold to bend it.',
-      hint: '# hold to bend it. there is no spoon.',
-    },
     response: '# I read everything that lands here.',
+  },
+  spoon: {
+    label: 'Matrix spoon. Press and hold to bend reality.',
+    hint: '# press and hold. there is no spoon.',
   },
   footer: {
     copy: 'Rafael Mateo · Built with ❤ and 創造',
@@ -460,11 +460,11 @@ const es: Shape<Dict> = {
       errEmail: 'Escribe un correo electrónico válido.',
       errMessage: 'Escribe un mensaje.',
     },
-    spoon: {
-      label: 'Cuchara de Matrix. Mantén pulsado para doblarla.',
-      hint: '# mantén pulsado para doblarla. no existe la cuchara.',
-    },
     response: '# Leo todo lo que llega aquí.',
+  },
+  spoon: {
+    label: 'Cuchara de Matrix. Mantén pulsado para doblar la realidad.',
+    hint: '# mantén pulsado. no existe la cuchara.',
   },
   footer: {
     copy: 'Rafael Mateo · Hecho con ❤ y 創造',

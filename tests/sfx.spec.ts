@@ -110,7 +110,14 @@ test.describe('sound effects', () => {
     let sl = await takeLog(p);
     const ticks = count(sl, 'scrollTick');
     expect(ticks >= 5 && ticks <= 9, 'wheel 600px → scrollTick x' + ticks + ' ' + JSON.stringify(sl)).toBe(true);
-    expect(count(sl, 'lock') >= 1, 'section lock on entering a section').toBe(true);
+    // The spoon now sits between the hero and Projects, so the first section needs a bit more scrolling.
+    for (let i = 0; i < 6; i++) {
+      await p.mouse.wheel(0, 100);
+      await p.waitForTimeout(60);
+    }
+    await p.waitForTimeout(400);
+    const sl2 = await takeLog(p);
+    expect(count(sl.concat(sl2), 'lock') >= 1, 'section lock on entering a section').toBe(true);
 
     await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
     await p.waitForTimeout(400);
