@@ -1,0 +1,37 @@
+---
+/**
+ * Trinity on her motorcycle: a tiny pixel rider that rides end to end along the rule of the
+ * "[2] ~/ABOUT" section header (rendered inside SectionHead's rule via its slot). Purely decorative
+ * (aria-hidden, never focusable, pointer-events: none); animated by src/scripts/trinity.ts.
+ */
+import { trinityFrames, trinityPalette, TRIN_W, TRIN_H, type TrinityFrame } from '../../data/trinity';
+const px = (rows: readonly string[], ch: string) =>
+  rows.flatMap((r, y) => [...r].map((c, x) => (c === ch ? 'M' + x + ' ' + y + 'h1v1h-1z' : ''))).join('');
+// Rim light: every empty cell touching the figure (never below the tyres, so they sit on the rule).
+const rim = (rows: readonly string[]) => {
+  const on = (x: number, y: number) => y >= 0 && y < rows.length && x >= 0 && x < rows[y].length && rows[y][x] !== '.';
+  let d = '';
+  for (let y = -1; y < rows.length; y++)
+    for (let x = -1; x <= TRIN_W; x++)
+      if (!on(x, y) && (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1))) d += 'M' + x + ' ' + y + 'h1v1h-1z';
+  return d;
+};
+const frames = (Object.keys(trinityFrames) as TrinityFrame[]).map((name) => ({
+  name,
+  rim: rim(trinityFrames[name]),
+  parts: Object.entries(trinityPalette).map(([k, fill]) => ({ fill, d: px(trinityFrames[name], k) })).filter((p) => p.d),
+}));
+const vb = '-1 -1 ' + (TRIN_W + 2) + ' ' + (TRIN_H + 1);
+---
+<div class="trin__lane" aria-hidden="true">
+  <div class="trin" data-f="park" data-mode="away">
+    <svg viewBox={vb} shape-rendering="crispEdges" focusable="false">
+      {frames.map((fr) => (
+        <g class={'tf tf--' + fr.name}>
+          <path class="tf__rim" d={fr.rim} />
+          {fr.parts.map((p) => <path d={p.d} fill={p.fill} />)}
+        </g>
+      ))}
+    </svg>
+  </div>
+</div>

@@ -54,7 +54,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs `npm ci`, `astro check`, the bu
 
 Playwright tests live in `tests/` and cover language detection, section order and keyboard shortcuts,
 the Projects carousel (including the HeartCORE and Meta Analyze Papers cards), synthesized sound
-effects, typewriter text hover, mobile audio unlock, and the footer rabbit. They expect a built site
+effects, typewriter text hover, mobile audio unlock, the footer rabbit, and Trinity's motorcycle on the `[2] ~/ABOUT` rule. They expect a built site
 served by `astro preview` (the Playwright config starts that server, and builds first when you are
 not already running one).
 
@@ -148,6 +148,8 @@ Optional fields:
 - `onAccent` / `onAccent2` set the text colour on the accent button and on its hover (default white), for light
   `accent2` tones.
 - `githubUrl` is optional: leave it out until a repo exists and no GitHub link is shown.
+
+DoctoresRD is described as an EMR (electronic medical record) and telehealth app first; doctor lookup and online booking are a small secondary feature (EN and ES copy in `src/data/projects.ts`, the JSON-LD `SoftwareApplication` reuses its `summary`).
 
 Current order: DoctoresRD, Meta Analyze Papers (forest green `#2f6b4f` + cream; the cream wordmark was
 lifted off its green background into a transparent logo and sits on a CSS forest-green plate), CajitaRD
@@ -316,3 +318,8 @@ logic in `initGate`). Browsers block audible autoplay, so that click is what sta
   link offers "enter with sound" instead of "enter without sound".
 - Music pauses while the tab is hidden and resumes when it comes back.
 - To swap the track, replace both files in `public/audio/` (keep the names) and redeploy.
+
+
+## Trinity on her motorcycle
+
+A pixel Trinity rides a dark sportbike end to end along the rule of the `[2] ~/ABOUT` header (sprites in `src/data/trinity.ts`, markup `Trinity.astro` inside `SectionHead`'s rule slot, motion in `src/scripts/trinity.ts`, styles at `.trin*` in `home.css`). The lane is clipped to the rule so she never touches the title, the Japanese label or the windows below; tyres sit on the rule. A crossing takes 9-12 s with a 1.5-4.5 s pause. It is `aria-hidden`, has nothing focusable, moves with transforms only (no layout shift), pauses off screen (IntersectionObserver) and shows a parked static pose with `prefers-reduced-motion: reduce`.

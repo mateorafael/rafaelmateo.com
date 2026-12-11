@@ -249,7 +249,17 @@ html.entering .bar { animation: bar-in 0.5s steps(5, end) 0.75s forwards; }
 .shead__title { font-family: var(--f-pixel); font-size: clamp(17px, 1.6vw, 21px); color: #eafff4; letter-spacing: 0.04em; text-shadow: 0 0 14px rgba(0, 255, 156, 0.25); }
 .shead__title:focus { outline: none; }
 .shead__tilde { color: var(--green); font-family: var(--f-vt); font-size: 1.25em; margin-right: 2px; vertical-align: -0.04em; }
-.shead__rule { flex: 1; height: 1px; background: linear-gradient(90deg, var(--line-2), transparent); }
+.shead__rule { position: relative; flex: 1; height: 1px; background: linear-gradient(90deg, var(--line-2), transparent); }
+/* Trinity rides along the ~/ABOUT rule (Trinity.astro, trinity.ts): the lane is exactly the rule's width (so she
+   enters and leaves at its ends and never reaches the title or the Japanese label), sits on top of the 1px rule
+   and is clipped; she moves with transforms only (no layout shift). */
+.trin__lane { position: absolute; left: 0; right: 0; bottom: 1px; height: 54px; overflow: hidden; pointer-events: none; contain: strict; }
+.trin { position: absolute; left: 0; bottom: 0; width: 72px; height: 50px; will-change: transform; filter: drop-shadow(0 0 3px rgba(0, 255, 156, 0.55)); }
+.trin svg { display: block; width: 100%; height: 100%; overflow: visible; image-rendering: pixelated; }
+.tf { display: none; }
+.trin[data-f='park'] .tf--park, .trin[data-f='ride1'] .tf--ride1, .trin[data-f='ride2'] .tf--ride2, .trin[data-f='ride3'] .tf--ride3, .trin[data-f='ride4'] .tf--ride4 { display: inline; }
+.tf__rim { fill: #00ff9c; fill-opacity: 0.85; }
+@media (max-width: 600px) { .trin__lane { height: 40px; } .trin { width: 54px; height: 37.5px; } }
 .shead__jp { font-size: 13px; color: var(--green-dim); }
 .section__cmd { margin-top: -10px; }
 .mini { font-family: var(--f-vt); font-size: 19px; color: var(--green); margin: 18px 0 6px; }
