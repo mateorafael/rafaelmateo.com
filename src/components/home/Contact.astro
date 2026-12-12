@@ -1,9 +1,8 @@
 ---
 /**
- * ~/contact: GitHub, X, and the intake form. There is no email address on
- * the page on purpose: the form posts to /api/contact (api/contact.ts), which
- * sends the message to Rafael server-side. Behaviour: initContactForm in
- * src/scripts/home.ts. Texts: contact.* in src/i18n/dict.ts.
+ * ~/contact: GitHub and X links only. There is no email address and no message
+ * form on the page on purpose (the old intake form was removed because it
+ * attracted spam). Texts: contact.* in src/i18n/dict.ts.
  */
 import Window from './Window.astro';
 import SectionHead from './SectionHead.astro';
@@ -11,65 +10,24 @@ import { site } from '../../data/site';
 import { useT } from '../../i18n';
 import { jp } from '../../i18n/dict';
 const tr = useT(Astro);
-const fields = [
-  { id: 'name', type: 'text', autocomplete: 'name', required: true, maxlength: 100 },
-  { id: 'email', type: 'email', autocomplete: 'email', required: true, maxlength: 254 },
-  { id: 'company', type: 'text', autocomplete: 'organization', required: false, maxlength: 150 },
-] as const;
 ---
 <section class="section" id="contact" aria-labelledby="contact-title" data-section>
   <SectionHead n={4} id="contact" titleKey="contact.title" jp={jp.contact} />
   <Window title="~/contact" jp={jp.contact} class="contact reveal">
     <div class="contact__grid">
-    <div class="contact__side">
-    <p class="prompt"><span class="ps1">rafael@mateo:~$</span> contact --rafael</p>
-    <p class="contact__intro" data-i18n="contact.intro">{tr('contact.intro')}</p>
-    <dl class="contact__list">
-      {site.social.map((s) => (
-        <div class="contact__row">
-          <dt>{s.label.toLowerCase()}</dt>
-          <dd><a href={s.url} target="_blank" rel="me noopener noreferrer">{s.handle} <span aria-hidden="true">↗</span></a></dd>
-        </div>
-      ))}
-    </dl>
+      <div class="contact__side">
+        <p class="prompt"><span class="ps1">rafael@mateo:~$</span> contact --rafael</p>
+        <p class="contact__intro" data-i18n="contact.intro">{tr('contact.intro')}</p>
+        <p class="dim contact__note" data-i18n="contact.response">{tr('contact.response')}</p>
+      </div>
+      <dl class="contact__list">
+        {site.social.map((s) => (
+          <div class="contact__row">
+            <dt>{s.label.toLowerCase()}</dt>
+            <dd><a href={s.url} target="_blank" rel="me noopener noreferrer">{s.handle} <span aria-hidden="true">↗</span></a></dd>
+          </div>
+        ))}
+      </dl>
     </div>
-    <form class="cform" id="contact-form" method="post" action="/api/contact" novalidate>
-      <p class="prompt cform__legend"><span class="ps1">$</span> <span data-i18n="contact.form.legend">{tr('contact.form.legend')}</span></p>
-      {fields.map((f) => (
-        <div class="cform__field">
-          <label for={`cf-${f.id}`} data-i18n={`contact.form.${f.id}`}>{tr(`contact.form.${f.id}`)}</label>
-          <input
-            id={`cf-${f.id}`} name={f.id} type={f.type} autocomplete={f.autocomplete} maxlength={f.maxlength} required={f.required}
-            aria-describedby={f.required ? `err-${f.id}` : undefined}
-            placeholder={tr(`contact.form.${f.id}Ph`)} data-i18n-attr={`placeholder:contact.form.${f.id}Ph`}
-          />
-          {f.required && <p class="cform__err" id={`err-${f.id}`} hidden data-i18n={`contact.form.err${f.id === 'name' ? 'Name' : 'Email'}`}>{tr(`contact.form.err${f.id === 'name' ? 'Name' : 'Email'}`)}</p>}
-        </div>
-      ))}
-      <div class="cform__field">
-        <label for="cf-message" data-i18n="contact.form.message">{tr('contact.form.message')}</label>
-        <textarea
-          id="cf-message" name="message" rows="5" maxlength="5000" required aria-describedby="err-message"
-          placeholder={tr('contact.form.messagePh')} data-i18n-attr="placeholder:contact.form.messagePh"
-        ></textarea>
-        <p class="cform__err" id="err-message" hidden data-i18n="contact.form.errMessage">{tr('contact.form.errMessage')}</p>
-      </div>
-      <!-- Spam trap: invisible to people, bots tend to fill it in. The server drops those messages. -->
-      <div class="cform__trap" aria-hidden="true">
-        <label for="cf-website" data-i18n="contact.form.trap">{tr('contact.form.trap')}</label>
-        <input id="cf-website" name="website" type="text" tabindex="-1" autocomplete="off" />
-      </div>
-      <div class="cform__actions">
-        <button class="btn btn--primary btn--lg cform__send" type="submit">
-          <span class="cform__send-label" data-i18n="contact.form.send">{tr('contact.form.send')}</span>
-        </button>
-        <div class="cform__status" role="status" aria-live="polite">
-          <p class="cform__msg cform__msg--ok" id="cform-sent" hidden data-i18n="contact.form.sent">{tr('contact.form.sent')}</p>
-          <p class="cform__msg cform__msg--bad" id="cform-error" hidden data-i18n="contact.form.error">{tr('contact.form.error')}</p>
-        </div>
-      </div>
-    </form>
-    </div>
-    <p class="dim contact__note" data-i18n="contact.response">{tr('contact.response')}</p>
   </Window>
 </section>

@@ -809,68 +809,6 @@ function initCarousel() {
   });
 }
 
-/* ------------------------------------------------- contact form -- */
-/**
- * Intake form: validates in the browser, posts JSON to /api/contact (which emails Rafael
- * server-side) and shows a sending / sent / error state. Texts come from the dictionary
- * (contact.form.*), so they follow the language switch.
- */
-function initContactForm() {
-  const form = document.getElementById('contact-form') as HTMLFormElement | null;
-  if (!form) return;
-  const send = form.querySelector<HTMLButtonElement>('.cform__send')!;
-  const label = form.querySelector<HTMLElement>('.cform__send-label')!;
-  const sent = document.getElementById('cform-sent')!;
-  const failed = document.getElementById('cform-error')!;
-  const required = ['name', 'email', 'message'] as const;
-  const emailOk = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
-  const field = (n: string) => form.elements.namedItem(n) as HTMLInputElement | HTMLTextAreaElement;
-  const flag = (n: string, bad: boolean) => {
-    field(n).setAttribute('aria-invalid', String(bad));
-    document.getElementById('err-' + n)!.hidden = !bad;
-  };
-  const setLabel = (key: string) => {
-    label.dataset.i18n = key;
-    label.textContent = i18nLookup(root.dataset.lang || root.lang, key) ?? label.textContent;
-  };
-  required.forEach((n) => field(n).addEventListener('input', () => { if (field(n).getAttribute('aria-invalid') === 'true') flag(n, false); }));
-
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    sent.hidden = true; failed.hidden = true;
-    let firstBad: HTMLElement | null = null;
-    for (const n of required) {
-      const v = field(n).value.trim();
-      const bad = n === 'email' ? !emailOk(v) : !v;
-      flag(n, bad);
-      if (bad && !firstBad) firstBad = field(n);
-    }
-    if (firstBad) { firstBad.focus(); return; }
-    send.disabled = true; form.setAttribute('aria-busy', 'true'); setLabel('contact.form.sending');
-    try {
-      const res = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          name: field('name').value.trim(),
-          email: field('email').value.trim(),
-          company: field('company').value.trim(),
-          message: field('message').value.trim(),
-          website: field('website').value,
-          lang: root.dataset.lang || root.lang,
-        }),
-      });
-      if (!res.ok) throw new Error('send failed');
-      form.reset();
-      sent.hidden = false;
-    } catch {
-      failed.hidden = false;
-    } finally {
-      send.disabled = false; form.removeAttribute('aria-busy'); setLabel('contact.form.send');
-    }
-  });
-}
-
 /* --------------------------------------------------------- reveal -- */
 function initReveal() {
   const els = document.querySelectorAll<HTMLElement>('.reveal');
@@ -889,7 +827,7 @@ initLang();
 const music = initMusic();
 const sfx = initSfx({ enabled: music.on, duck: music.duck });
 initGate(music, sfx, () => { startRain(); runHeroIntro(); });
-const later = [initClock, initKeys, initSpy, initCards, initCarousel, initContactForm, () => initSpoon(reduced), initReveal, () => initRabbit(sfx, reduceMQ), () => initFight(reduceMQ), () => initTrinity(reduceMQ)];
+const later = [initClock, initKeys, initSpy, initCards, initCarousel, () => initSpoon(reduced), initReveal, () => initRabbit(sfx, reduceMQ), () => initFight(reduceMQ), () => initTrinity(reduceMQ)];
 const runLater = () => { const fn = later.shift(); if (!fn) return; fn(); setTimeout(runLater, 0); };
 setTimeout(runLater, 0);
 export {};

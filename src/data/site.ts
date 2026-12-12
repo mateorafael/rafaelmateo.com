@@ -17,8 +17,7 @@ export const site = {
     bio: 'Engineer, analyst and builder at Cybermoon S.R.L. Studied at the City University of New York (CUNY).',
     twitterHandle: '@rafaelmateo',
   },
-  // No public email on purpose. Contact is the intake form (api/contact.ts), which emails Rafael
-  // server-side; the destination address is never in the page or the client bundle.
+  // No public email and no message form on purpose. Contact is GitHub and X only.
   social: [
     { id: 'github', label: 'GitHub', handle: 'github.com/mateorafael', url: 'https://github.com/mateorafael' },
     { id: 'x', label: 'X', handle: '@rafaelmateo', url: 'https://x.com/rafaelmateo' },

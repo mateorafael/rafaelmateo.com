@@ -460,39 +460,14 @@ html.entering .bar { animation: bar-in 0.5s steps(5, end) 0.75s forwards; }
 .contact__row dt { color: var(--muted); }
 .contact__row dt::after { content: ' →'; color: var(--faint); }
 .contact__row a { word-break: break-word; }
-/* intake form: terminal-style fields that match the windows above */
-.cform { display: grid; gap: 16px; margin: 0; max-width: 720px; }
-.cform__legend { margin: 0 0 -4px; }
-.cform__field { display: grid; gap: 6px; min-width: 0; }
-.cform__field label { font: 400 17px/1.1 var(--f-vt); letter-spacing: 0.04em; color: var(--muted); }
-.cform input:not([type='hidden']), .cform textarea {
-  width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 0; appearance: none;
-  font: 400 16px/1.4 var(--f-mono); color: var(--text); caret-color: var(--green);
-  background: rgba(0, 255, 156, 0.04); border: 1px solid var(--line-2);
-  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
-}
-.cform textarea { resize: vertical; min-height: 128px; }
-.cform ::placeholder { color: var(--faint); opacity: 1; }
-.cform input:hover, .cform textarea:hover { border-color: var(--line-strong); }
-.cform input:focus-visible, .cform textarea:focus-visible { outline: none; border-color: var(--green); background: rgba(0, 255, 156, 0.07); box-shadow: var(--glow); }
-.cform [aria-invalid='true'] { border-color: var(--orange-2); }
-.cform__err { margin: 0; font-size: 13px; color: var(--orange-2); }
-.cform__err[hidden], .cform__msg[hidden] { display: none; }
-.cform__trap { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
-.cform__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
-.cform__send { justify-content: center; }
-.cform__send:disabled { opacity: 0.6; cursor: progress; }
-.cform__status { min-width: 0; flex: 1 1 220px; }
-.cform__msg { margin: 0; font-size: 14px; line-height: 1.45; }
-.cform__msg--ok { color: var(--green); }
-.cform__msg--bad { color: var(--orange-2); }
-@media (max-width: 420px) { .cform__send { flex: 1 1 100%; } }
-/* contact: intro and links on the left, the form on the right (stacked on small screens) */
-.contact__grid { display: grid; gap: 4px 0; margin-bottom: 18px; }
-.contact__side .contact__list { margin-bottom: 18px; }
+/* contact: intro on the left, the GitHub and X links on the right (stacked on small screens) */
+.contact__grid { display: grid; gap: 22px 0; }
+.contact__side .contact__note { margin-top: 18px; }
+.contact__list { margin: 0; border-top: 1px dashed var(--line); }
 @media (min-width: 1000px) {
-  .contact__grid { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 48px; align-items: start; }
-  .contact__side .contact__list { margin-bottom: 0; }
+  .contact .win__body { padding: 34px 40px; }
+  .contact__grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 56px; align-items: center; }
+  .contact__row { grid-template-columns: 90px 1fr; padding: 16px 0; font-size: 15px; }
 }
 
 /* the Matrix spoon: stands upright in the open space above Projects */

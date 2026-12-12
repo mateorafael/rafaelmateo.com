@@ -52,12 +52,21 @@ test.describe('section order and keyboard navigation', () => {
           ] as const) {
             await p.keyboard.press(k);
             await p.waitForTimeout(1300);
-            const st = await p.evaluate(() => ({
-              hash: location.hash,
-              active: document.querySelector('.ws.is-active')?.getAttribute('href'),
-              top: Math.round(document.querySelector(location.hash)!.getBoundingClientRect().top),
-            }));
-            expect(st.hash === '#' + id && st.active === '#' + id && Math.abs(st.top) < 120, `${tag}: key ${k} ${JSON.stringify(st)}`).toBe(true);
+            const st = await p.evaluate(() => {
+              const r = document.querySelector(location.hash)!.getBoundingClientRect();
+              return {
+                hash: location.hash,
+                active: document.querySelector('.ws.is-active')?.getAttribute('href'),
+                top: Math.round(r.top),
+                bottom: Math.round(r.bottom),
+                vh: innerHeight,
+                atEnd: Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight - 2,
+              };
+            });
+            // The last section (contact, now short without the message form) cannot always reach the top:
+            // it is fine if the page is scrolled to the end and the whole section is on screen.
+            const placed = Math.abs(st.top) < 120 || (id === 'contact' && st.atEnd && st.top >= 0 && st.bottom <= st.vh);
+            expect(st.hash === '#' + id && st.active === '#' + id && placed, `${tag}: key ${k} ${JSON.stringify(st)}`).toBe(true);
           }
           await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
           await p.waitForTimeout(500);

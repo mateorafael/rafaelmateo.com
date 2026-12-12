@@ -157,16 +157,16 @@ test.describe('Matrix spoon', () => {
       const handle = xs.filter((_, i) => ys[i] > minY + (maxY - minY) * 0.7);
       expect(Math.max(...handle) - Math.min(...handle), 'handle is slim and straight').toBeLessThan(14);
 
-      // contact is balanced again: the form fills the right column, no leftover spoon column
+      // contact is balanced: the intro on the left, the GitHub and X links filling the right side
       if (lang === 'en') {
         const c = await p.evaluate(() => {
           const win = document.querySelector('#contact .win')!.getBoundingClientRect();
-          const form = document.getElementById('contact-form')!.getBoundingClientRect();
+          const list = document.querySelector('#contact .contact__list')!.getBoundingClientRect();
           const side = document.querySelector('.contact__side')!.getBoundingClientRect();
-          return { win: [win.left, win.right], form: [form.left, form.right], side: [side.left, side.right] };
+          return { win: [win.left, win.right], list: [list.left, list.right], side: [side.left, side.right] };
         });
-        expect(c.form[0]).toBeGreaterThan(c.side[1] - 1);
-        expect(c.win[1] - c.form[1], JSON.stringify(c)).toBeLessThan(60);
+        expect(c.list[0]).toBeGreaterThan(c.side[1] - 1);
+        expect(c.win[1] - c.list[1], JSON.stringify(c)).toBeLessThan(60);
       }
       await ctx.close();
     });

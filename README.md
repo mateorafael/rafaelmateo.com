@@ -1,6 +1,6 @@
 # rafaelmateo.com
 
-Personal site of Rafael Mateo (engineer at Cybermoon S.R.L., a software company): a single-page portfolio with a cyber / terminal / pixel / Japanese look and an email intake form,
+Personal site of Rafael Mateo (engineer at Cybermoon S.R.L., a software company): a single-page portfolio with a cyber / terminal / pixel / Japanese look,
 built as a static [Astro](https://astro.build) site. No UI framework. The only runtime JS is one small
 bundled script plus two inline snippets (i18n and the pre-paint language check). Fonts are self-hosted. The Matrix rain is a
 hand-rolled `<canvas>`.
@@ -33,8 +33,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs `npm ci`, `astro check`, the bu
 | --- | --- |
 | All UI copy, EN + ES | `src/i18n/dict.ts` |
 | Projects (cards in `~/projects`) | `src/data/projects.ts` |
-| Contact intake form (markup, texts) | `src/components/home/Contact.astro`, `contact.*` in `src/i18n/dict.ts`; behaviour `initContactForm` in `src/scripts/home.ts` |
-| Contact email endpoint (Vercel Function) | `api/contact.ts` |
+| Contact section (GitHub and X links only) | `src/components/home/Contact.astro`, `contact.*` in `src/i18n/dict.ts`, links from `src/data/site.ts` |
 | Matrix spoon (hold to bend) | `src/scripts/spoon.ts`, markup in `src/components/home/Spoon.astro` (above Projects) |
 | Site settings, social links (GitHub, X), SEO defaults | `src/data/site.ts` |
 | Home page (head, SEO meta, JSON-LD, i18n script) | `src/components/HomePage.astro`, rendered by `src/pages/index.astro` (EN, `/`) and `src/pages/es/index.astro` (ES, `/es/`) |
@@ -75,22 +74,11 @@ it is not applied automatically, so existing files are not mass-rewritten.
 ## Contact
 
 There is no public email address anywhere on the site (page, JSON-LD, client JS) on purpose, and no
-WhatsApp link. The Contact section lists GitHub and X and has an intake form (name, email, optional
-company or project, message). The form posts JSON to `/api/contact` (`api/contact.ts`, a Vercel Function), which
-emails Rafael through [Resend](https://resend.com) (free plan) with `reply_to` set to the visitor.
-Protections: a hidden honeypot field (bots that fill it are answered "ok" and dropped), same-site Origin
-check, length limits and a one-line subject. The form shows sending / sent / error states in EN and ES.
+WhatsApp link. The Contact section has GitHub and X links only: `github.com/mateorafael` and `@rafaelmateo`.
+There is no email or message form, and no `/api/contact` endpoint (both were removed because the form
+attracted spam). The site has no server functions.
 
-Vercel project environment variables:
-
-| Variable | Needed | What it is |
-| --- | --- | --- |
-| `RESEND_API_KEY` | yes | Resend API key. Until it is set the endpoint answers 503 and the form shows its error message. |
-| `CONTACT_TO` | no | Destination inbox (defaults to the one in `api/contact.ts`). |
-| `CONTACT_FROM` | no | Sender. Default is Resend's shared test sender `onboarding@resend.dev`, which only delivers to the address the Resend account was created with (that is the intended inbox). Use a verified domain to change it. |
-
-Tests: `tests/contact-form.spec.ts` (the form, with the endpoint mocked) and `tests/contact-api.spec.ts`
-(the function itself, with Resend mocked).
+Test: `tests/contact.spec.ts` (no form, no email or WhatsApp, GitHub and X links on desktop and mobile, EN and ES).
 
 ## Edit translations
 
@@ -215,7 +203,7 @@ Hovering things plays short synthesized blips (Web Audio API, no audio files), a
 | Hover target | Sound |
 | --- | --- |
 | Status-bar workspaces, hint bar, brand, footer link | `blip`: short high square chirp |
-| Buttons (hero CTAs, contact form button, project links, carousel arrows/dots, EN/ES, music toggle, contact links) | `chirp`: two-tone digital chirp |
+| Buttons (hero CTAs, project links, carousel arrows/dots, EN/ES, music toggle, contact links) | `chirp`: two-tone digital chirp |
 | Panels / windows (`.win`: hero, about, experience, education, interests, skills, contact) | `scan`: low filtered-noise sweep + tiny click |
 | Project card: DoctoresRD (default) | `glitchBright` (fast square steps + crushed noise); others fall back to `glitchCalm` |
 | Project card: Meta Analyze Papers | `glitchPaper` (soft paper shuffle, clean ascending sine arpeggio, small chime) |
