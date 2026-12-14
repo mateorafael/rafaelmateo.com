@@ -17,7 +17,7 @@ npm test          # Playwright tests (builds and previews dist/ unless a server 
 npm run format    # Prettier (optional; not run automatically)
 ```
 
-Requires Node 22.12 or later (see `.nvmrc`).
+Requires Node 22.23.4 or later (Astro 7; see `.nvmrc`).
 
 **Deploy:** Vercel project `rafaelmateo-com` (settings pinned in `vercel.json`: Astro, `npm run build`, `dist/`,
 clean URLs, trailing slashes (`/es/`; Vercel adds the slash first, which is why redirect sources end in `{/}?`), and 308 redirects to `/` for old blog paths: `/archive`, `/rss.xml`, `/feed`, `/series/*`, `/tag/*`,
@@ -63,7 +63,7 @@ npm run build
 npm test
 ```
 
-`.github/workflows/ci.yml` runs the same three steps on every push and pull request, on Node 22.12,
+`.github/workflows/ci.yml` runs the same three steps on every pull request and push to main, on the latest Node 22,
 and does not deploy.
 
 There is no ESLint config. The current `eslint-plugin-astro` line requires ESLint 10, which (along
