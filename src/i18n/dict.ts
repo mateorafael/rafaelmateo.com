@@ -196,7 +196,7 @@ const en = {
     live: 'Check it out',
     statusDev: 'IN DEVELOPMENT',
     inspiredLabel: 'inspired by',
-    comingSoon: '[ coming soon ]',
+    comingSoon: 'Not Coming Soon',
   },
   carousel: {
     prev: 'prev',
@@ -404,7 +404,7 @@ const es: Shape<Dict> = {
     live: 'Míralo',
     statusDev: 'EN DESARROLLO',
     inspiredLabel: 'inspirado en',
-    comingSoon: '[ próximamente ]',
+    comingSoon: 'No próximamente',
   },
   carousel: {
     prev: 'ant',
