@@ -62,7 +62,7 @@ const en = {
     sub: 'I turn math, data and AI into things that work.',
     ctaProjects: 'View projects',
     ctaContact: 'Get in touch',
-    status: 'status: building · open to client projects',
+    status: 'status: building',
     location: 'Dominican-American',
   },
   hints: {
@@ -196,7 +196,7 @@ const en = {
     live: 'Check it out',
     statusDev: 'IN DEVELOPMENT',
     inspiredLabel: 'inspired by',
-    comingSoon: '[ coming soon ]',
+    comingSoon: 'Not Coming Soon',
   },
   carousel: {
     prev: 'prev',
@@ -273,7 +273,7 @@ const es: Shape<Dict> = {
     sub: 'Convierto matemáticas, datos e IA en cosas que funcionan.',
     ctaProjects: 'Ver proyectos',
     ctaContact: 'Hablemos',
-    status: 'estado: construyendo · disponible para proyectos de clientes',
+    status: 'estado: construyendo',
     location: 'Dominico-americano',
   },
   hints: {
@@ -407,7 +407,7 @@ const es: Shape<Dict> = {
     live: 'Míralo',
     statusDev: 'EN DESARROLLO',
     inspiredLabel: 'inspirado en',
-    comingSoon: '[ próximamente ]',
+    comingSoon: 'No próximamente',
   },
   carousel: {
     prev: 'ant',

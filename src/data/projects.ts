@@ -3,7 +3,7 @@
  *
  * A card face shows either a `logo` (on a plate) or an `image` (key art, cover-cropped).
  * Optional extras: `status: 'in-development'` (badge on the face), `inspiredBy` (tags row
- * instead of a stack), and without `liveUrl` a disabled "[ coming soon ]" label.
+ * instead of a stack), and without `liveUrl` a disabled "Not Coming Soon" label.
  *
  * Text fields are bilingual ({ en, es }) and get merged into the i18n dictionary under
  * `projects.items.<id>.*`, so the language switch updates them too.
