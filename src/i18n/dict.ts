@@ -214,8 +214,11 @@ const en = {
   },
   contact: {
     title: 'contact',
-    intro: 'Got an idea, a project or just want to talk math, data or AI? You can find me on GitHub and X.',
-    response: '# The best way to reach me.',
+    intro: 'Got an idea, a project or just want to talk math, data or AI? Message me on WhatsApp.',
+    whatsapp: 'WhatsApp',
+    whatsappLabel: 'Message me on WhatsApp (opens in a new tab)',
+    whatsappHref: 'https://wa.me/18495818823?text=Hi%20Rafael',
+    response: '# I read everything that lands here.',
   },
   spoon: {
     label: 'Matrix spoon. Press and hold to bend reality.',
@@ -422,8 +425,11 @@ const es: Shape<Dict> = {
   },
   contact: {
     title: 'contacto',
-    intro: '¿Tienes una idea, un proyecto o simplemente quieres hablar de matemáticas, datos o IA? Me encuentras en GitHub y en X.',
-    response: '# La mejor forma de contactarme.',
+    intro: '¿Tienes una idea, un proyecto o simplemente quieres hablar de matemáticas, datos o IA? Escríbeme por WhatsApp.',
+    whatsapp: 'WhatsApp',
+    whatsappLabel: 'Escríbeme por WhatsApp (se abre en una pestaña nueva)',
+    whatsappHref: 'https://wa.me/18495818823?text=Hola%20Rafael',
+    response: '# Leo todo lo que llega aquí.',
   },
   spoon: {
     label: 'Cuchara de Matrix. Mantén pulsado para doblar la realidad.',

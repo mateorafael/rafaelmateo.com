@@ -17,7 +17,10 @@ export const site = {
     bio: 'Engineer, analyst and builder at Cybermoon S.R.L. Studied at the City University of New York (CUNY).',
     twitterHandle: '@rafaelmateo',
   },
-  // No public email and no message form on purpose. Contact is GitHub and X only.
+  // No public email and no message form on purpose. Contact is the WhatsApp chat button plus GitHub and X.
+  // Verified WhatsApp link (restored from before commit 5dcab23); the number is never rendered as visible text.
+  // The prefilled greeting per language is contact.whatsappHref in src/i18n/dict.ts.
+  whatsapp: 'https://wa.me/18495818823',
   social: [
     { id: 'github', label: 'GitHub', handle: 'github.com/mateorafael', url: 'https://github.com/mateorafael' },
     { id: 'x', label: 'X', handle: '@rafaelmateo', url: 'https://x.com/rafaelmateo' },

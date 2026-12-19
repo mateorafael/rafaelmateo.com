@@ -1,11 +1,14 @@
 ---
 /**
- * ~/contact: GitHub and X links only. There is no email address and no message
- * form on the page on purpose (the old intake form was removed because it
- * attracted spam). Texts: contact.* in src/i18n/dict.ts.
+ * ~/contact: the WhatsApp chat button plus the GitHub and X links. There is no
+ * email address and no message form on the page on purpose (the old intake form
+ * was removed because it attracted spam). The prefilled WhatsApp greeting
+ * follows the language switch; the number lives only in the wa.me link, never
+ * as visible text. Texts: contact.* in src/i18n/dict.ts.
  */
 import Window from './Window.astro';
 import SectionHead from './SectionHead.astro';
+import PixelIcon from './PixelIcon.astro';
 import { site } from '../../data/site';
 import { useT } from '../../i18n';
 import { jp } from '../../i18n/dict';
@@ -18,6 +21,12 @@ const tr = useT(Astro);
       <div class="contact__side">
         <p class="prompt"><span class="ps1">rafael@mateo:~$</span> contact --rafael</p>
         <p class="contact__intro" data-i18n="contact.intro">{tr('contact.intro')}</p>
+        <p class="contact__cta">
+          <a class="btn btn--primary btn--lg btn--wa" href={tr('contact.whatsappHref')} target="_blank" rel="noopener noreferrer"
+            data-i18n-attr="href:contact.whatsappHref;aria-label:contact.whatsappLabel" aria-label={tr('contact.whatsappLabel')}>
+            <PixelIcon name="whatsapp" size={18} /> <span data-i18n="contact.whatsapp">{tr('contact.whatsapp')}</span>
+          </a>
+        </p>
         <p class="dim contact__note" data-i18n="contact.response">{tr('contact.response')}</p>
       </div>
       <dl class="contact__list">

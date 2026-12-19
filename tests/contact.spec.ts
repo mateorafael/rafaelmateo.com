@@ -4,8 +4,8 @@ import { join } from 'node:path';
 import { desktopContext, mobileContext, enterGate } from './helpers';
 
 /**
- * Contact section: GitHub and X links only. No message form, no /api/contact,
- * no public email, no WhatsApp.
+ * Contact section: the WhatsApp chat button (verified wa.me link) plus the
+ * GitHub and X links. No message form, no /api/contact, no public email.
  */
 const EMAIL = 'rafaelarturomateo@gmail.com';
 
@@ -26,13 +26,23 @@ async function open(page: Page, lang: 'en' | 'es', baseURL: string, mobile: bool
 }
 
 const copy = {
-  en: { intro: 'Got an idea, a project or just want to talk math, data or AI? You can find me on GitHub and X.', note: '# The best way to reach me.' },
-  es: { intro: '¿Tienes una idea, un proyecto o simplemente quieres hablar de matemáticas, datos o IA? Me encuentras en GitHub y en X.', note: '# La mejor forma de contactarme.' },
+  en: {
+    intro: 'Got an idea, a project or just want to talk math, data or AI? Message me on WhatsApp.',
+    note: '# I read everything that lands here.',
+    label: 'Message me on WhatsApp (opens in a new tab)',
+    href: 'https://wa.me/18495818823?text=Hi%20Rafael',
+  },
+  es: {
+    intro: '¿Tienes una idea, un proyecto o simplemente quieres hablar de matemáticas, datos o IA? Escríbeme por WhatsApp.',
+    note: '# Leo todo lo que llega aquí.',
+    label: 'Escríbeme por WhatsApp (se abre en una pestaña nueva)',
+    href: 'https://wa.me/18495818823?text=Hola%20Rafael',
+  },
 } as const;
 
 for (const lang of ['en', 'es'] as const) {
   for (const kind of ['desktop', 'mobile'] as const) {
-    test(`contact: GitHub and X only, no form (${lang}, ${kind})`, async ({ browser, baseURL }) => {
+    test(`contact: WhatsApp button + GitHub and X, no form (${lang}, ${kind})`, async ({ browser, baseURL }) => {
       const mobile = kind === 'mobile';
       const ctx = await (mobile ? mobileContext(browser) : desktopContext(browser));
       const p = await ctx.newPage();
@@ -42,7 +52,6 @@ for (const lang of ['en', 'es'] as const) {
       expect(await p.locator('form, input, textarea, select').count(), 'form or fields left on the page').toBe(0);
       expect(await p.locator('#contact-form, .cform, [action*="/api/"]').count()).toBe(0);
       expect(/api\/contact|contact-form|cform/i.test(html), '/api/contact or form markup referenced').toBe(false);
-      expect(/whatsapp|wa\.me|18495818823/i.test(html), 'WhatsApp left on the page').toBe(false);
       expect(html.includes(EMAIL) || /gmail\.com|mailto:/i.test(html), 'email visible on the page').toBe(false);
       expect(/linkedin|youtube/i.test(html), 'LinkedIn or YouTube on the page').toBe(false);
       expect(/happy clients|clientes felices|mala noche|id="clients"/i.test(html)).toBe(false);
@@ -53,6 +62,19 @@ for (const lang of ['en', 'es'] as const) {
       const text = await contact.innerText();
       expect(text).toContain(copy[lang].intro);
       expect(text).toContain(copy[lang].note);
+      expect(/849|581|8823/.test(text), 'phone number shown as visible text').toBe(false);
+
+      // WhatsApp chat button: visible, labelled, pointing at the verified wa.me link for this language.
+      const wa = contact.locator('.contact__cta a.btn--wa');
+      await expect(wa).toHaveCount(1);
+      await expect(wa).toBeVisible();
+      await expect(wa).toHaveAttribute('href', copy[lang].href);
+      await expect(wa).toHaveAttribute('aria-label', copy[lang].label);
+      await expect(wa).toHaveAttribute('target', '_blank');
+      await expect(wa).toHaveText(/WhatsApp/);
+      expect(await wa.locator('svg.pixicon').count(), 'pixel WhatsApp icon').toBe(1);
+      const waBox = await wa.boundingBox();
+      expect(waBox!.height, 'tap target height').toBeGreaterThanOrEqual(40);
       expect(/send me a message|envíame un mensaje|new-message|nuevo-mensaje/i.test(text), 'form copy left').toBe(false);
       expect(/—/.test(text), 'em dash in contact').toBe(false);
 
@@ -69,15 +91,25 @@ for (const lang of ['en', 'es'] as const) {
       const box = await p.evaluate(() => {
         const win = document.querySelector('#contact .win')!.getBoundingClientRect();
         const body = document.querySelector('#contact .win__body')!.getBoundingClientRect();
-        const ls = [...document.querySelectorAll('#contact .contact__list a')].map((a) => a.getBoundingClientRect());
+        const ls = [...document.querySelectorAll('#contact .contact__list a, #contact .contact__cta a')].map((a) => a.getBoundingClientRect());
+        const rabbit = document.querySelector('.foot')?.getBoundingClientRect();
         return {
           inside: ls.every((r) => r.left >= body.left && r.right <= body.right && r.width > 0 && r.height > 0),
           overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
           winW: win.width,
+          gapToFooter: rabbit ? rabbit.top - win.bottom : null,
         };
       });
       expect(box.inside, JSON.stringify(box)).toBe(true);
       expect(box.overflow, 'horizontal overflow').toBeLessThanOrEqual(0);
+      if (box.gapToFooter !== null) expect(box.gapToFooter, 'space between contact and the footer rabbit lane').toBeGreaterThan(0);
+
+      // Switching language in place swaps the prefilled WhatsApp greeting.
+      const other = lang === 'en' ? 'es' : 'en';
+      await p.locator(`.lang__btn[data-lang="${other}"]`).click();
+      await p.waitForTimeout(400);
+      await expect(wa).toHaveAttribute('href', copy[other].href);
+      await expect(wa).toHaveAttribute('aria-label', copy[other].label);
       await ctx.close();
     });
   }

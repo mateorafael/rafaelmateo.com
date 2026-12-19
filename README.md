@@ -33,7 +33,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs `npm ci`, `astro check`, the bu
 | --- | --- |
 | All UI copy, EN + ES | `src/i18n/dict.ts` |
 | Projects (cards in `~/projects`) | `src/data/projects.ts` |
-| Contact section (GitHub and X links only) | `src/components/home/Contact.astro`, `contact.*` in `src/i18n/dict.ts`, links from `src/data/site.ts` |
+| Contact section (WhatsApp chat button + GitHub and X links) | `src/components/home/Contact.astro`, `contact.*` in `src/i18n/dict.ts`, links from `src/data/site.ts` |
 | Matrix spoon (hold to bend) | `src/scripts/spoon.ts`, markup in `src/components/home/Spoon.astro` (above Projects) |
 | Site settings, social links (GitHub, X), SEO defaults | `src/data/site.ts` |
 | Home page (head, SEO meta, JSON-LD, i18n script) | `src/components/HomePage.astro`, rendered by `src/pages/index.astro` (EN, `/`) and `src/pages/es/index.astro` (ES, `/es/`) |
@@ -73,12 +73,15 @@ it is not applied automatically, so existing files are not mass-rewritten.
 
 ## Contact
 
-There is no public email address anywhere on the site (page, JSON-LD, client JS) on purpose, and no
-WhatsApp link. The Contact section has GitHub and X links only: `github.com/mateorafael` and `@rafaelmateo`.
+There is no public email address anywhere on the site (page, JSON-LD, client JS) on purpose.
+The Contact section has the WhatsApp chat button (the original `wa.me` link with a prefilled greeting,
+`Hi Rafael` in EN and `Hola Rafael` in ES; the number is never shown as visible text) next to the
+GitHub and X links: `github.com/mateorafael` and `@rafaelmateo`.
 There is no email or message form, and no `/api/contact` endpoint (both were removed because the form
 attracted spam). The site has no server functions.
 
-Test: `tests/contact.spec.ts` (no form, no email or WhatsApp, GitHub and X links on desktop and mobile, EN and ES).
+Test: `tests/contact.spec.ts` (WhatsApp button with the verified `wa.me` link, GitHub and X links, no form,
+no email, on desktop and mobile, EN and ES).
 
 ## Edit translations
 

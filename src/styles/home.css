@@ -460,9 +460,16 @@ html.entering .bar { animation: bar-in 0.5s steps(5, end) 0.75s forwards; }
 .contact__row dt { color: var(--muted); }
 .contact__row dt::after { content: ' →'; color: var(--faint); }
 .contact__row a { word-break: break-word; }
-/* contact: intro on the left, the GitHub and X links on the right (stacked on small screens) */
+/* contact: intro, WhatsApp chat button and note on the left, the GitHub and X links on the right (stacked on small screens) */
+.contact__cta { margin: 20px 0 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.contact__cta .btn { justify-content: center; }
+.contact__cta .pixicon { filter: none; }
+.btn--primary .pixicon .pp { fill: currentColor; }
+/* WhatsApp is the primary contact CTA; WhatsApp green on hover instead of the orange */
+.btn--wa .pixicon { width: 20px; height: 20px; }
+.btn--wa:hover { color: #001a0e; background: #25d366; border-color: #25d366; box-shadow: 0 0 18px rgba(37, 211, 102, 0.45); }
 .contact__grid { display: grid; gap: 22px 0; }
-.contact__side .contact__note { margin-top: 18px; }
+.contact__side .contact__note { margin-top: 0; }
 .contact__list { margin: 0; border-top: 1px dashed var(--line); }
 @media (min-width: 1000px) {
   .contact .win__body { padding: 34px 40px; }
@@ -696,6 +703,7 @@ html.entering .bar { animation: bar-in 0.5s steps(5, end) 0.75s forwards; }
   .card__links .btn { justify-content: center; }
 }
 @media (max-width: 420px) {
+  .contact__cta .btn { flex: 1 1 100%; }
   .card__links .btn { flex: 1 1 100%; }
   .card__close { width: 100%; justify-content: center; border-color: var(--line); }
   .carousel__head { flex-wrap: nowrap; }
