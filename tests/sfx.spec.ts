@@ -10,7 +10,6 @@ const cases: [string, string][] = [
   ['.hero__term .win__bar', 'scan'],
   ['.t-bio .win__bar', 'scan'],
   ['.t-edu .win__bar', 'scan'],
-  ['.pkg__list li', 'tick'],
   ['.interest', 'tick'],
   ['.timeline > li', 'tick'],
   ['.card--product[data-project=doctoresrd]', 'glitchBright'],
@@ -63,7 +62,7 @@ test.describe('sound effects', () => {
       expect(await hover(p, sel), `hover ${sel}`).toEqual([want]);
     }
 
-    const li = p.locator('.pkg__list').first().locator('li').nth(1);
+    const li = p.locator('.timeline > li').nth(1);
     await li.scrollIntoViewIfNeeded();
     await p.mouse.move(2, 400);
     await p.waitForTimeout(700);
@@ -73,7 +72,7 @@ test.describe('sound effects', () => {
     await p.waitForTimeout(150);
     await p.mouse.move(bb!.x + bb!.width - 5, bb!.y + bb!.height / 2, { steps: 5 });
     await p.waitForTimeout(150);
-    const win = await p.locator('#skills .win').first().boundingBox();
+    const win = await p.locator('.t-timeline').first().boundingBox();
     await p.mouse.move(win!.x + 4, bb!.y + bb!.height / 2, { steps: 3 });
     await p.waitForTimeout(150);
     const nested = (await takeLog(p)).filter(
@@ -81,7 +80,7 @@ test.describe('sound effects', () => {
     );
     expect(nested, 'innermost + no retrigger + outward silent').toEqual(['tick']);
 
-    const lis = await p.locator('.pkg__list li').all();
+    const lis = await p.locator('.timeline > li').all();
     await p.mouse.move(2, 400);
     await p.waitForTimeout(150);
     await takeLog(p);
@@ -94,7 +93,7 @@ test.describe('sound effects', () => {
     const n = (await takeLog(p)).filter(
       (x) => x !== 'lock' && typeof x === 'string' && !String(x).startsWith('scrollTick') && !['clack', 'thunk', 'ding'].includes(String(x)),
     ).length;
-    expect(n <= Math.ceil(dt / 45) + 1 && n <= Math.ceil(dt / 1000) * 10, `rapid sweep: ${n} sounds for 30 items in ${dt}ms`).toBe(true);
+    expect(n <= Math.ceil(dt / 45) + 1 && n <= Math.ceil(dt / 1000) * 10, `rapid sweep: ${n} sounds for ${Math.min(lis.length, 30)} items in ${dt}ms`).toBe(true);
 
     const count = (log: unknown[], name: string) => log.filter((x) => x === name).length;
     await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));

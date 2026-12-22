@@ -28,7 +28,7 @@ const SCROLL_STEP_PX = 75; // one detent tick per this many px scrolled (mouse/t
 const SCROLL_STEP_TOUCH_PX = 100; // touch scrolling: fewer ticks (and the brighter scrollTickTouch sound)
 const SCROLL_MAX_PER_SEC = 14; // touch: SCROLL_MAX_PER_SEC_TOUCH
 const SCROLL_MAX_PER_SEC_TOUCH = 10;
-const SECTIONS = ['projects', 'about', 'skills', 'contact']; // "section lock" blip when one becomes active
+const SECTIONS = ['projects', 'about', 'contact']; // "section lock" blip when one becomes active
 const QUIET_AFTER_ARM_MS = 2000;
 // Typewriter text hover
 const TEXT_BLOCKS = 'p, h1, h2, h3, h4, li, dd, dt, figcaption, .prompt, .lead'; // readable text containers
@@ -171,7 +171,7 @@ export const SOUNDS = {
     osc(o, 'sine', 3951, c, 0.14, env(o, c, 0.002, 0.006, 0.14));
     return c - t + 0.2;
   },
-  /** Skill tags / interest tiles / timeline items: tiny keyboard tick, random pitch. */
+  /** Tech tags / interest tiles / timeline items: tiny keyboard tick, random pitch. */
   tick(o) {
     const t = o.t, k = 0.85 + o.r() * 0.3;
     click(o, t, 0.04, 2500 * k);
@@ -302,7 +302,7 @@ export const RULES: [string, SoundName | ((el: Element) => SoundName)][] = [
   ['#gate-enter', 'hum'],
   ['.ws, .hint, .bar__brand, .foot__links a', 'blip'],
   ['.btn, .carousel__btn, .carousel__dot, .lang__btn, .music, .card__close, .contact__list a, .gate__alt', 'chirp'],
-  ['.tag, .pkg__list li, .interest, .timeline > li', 'tick'],
+  ['.tag, .interest, .timeline > li', 'tick'],
   ['.card--product', (el) => ({ doctoresrd: 'glitchBright', heartcore: 'glitchHeavy', 'meta-analyze-papers': 'glitchPaper' } as Record<string, SoundName>)[(el as HTMLElement).dataset.project ?? ''] ?? 'glitchCalm'],
   ['.win', 'scan'],
 ];
@@ -519,7 +519,7 @@ export function initSfx(opts: { enabled: () => boolean; duck?: (ms: number) => v
 
   /* Scroll: detent ticks that follow the distance scrolled (any input: wheel, trackpad, keys,
      touch, scrollbar), rate-capped, pitch rising slightly with speed. Programmatic smooth
-     scrolls (1-4 keys, nav/anchor clicks) are silent apart from the section blip. */
+     scrolls (1-3 keys, nav/anchor clicks) are silent apart from the section blip. */
   let lastY = scrollY, acc = 0, lastTick = 0, lastT = performance.now(), speed = 0;
   let scrollQuietUntil = 0;
   let touchMode = false, touching = false, lastMoveAt = 0, raf = 0;

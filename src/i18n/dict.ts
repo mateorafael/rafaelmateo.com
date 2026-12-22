@@ -18,7 +18,6 @@ export const jp = {
   ai: '人工知能',
   bio: '生物学',
   projects: 'プロジェクト',
-  skills: 'スキル',
   contact: '連絡',
   about: '私について',
   path: '道',
@@ -43,7 +42,7 @@ const en = {
     musicOn: 'on',
     musicOff: 'off',
   },
-  nav: { projects: 'projects', about: 'about', skills: 'skills', contact: 'contact' },
+  nav: { projects: 'projects', about: 'about', contact: 'contact' },
   boot: {
     l1: '> initializing rafael.os …',
     l2: '> loading modules: math · data · ai · 創造',
@@ -68,7 +67,6 @@ const en = {
   hints: {
     keys: 'keys',
     about: 'about',
-    skills: 'skills',
     projects: 'projects',
     contact: 'contact',
     lang: 'EN/ES top-right',
@@ -123,70 +121,6 @@ const en = {
     ai: 'Artificial intelligence',
     build: 'Building software & products',
   },
-  skills: {
-    title: 'skills',
-    cmd: 'pkg list --installed',
-    footer: 'packages installed · always learning more',
-    groups: {
-      ai: {
-        name: 'AI & Machine Learning',
-        items: [
-          'LLMs & prompt engineering',
-          'RAG (retrieval-augmented generation)',
-          'AI agents & tool use',
-          'Model evaluation',
-          'Fine-tuning basics',
-          'ML fundamentals (PyTorch)',
-          'AI data quality & annotation',
-        ],
-      },
-      fullstack: {
-        name: 'Full-Stack Engineering',
-        items: [
-          'TypeScript / JavaScript',
-          'React',
-          'Node.js / Express',
-          'Rust',
-          'REST APIs',
-          'PostgreSQL & Prisma',
-          'Auth & payments integrations',
-          'Testing with Playwright',
-          'ServiceNow development',
-        ],
-      },
-      math: {
-        name: 'Mathematics',
-        items: [
-          'Linear algebra',
-          'Calculus',
-          'Probability & statistics',
-          'Optimization',
-          'Discrete mathematics',
-          'Numerical methods',
-          'Mathematical modeling',
-        ],
-      },
-      data: {
-        name: 'Data',
-        items: ['Python', 'SQL', 'Data analysis', 'Data visualization', 'Pipelines / ETL'],
-      },
-      cloud: {
-        name: 'Cloud & DevOps',
-        items: ['Vercel', 'Railway', 'Git / GitHub', 'CI/CD', 'Docker'],
-      },
-      systems: {
-        name: 'Systems & Languages',
-        items: [
-          'Information systems analysis',
-          'Healthcare IT',
-          'Test engineering',
-          'Requirements & process improvement',
-          'Technical documentation',
-          'English / Spanish (bilingual)',
-        ],
-      },
-    },
-  },
   card: {
     open: '[ click to open ]',
     close: '[ esc ] close',
@@ -225,7 +159,7 @@ const en = {
   },
   footer: {
     copy: 'Rafael Mateo · Built with ❤ and 創造',
-    keys: 'keys: [1] projects [2] about [3] skills [4] contact · [esc] close',
+    keys: 'keys: [1] projects [2] about [3] contact · [esc] close',
     top: 'back to top',
     rabbit: 'follow the white rabbit.',
   },
@@ -254,7 +188,7 @@ const es: Shape<Dict> = {
     musicOn: 'on',
     musicOff: 'off',
   },
-  nav: { projects: 'proyectos', about: 'sobre mí', skills: 'habilidades', contact: 'contacto' },
+  nav: { projects: 'proyectos', about: 'sobre mí', contact: 'contacto' },
   boot: {
     l1: '> iniciando rafael.os …',
     l2: '> cargando módulos: mate · datos · ia · 創造',
@@ -279,7 +213,6 @@ const es: Shape<Dict> = {
   hints: {
     keys: 'teclas',
     about: 'sobre mí',
-    skills: 'habilidades',
     projects: 'proyectos',
     contact: 'contacto',
     lang: 'EN/ES arriba a la derecha',
@@ -334,70 +267,6 @@ const es: Shape<Dict> = {
     ai: 'Inteligencia artificial',
     build: 'Crear software y productos',
   },
-  skills: {
-    title: 'habilidades',
-    cmd: 'pkg list --installed',
-    footer: 'paquetes instalados · siempre aprendiendo más',
-    groups: {
-      ai: {
-        name: 'IA y Machine Learning',
-        items: [
-          'LLMs e ingeniería de prompts',
-          'RAG (generación aumentada por recuperación)',
-          'Agentes de IA y uso de herramientas',
-          'Evaluación de modelos',
-          'Fundamentos de fine-tuning',
-          'Fundamentos de ML (PyTorch)',
-          'Calidad y anotación de datos para IA',
-        ],
-      },
-      fullstack: {
-        name: 'Ingeniería Full-Stack',
-        items: [
-          'TypeScript / JavaScript',
-          'React',
-          'Node.js / Express',
-          'Rust',
-          'APIs REST',
-          'PostgreSQL y Prisma',
-          'Integraciones de autenticación y pagos',
-          'Pruebas con Playwright',
-          'Desarrollo en ServiceNow',
-        ],
-      },
-      math: {
-        name: 'Matemáticas',
-        items: [
-          'Álgebra lineal',
-          'Cálculo',
-          'Probabilidad y estadística',
-          'Optimización',
-          'Matemática discreta',
-          'Métodos numéricos',
-          'Modelado matemático',
-        ],
-      },
-      data: {
-        name: 'Datos',
-        items: ['Python', 'SQL', 'Análisis de datos', 'Visualización de datos', 'Pipelines / ETL'],
-      },
-      cloud: {
-        name: 'Nube y DevOps',
-        items: ['Vercel', 'Railway', 'Git / GitHub', 'CI/CD', 'Docker'],
-      },
-      systems: {
-        name: 'Sistemas e Idiomas',
-        items: [
-          'Análisis de sistemas de información',
-          'TI en salud',
-          'Ingeniería de pruebas',
-          'Requisitos y mejora de procesos',
-          'Documentación técnica',
-          'Inglés / Español (bilingüe)',
-        ],
-      },
-    },
-  },
   card: {
     open: '[ clic para abrir ]',
     close: '[ esc ] cerrar',
@@ -436,7 +305,7 @@ const es: Shape<Dict> = {
   },
   footer: {
     copy: 'Rafael Mateo · Hecho con ❤ y 創造',
-    keys: 'teclas: [1] proyectos [2] sobre mí [3] habilidades [4] contacto · [esc] cerrar',
+    keys: 'teclas: [1] proyectos [2] sobre mí [3] contacto · [esc] cerrar',
     top: 'volver arriba',
     rabbit: 'sigue al conejo blanco.',
   },

@@ -4,7 +4,7 @@
  *  - Intro gate ("Enter the Matrix") that starts the background music + falling-rain transition
  *  - Background music toggle in the status bar (remembers the visitor's choice)
  *  - Hero name decode/scramble
- *  - Language toggle, clock, keyboard shortcuts 1-4, active-workspace tracking
+ *  - Language toggle, clock, keyboard shortcuts 1-3, active-workspace tracking
  *  - DoctoresRD-style expandable project cards (aria-expanded, Esc to close)
  *  - The Matrix spoon above Projects (hold: it trembles, then slowly circles; src/scripts/spoon.ts)
  *  - Reveal-on-scroll for panels
@@ -422,7 +422,7 @@ function initClock() {
 }
 
 /* ---------------------------------------------- navigation + keys -- */
-const sectionIds = ['projects', 'about', 'skills', 'contact'];
+const sectionIds = ['projects', 'about', 'contact'];
 function go(id: string) {
   const el = document.getElementById(id);
   if (!el) return;

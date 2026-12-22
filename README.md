@@ -207,18 +207,18 @@ Hovering things plays short synthesized blips (Web Audio API, no audio files), a
 | --- | --- |
 | Status-bar workspaces, hint bar, brand, footer link | `blip`: short high square chirp |
 | Buttons (hero CTAs, project links, carousel arrows/dots, EN/ES, music toggle, contact links) | `chirp`: two-tone digital chirp |
-| Panels / windows (`.win`: hero, about, experience, education, interests, skills, contact) | `scan`: low filtered-noise sweep + tiny click |
+| Panels / windows (`.win`: hero, about, experience, education, interests, contact) | `scan`: low filtered-noise sweep + tiny click |
 | Project card: DoctoresRD (default) | `glitchBright` (fast square steps + crushed noise); others fall back to `glitchCalm` |
 | Project card: Meta Analyze Papers | `glitchPaper` (soft paper shuffle, clean ascending sine arpeggio, small chime) |
 | Project card: HeartCORE | `glitchHeavy` (low sine drop, dark noise hit, metallic partials, stepped low square) |
-| Skill items, interest tiles, timeline items, tech tags | `tick`: keyboard tick with random pitch |
+| Interest tiles, timeline items, tech tags | `tick`: keyboard tick with random pitch |
 | Footer rabbit tapped / hovered (dashes off) | `hop` (two quick rising chirps) |
 | Product card open / close | `open` (ascending) / `close` (descending) |
 | Click/tap on buttons and links | `press` |
 | Gate button press / click | `hum` (power-up) / `startup` (layered with the music fade-in) |
 | Scrolling (wheel, trackpad, keys, scrollbar) | `scrollTick`: soft detent click, ~8 dB under the hover sounds |
 | Scrolling on touch screens | `scrollTickTouch`: brighter detent (2-5 kHz, for phone speakers), ~6 dB louder than `scrollTick` |
-| A new section (projects / about / skills / contact) reaches mid-screen | `lock`: tiny double blip |
+| A new section (projects / about / contact) reaches mid-screen | `lock`: tiny double blip |
 | Moving the mouse across plain text | `clack` (typewriter key), `thunk` (spacebar, on gaps between words), `ding` (carriage return, moving to another line) |
 
 **Typewriter text hover** (desktop only): on `pointermove` (one check per animation frame),
@@ -234,7 +234,7 @@ panel's scan or any hover sound, stays silent while scrolling, and never stacks 
 
 **Scroll ticks** follow the distance scrolled: one tick per `SCROLL_STEP_PX` (75 px; 100 px on touch),
 capped at `SCROLL_MAX_PER_SEC` (14/s; 10/s on touch), with slight random pitch and a pitch that rises up to
-+25% with scroll speed. The smooth scroll from the 1-5 keys and in-page nav/anchor links is silent
++25% with scroll speed. The smooth scroll from the 1-3 keys and in-page nav/anchor links is silent
 except for the section blip. Hovers caused by content sliding under a still pointer while scrolling
 stay silent.
 
@@ -277,7 +277,7 @@ motion there is no shake or circle: it shows one clean static bend while held an
 
 ## Keyboard & accessibility
 
-`1`-`4` jump to projects / about / skills / contact (page order: hero, projects, about, skills, contact). `Esc` closes an open project card. The spoon above Projects bends while you hold Space or Enter on it. Focus rings are
+`1`-`3` jump to projects / about / contact (page order: hero, projects, about, contact). `Esc` closes an open project card. The spoon above Projects bends while you hold Space or Enter on it. Focus rings are
 visible on everything. With `prefers-reduced-motion`, the rain is drawn once as a static frame and the
 glitch, decode, reveal and gate animations are replaced by quick fades.
 

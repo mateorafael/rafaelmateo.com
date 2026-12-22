@@ -1,14 +1,13 @@
 ---
 /**
  * Bottom key-hint bar (desktop only; hidden on touch and small screens).
- * Keys 1-4 jump to projects, about, skills and contact.
+ * Keys 1-3 jump to projects, about and contact.
  */
 import { useT } from '../../i18n';
 const keys = [
   { n: 1, id: 'projects', key: 'hints.projects' },
   { n: 2, id: 'about', key: 'hints.about' },
-  { n: 3, id: 'skills', key: 'hints.skills' },
-  { n: 4, id: 'contact', key: 'hints.contact' },
+  { n: 3, id: 'contact', key: 'hints.contact' },
 ];
 const tr = useT(Astro);
 ---

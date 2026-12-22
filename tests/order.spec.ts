@@ -30,13 +30,13 @@ test.describe('section order and keyboard navigation', () => {
           keys: document.querySelector('.foot__keys')?.textContent?.replace(/\s+/g, ' ').trim(),
           hero: [...document.querySelectorAll('.hero .btn')].map((a) => a.getAttribute('href')),
         }));
-        expect(r.sections, `${tag}: section order`).toEqual(['top', 'projects', 'about', 'skills', 'contact']);
-        expect(r.heads.length === 4 && r.heads.every((h, i) => h.includes(`[${i + 1}]`)), JSON.stringify(r.heads)).toBe(true);
-        expect(r.ws.map((x) => x.split('→')[1]).join()).toBe('#projects,#about,#skills,#contact');
+        expect(r.sections, `${tag}: section order`).toEqual(['top', 'projects', 'about', 'contact']);
+        expect(r.heads.length === 3 && r.heads.every((h, i) => h.includes(`[${i + 1}]`)), JSON.stringify(r.heads)).toBe(true);
+        expect(r.ws.map((x) => x.split('→')[1]).join()).toBe('#projects,#about,#contact');
         expect(r.ws.every((x, i) => x.startsWith(String(i + 1))), JSON.stringify(r.ws)).toBe(true);
-        expect(r.hints.map((x) => x.split('→')[1]).join()).toBe('#projects,#about,#skills,#contact');
+        expect(r.hints.map((x) => x.split('→')[1]).join()).toBe('#projects,#about,#contact');
         expect(
-          /\[1\] (projects|proyectos) \[2\] (about|sobre mí) \[3\] (skills|habilidades) \[4\] (contact|contacto)/.test(
+          /\[1\] (projects|proyectos) \[2\] (about|sobre mí) \[3\] (contact|contacto)/.test(
             r.keys || '',
           ),
           r.keys,
@@ -47,8 +47,7 @@ test.describe('section order and keyboard navigation', () => {
           for (const [k, id] of [
             ['1', 'projects'],
             ['2', 'about'],
-            ['3', 'skills'],
-            ['4', 'contact'],
+            ['3', 'contact'],
           ] as const) {
             await p.keyboard.press(k);
             await p.waitForTimeout(1300);
@@ -94,7 +93,7 @@ test.describe('section order and keyboard navigation', () => {
             (es) => es.forEach((e) => e.isIntersecting && window.__locks!.push(e.target.id)),
             { rootMargin: '-45% 0px -50% 0px' },
           );
-          ['projects', 'about', 'skills', 'contact'].forEach((id) => io.observe(document.getElementById(id)!));
+          ['projects', 'about', 'contact'].forEach((id) => io.observe(document.getElementById(id)!));
           window.dispatchEvent(new Event('wheel'));
           for (let y = 0; y < document.body.scrollHeight; y += 120) {
             scrollTo({ top: y, behavior: 'instant' });
@@ -106,7 +105,7 @@ test.describe('section order and keyboard navigation', () => {
           locks: window.__log.filter((x) => x === 'lock').length,
           order: [...new Set(window.__locks)],
         }));
-        expect(lr.locks >= 4 && lr.order.join() === 'projects,about,skills,contact', JSON.stringify(lr)).toBe(true);
+        expect(lr.locks >= 3 && lr.order.join() === 'projects,about,contact', JSON.stringify(lr)).toBe(true);
         await ctx.close();
       });
     }

@@ -38,7 +38,7 @@ function lookup(obj: unknown, key: string): unknown {
   }, obj);
 }
 
-/** Look up a dotted key ("hero.tagline", "skills.groups.ai.items.0"). Throws at build time on typos. */
+/** Look up a dotted key ("hero.tagline", "about.p1"). Throws at build time on typos. */
 export function t(lang: Lang, key: string): string {
   const v = lookup(getDict(lang), key);
   if (typeof v !== 'string') throw new Error(`i18n: missing key "${key}" for "${lang}"`);

@@ -2,19 +2,14 @@ import { test, expect } from '@playwright/test';
 import { desktopContext, mobileContext } from './helpers';
 
 const langs = [
-  ['en', '', 'ServiceNow development'],
-  ['es', 'es/', 'Desarrollo en ServiceNow'],
+  ['en', ''],
+  ['es', 'es/'],
 ] as const;
 
-for (const [lang, path, skill] of langs) {
-  test(`ServiceNow expertise in Skills and JSON-LD knowsAbout (${lang})`, async ({ page, baseURL }) => {
+for (const [lang, path] of langs) {
+  test(`ServiceNow in JSON-LD knowsAbout (${lang})`, async ({ page, baseURL }) => {
     const B = baseURL!.endsWith('/') ? baseURL! : baseURL! + '/';
     await page.goto(B + path);
-    const items = page.locator('#skills .pkg--fullstack .pkg__list li');
-    await expect(items.filter({ hasText: skill })).toHaveCount(1);
-    const count = await page.locator('#skills .pkg__list li').count();
-    const foot = (await page.locator('#skills .pkgs__foot .ok').textContent())!.trim();
-    expect(Number(foot)).toBe(count);
     const knows = await page.evaluate(() => {
       const g = JSON.parse(document.querySelector('script[type="application/ld+json"]')!.textContent!)['@graph'] as { '@id': string; knowsAbout?: string[] }[];
       return g.find((n) => n['@id'].endsWith('/#person'))!.knowsAbout!;

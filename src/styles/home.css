@@ -1,7 +1,7 @@
 /* =====================================================================
    rafaelmateo.com home (cyber / terminal / pixel / Japanese)
    Sections: base · fx layers · status bar · gate · windows · hero ·
-             sections · projects · about · skills · contact · footer ·
+             sections · projects · about · contact · footer ·
              hint bar · motion · responsive
    ===================================================================== */
 @import './tokens.css';
@@ -297,17 +297,6 @@ html.entering .bar { animation: bar-in 0.5s steps(5, end) 0.75s forwards; }
 .pixicon .pp { fill: var(--green); }
 .pixicon .pa { fill: var(--orange); }
 .pixicon { filter: drop-shadow(0 0 4px rgba(0, 255, 156, 0.4)); }
-
-/* ------------------------------------------------------------ skills -- */
-/* Skill groups as "packages" in a 3-column grid (2, then 1, on smaller screens). */
-.pkgs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 32px; }
-@media (max-width: 1000px) { .pkgs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 600px) { .pkgs { grid-template-columns: 1fr; gap: 20px; } }
-.pkg__name { font-family: var(--f-vt); font-size: 19px; color: #eafff4; margin-bottom: 8px; line-height: 1.1; }
-.pkg__bracket { color: var(--green); }
-.pkg__list li { display: flex; gap: 10px; font-size: 13.5px; line-height: 1.5; padding: 3px 0 3px 4px; border-left: 1px solid var(--line); margin-left: 6px; padding-left: 12px; color: var(--text); }
-.pkg__tick { color: var(--green); flex: none; }
-.pkgs__foot { margin: 22px 0 0; font-size: 12.5px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 12px; }
 
 /* ------------------------------------------------------------ projects -- */
 /* Carousel and click-to-reveal card styles. */
