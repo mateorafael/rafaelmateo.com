@@ -1,7 +1,11 @@
 ---
 /**
  * Spanish home, fully server-rendered in Spanish.
+ * While SITE_ON_BREAK is true the temporary break notice is shown instead of the full portfolio.
  */
 import HomePage from '../../components/HomePage.astro';
+import BreakPage from '../../components/BreakPage.astro';
+import { SITE_ON_BREAK } from '../../data/siteMode';
+const Page = SITE_ON_BREAK ? BreakPage : HomePage;
 ---
-<HomePage lang="es" />
+<Page lang="es" />

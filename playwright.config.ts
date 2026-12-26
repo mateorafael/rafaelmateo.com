@@ -4,12 +4,19 @@
  * Locally, a build runs first unless a preview server is already up.
  */
 import { defineConfig, devices } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+
+// While the site is on break (src/data/siteMode.ts), the full-portfolio specs are
+// skipped and tests/break.spec.ts covers the break page. Set SITE_ON_BREAK = false
+// to run the full suite again.
+const onBreak = /SITE_ON_BREAK\s*=\s*true/.test(readFileSync('./src/data/siteMode.ts', 'utf8'));
 
 const port = 4321;
 const baseURL = `http://127.0.0.1:${port}`;
 
 export default defineConfig({
   testDir: './tests',
+  testIgnore: onBreak ? /^(?!.*break\.spec\.ts$).*\.spec\.ts$/ : undefined,
   timeout: 180_000,
   expect: { timeout: 15_000 },
   fullyParallel: false,

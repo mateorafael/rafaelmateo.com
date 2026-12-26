@@ -1,0 +1,405 @@
+---
+/**
+ * Temporary break page, rendered once per language: / (English) and /es/ (Spanish).
+ * Shown instead of HomePage.astro while SITE_ON_BREAK is true (src/data/siteMode.ts).
+ * Keeps the site's Matrix look, the browser language detection and the EN/ES toggle,
+ * and shows only: a minimal top bar, the break message, the existing Contact section
+ * and a minimal footer. The full portfolio (HomePage.astro and every component it
+ * uses) stays untouched in the repo so reopening it is a one-line change.
+ */
+import '../styles/home.css';
+import Head from './Head.astro';
+import Contact from './home/Contact.astro';
+import { getDict } from '../i18n';
+import type { Lang } from '../i18n/dict';
+import { site } from '../data/site';
+import { rainGlyphs } from '../data/rain';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+Astro.locals.lang = lang;
+
+const ORIGIN = site.url;
+const urls = { en: `${ORIGIN}/`, es: `${ORIGIN}/es/` };
+const pageUrl = urls[lang];
+const ogImage = `${ORIGIN}/og-image.png`;
+const locale = lang === 'es' ? 'es_DO' : 'en_US';
+const altLocale = lang === 'es' ? 'en_US' : 'es_DO';
+const year = new Date().getFullYear();
+
+const copy = {
+  en: {
+    message: 'Rafael Mateo is taking a break from the site, but you can contact him below.',
+    description: 'Rafael Mateo is taking a break from the site, but you can contact him below.',
+  },
+  es: {
+    message: 'Rafael Mateo está tomando un descanso del sitio, pero puedes contactarlo abajo.',
+    description: 'Rafael Mateo está tomando un descanso del sitio, pero puedes contactarlo abajo.',
+  },
+} as const;
+const title = 'Rafael Mateo';
+const description = copy[lang].description;
+const breakMeta = JSON.stringify({
+  en: { title, description: copy.en.description },
+  es: { title, description: copy.es.description },
+});
+
+// Simple structured data while the site is on break: just the site and the person.
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${ORIGIN}/#website`,
+      url: urls.en,
+      name: 'Rafael Mateo',
+      inLanguage: ['en', 'es'],
+      publisher: { '@id': `${ORIGIN}/#person` },
+    },
+    {
+      '@type': 'ProfilePage',
+      '@id': `${pageUrl}#profilepage`,
+      url: pageUrl,
+      name: title,
+      description,
+      inLanguage: lang,
+      isPartOf: { '@id': `${ORIGIN}/#website` },
+      mainEntity: { '@id': `${ORIGIN}/#person` },
+      about: { '@id': `${ORIGIN}/#person` },
+    },
+    {
+      '@type': 'Person',
+      '@id': `${ORIGIN}/#person`,
+      name: 'Rafael Mateo',
+      givenName: 'Rafael',
+      familyName: 'Mateo',
+      url: urls.en,
+      knowsLanguage: ['en', 'es'],
+      sameAs: site.social.map((s) => s.url),
+    },
+  ],
+};
+
+const i18n = JSON.stringify({ en: getDict('en'), es: getDict('es') });
+---
+
+<!doctype html>
+<html lang={lang} data-lang={lang} data-page-lang={lang} data-break="true">
+  <head>
+    <Head />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={pageUrl} />
+    <link rel="alternate" hreflang="en" href={urls.en} />
+    <link rel="alternate" hreflang="es" href={urls.es} />
+    <link rel="alternate" hreflang="x-default" href={urls.en} />
+    <meta name="author" content="Rafael Mateo" />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:site_name" content="Rafael Mateo" />
+    <meta property="og:type" content="profile" />
+    <meta property="profile:first_name" content="Rafael" />
+    <meta property="profile:last_name" content="Mateo" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={pageUrl} />
+    <meta property="og:locale" content={locale} />
+    <meta property="og:locale:alternate" content={altLocale} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:alt" content="Rafael Mateo" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@rafaelmateo" />
+    <meta name="twitter:creator" content="@rafaelmateo" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content="Rafael Mateo" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script type="application/json" id="break-meta" set:html={breakMeta} />
+    <script is:inline>
+      // Runs before first paint. The URL decides the language (/ = en, /es/ = es). Only on /
+      // the language can switch (client-side, never a server redirect, so crawlers see both
+      // static pages): to the visitor's explicit toggle choice ('langChoice'), else to Spanish
+      // when their first preferred browser language is Spanish. The old 'lang' key (saved on
+      // every load/back-forward, so it went stale) is deleted and ignored.
+      (function () {
+        var d = document.documentElement,
+          page = d.getAttribute('data-page-lang'),
+          lang = page;
+        try {
+          localStorage.removeItem('lang');
+        } catch (e) {}
+        try {
+          if (page === 'en') {
+            var saved = null;
+            try {
+              saved = localStorage.getItem('langChoice');
+            } catch (e) {}
+            if (saved === 'en' || saved === 'es') lang = saved;
+            else {
+              var prefs =
+                navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+              for (var i = 0; i < prefs.length; i++) {
+                var p = String(prefs[i] || '').toLowerCase();
+                if (p.indexOf('es') === 0) {
+                  lang = 'es';
+                  break;
+                }
+                if (p.indexOf('en') === 0) break; // first recognised preference wins
+              }
+            }
+          }
+        } catch (e) {}
+        d.lang = lang;
+        d.dataset.lang = lang;
+        d.classList.add('js');
+      })();
+    </script>
+  </head>
+  <body class="break-page">
+    <a class="skip" href="#main" data-i18n="a11y.skip">
+      {lang === 'es' ? 'Saltar al contenido' : 'Skip to main content'}
+    </a>
+    <canvas id="rain" aria-hidden="true" data-glyphs={rainGlyphs}></canvas>
+    <div class="fx" aria-hidden="true">
+      <div class="fx__scan"></div>
+      <div class="fx__vignette"></div>
+      <div class="fx__grain"></div>
+    </div>
+
+    <!-- Minimal top bar: brand + EN/ES toggle only (no links to hidden sections). -->
+    <header class="bar" id="top">
+      <a class="bar__brand" href={lang === 'es' ? '/es/' : '/'} aria-label="Rafael Mateo">
+        <span class="bar__logo" aria-hidden="true">
+          R
+        </span>
+        <span class="bar__host">rafael@mateo</span>
+      </a>
+      <div class="bar__right">
+        <div
+          class="lang"
+          role="group"
+          data-i18n-attr="aria-label:a11y.langSwitch"
+          aria-label={lang === 'es' ? 'Idioma' : 'Language'}
+        >
+          <a
+            class="lang__btn"
+            href="/"
+            data-lang="en"
+            hreflang="en"
+            lang="en"
+            aria-current={lang === 'en' ? 'true' : undefined}
+            aria-label="English"
+          >
+            EN
+          </a>
+          <span class="lang__sep" aria-hidden="true">
+            |
+          </span>
+          <a
+            class="lang__btn"
+            href="/es/"
+            data-lang="es"
+            hreflang="es"
+            lang="es"
+            aria-current={lang === 'es' ? 'true' : undefined}
+            aria-label="Español"
+          >
+            ES
+          </a>
+        </div>
+        <span class="bar__jp jp" aria-hidden="true">
+          創
+        </span>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="break" aria-labelledby="break-title">
+        <div class="win win--green break__win">
+          <div class="win__bar">
+            <span class="win__title">
+              <span class="win__dot" aria-hidden="true"></span>~/rafael
+            </span>
+            <span class="win__ctrl" aria-hidden="true">
+              <i></i>
+              <i></i>
+              <i></i>
+            </span>
+          </div>
+          <div class="win__body break__body">
+            <p class="prompt break__prompt">
+              <span class="ps1">rafael@mateo:~$</span> status
+            </p>
+            <h1 class="break__msg" id="break-title">
+              <span lang="en" data-lang-text="en">
+                {copy.en.message}
+              </span>
+              <span lang="es" data-lang-text="es">
+                {copy.es.message}
+              </span>
+            </h1>
+            <p class="break__cursor" aria-hidden="true">
+              <span class="ps1">rafael@mateo:~$</span>
+              <span class="cursor"></span>
+            </p>
+          </div>
+        </div>
+      </section>
+      <div class="wrap break__contact">
+        <Contact />
+      </div>
+    </main>
+
+    <footer class="foot break__foot">
+      <p class="foot__copy">
+        © <span id="year">{year}</span> Rafael Mateo
+      </p>
+    </footer>
+
+    <script type="application/json" id="i18n-data" set:html={i18n} />
+    <script is:inline>
+      // Synchronous i18n: applies the chosen language before first paint, and exposes
+      // window.__setLang for the toggle. Elements opt in with:
+      //   data-i18n="dot.key"                    → textContent
+      //   data-i18n-attr="alt:key;aria-label:k2" → attributes
+      (function () {
+        var pageLang = document.documentElement.getAttribute('data-page-lang');
+        var data = JSON.parse(document.getElementById('i18n-data').textContent);
+        function get(lang, key) {
+          return key.split('.').reduce(function (o, k) {
+            return o == null ? o : o[k];
+          }, data[lang]);
+        }
+        var BREAK_META = JSON.parse(document.getElementById('break-meta').textContent);
+        function apply(lang) {
+          if (!data[lang]) lang = 'en';
+          var d = document.documentElement;
+          d.lang = lang;
+          d.dataset.lang = lang;
+          document.querySelectorAll('[data-i18n]').forEach(function (el) {
+            var v = get(lang, el.getAttribute('data-i18n'));
+            if (typeof v === 'string' && el.textContent !== v) el.textContent = v;
+          });
+          document.querySelectorAll('[data-i18n-attr]').forEach(function (el) {
+            el.getAttribute('data-i18n-attr')
+              .split(';')
+              .forEach(function (pair) {
+                var i = pair.indexOf(':'),
+                  attr = pair.slice(0, i),
+                  v = get(lang, pair.slice(i + 1));
+                if (typeof v === 'string') el.setAttribute(attr, v);
+              });
+          });
+          document.title = BREAK_META[lang].title;
+          var md = document.querySelector('meta[name="description"]');
+          if (md) md.setAttribute('content', BREAK_META[lang].description);
+          document.querySelectorAll('.lang__btn').forEach(function (b) {
+            if (b.dataset.lang === lang) b.setAttribute('aria-current', 'true');
+            else b.removeAttribute('aria-current');
+          });
+          // Keep head metadata in step with the visible language.
+          var can = document.querySelector('link[rel="canonical"]');
+          if (can) can.setAttribute('href', lang === 'es' ? 'https://rafaelmateo.com/es/' : 'https://rafaelmateo.com/');
+          var y = document.getElementById('year');
+          if (y) y.textContent = String(new Date().getFullYear());
+        }
+        // Each language has its own URL (/ and /es/). Switching is instant and updates the URL
+        // (pushState) so it can be shared/bookmarked; a fresh load of either URL is fully
+        // server-rendered in that language.
+        var path = function (lang) {
+          return (lang === 'es' ? '/es/' : '/') + location.hash;
+        };
+        window.__setLang = function (lang, push, save) {
+          apply(lang);
+          if (save) {
+            try {
+              localStorage.setItem('langChoice', lang);
+            } catch (e) {}
+          } // only an explicit toggle click
+          var target = path(lang);
+          if (push !== false && location.pathname + location.hash !== target)
+            history.pushState({ lang: lang }, '', target);
+          document.dispatchEvent(new CustomEvent('langchange', { detail: lang }));
+        };
+        window.__i18n = data;
+        var want = document.documentElement.dataset.lang;
+        if (want !== pageLang) {
+          apply(want);
+          history.replaceState({ lang: want }, '', path(want));
+        }
+      })();
+    </script>
+    <script>
+      import '../scripts/home';
+    </script>
+    <style is:global>
+      /* Temporary break page layout. */
+      .break-page {
+        display: flex;
+        flex-direction: column;
+        min-height: 100svh;
+      }
+      .break-page main {
+        flex: 1 0 auto;
+      }
+      .break {
+        display: flex;
+        justify-content: center;
+        padding: clamp(40px, 9vh, 96px) 28px 8px;
+      }
+      .break__win {
+        width: min(760px, 100%);
+      }
+      .break__body {
+        padding: clamp(22px, 4vw, 36px) clamp(20px, 4vw, 40px);
+        text-align: left;
+      }
+      .break__prompt {
+        margin: 0 0 14px;
+      }
+      .break__msg {
+        margin: 0;
+        font: 400 clamp(24px, 3.4vw, 34px)/1.35 var(--f-vt);
+        color: var(--green);
+        text-shadow: var(--glow);
+        letter-spacing: 0.01em;
+      }
+      .break__cursor {
+        margin: 16px 0 0;
+      }
+      /* Both languages are in the HTML; CSS shows the one matching <html lang>, so the
+         instant EN/ES switch (which updates html lang) swaps the message with no reload. */
+      .break__msg [data-lang-text] {
+        display: none;
+      }
+      html[lang='en'] .break__msg [data-lang-text='en'],
+      html[lang='es'] .break__msg [data-lang-text='es'] {
+        display: inline;
+      }
+      .break__contact {
+        max-width: 900px;
+      }
+      .break__contact .section {
+        padding-top: 28px;
+      }
+      /* The contact heading number ([3]) refers to the full site's section order. */
+      .break-page .break__contact .shead__n {
+        display: none;
+      }
+      .break__foot {
+        margin-top: 40px;
+        padding-bottom: 36px;
+      }
+      @media (max-width: 600px) {
+        .break {
+          padding: 32px 16px 4px;
+        }
+        .break__contact {
+          padding: 0 16px;
+        }
+      }
+    </style>
+  </body>
+</html>
