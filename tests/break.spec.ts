@@ -7,8 +7,8 @@ import { readFileSync } from 'node:fs';
  * links to hidden sections, no email / LinkedIn / YouTube / phone text.
  */
 const MSG = {
-  en: 'Rafael Mateo is taking a break from the site, but you can contact him below.',
-  es: 'Rafael Mateo está tomando un descanso del sitio, pero puedes contactarlo abajo.',
+  en: 'Hey, I am taking a little break. But if you want to see stuff on GitHub or chat, you can contact me.',
+  es: 'Hola, me estoy tomando un pequeño descanso. Pero si quieres ver cosas en GitHub o hablar, puedes contactarme.',
 } as const;
 const WA = {
   en: 'https://wa.me/18495818823?text=Hi%20Rafael',
